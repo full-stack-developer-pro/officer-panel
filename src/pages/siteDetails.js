@@ -1,0 +1,145 @@
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import logo from "../images/logo.png";
+import clock from "../images/icon_clock.png";
+import daily from "../images/Daily Activity.png";
+import Field from "../images/field inspection.png";
+import Incident from "../images/Incident Report.png";
+import Checklist from "../images/Incident checklist.png";
+import Maintenance from "../images/maintanance.png";
+import Parking from "../images/parking violation.png";
+import ParkingSearch from "../images/parking search.png";
+import PassWrite from "../images/pass write.png";
+import PassResd from "../images/pass read.png";
+import Policy from "../images/poilcy manual.png";
+import Orders from "../images/Orders.png";
+import Temperature from "../images/temperature.png";
+import TruckIn from "../images/truck checkin.png";
+import Truckout from "../images/truck checkout.png";
+import Vocation from "../images/vacation request.png";
+import VocationReview from "../images/vacation review.png";
+import VisitorIn from "../images/visitor checkin.png";
+import VisitorOut from "../images/visitor-logout.png";
+import logOut from "../images/logout.png";
+
+const SiteDetails = () => {
+  const siteDetailsData = [
+    { title: "Clock In / Out", image: clock, Link: "#" },
+    {
+      title: "Daily Activity Report",
+      image: daily,
+      Link: "/dailyactivity-report",
+    },
+    { title: "Field Inspection", image: Field, Link: "#" },
+    {
+      title: "Incident Report",
+      image: Incident,
+      Link: "#",
+    },
+    {
+      title: "Incident Checklist",
+      image: Checklist,
+      Link: "#",
+    },
+    {
+      title: "Maintenance Report",
+      image: Maintenance,
+      Link: "#",
+    },
+    {
+      title: "Parking Violation",
+      image: Parking,
+      Link: "#",
+    },
+    {
+      title: "Parking Violation Search",
+      image: ParkingSearch,
+      Link: "#",
+    },
+    {
+      title: "Pass On Log - Write",
+      image: PassWrite,
+      Link: "#",
+    },
+    {
+      title: "Pass On Log - Read",
+      image: PassResd,
+      Link: "#",
+    },
+    { title: "Policy Manual", image: Policy, Link: "#" },
+    { title: "Post Orders", image: Orders, Link: "#" },
+    {
+      title: "Temperature Log",
+      image: Temperature,
+      Link: "#",
+    },
+    {
+      title: "Truck Check - In",
+      image: TruckIn,
+      Link: "#",
+    },
+    {
+      title: "Truck Check - Out",
+      image: Truckout,
+      Link: "#",
+    },
+    {
+      title: "Vocation Request",
+      image: Vocation,
+      Link: "#",
+    },
+    {
+      title: "Vocation Review",
+      image: VocationReview,
+      Link: "#",
+    },
+    {
+      title: "Visitor Check In",
+      image: VisitorIn,
+      Link: "#",
+    },
+    {
+      title: "Visitor Check Out",
+      image: VisitorOut,
+      Link: "#",
+    },
+    { title: "Sign Out", image: logOut },
+  ];
+
+  const logout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("token");
+    window.location.href = "/";
+  };
+  const handleOptionClick = (title) => {
+    if (title === "Sign Out") {
+      logout();
+    }
+  };
+  return (
+    <>
+      <div className="main-sec-site-details">
+        <div className="logo-sec-site-page">
+          <img src={logo} alt="Logo" />
+        </div>
+        {siteDetailsData.map((detail, index) => (
+          <div
+            className="site-details-list-sec"
+            key={index}
+            onClick={() => handleOptionClick(detail.title)}
+          >
+            <Link to={detail?.Link}>
+              <div className="inner-sec-site-details-list">
+                <h3>{detail.title}</h3>
+                <img src={detail.image} alt={`${detail.title} icon`} />
+              </div>
+            </Link>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
+export default SiteDetails;
