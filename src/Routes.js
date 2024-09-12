@@ -4,6 +4,19 @@ import { RestrictedAccess } from "./PrivateComponent/RestrictedAccess";
 import Login from "./pages/login";
 import SiteDetails from "./pages/siteDetails";
 import DailyActivityReport from "./pages/dailyActivityReport";
+import IncidentReport from "./pages/IncidentReport";
+import MaintenanceRequest from "./pages/MaintenanceRequest";
+import IncidentChecklist from "./pages/IncidentChecklist";
+import PassOnLogWrite from "./pages/PassOnLogWrite";
+import PassOnLogRead from "./pages/PassOnLogRead";
+import ParkingViolation from "./pages/ParkingViolation";
+import TemperatureLog from "./pages/TemperatureLog";
+import TruckLog from "./pages/TruckLog";
+import TruckLogOut from "./pages/TruckLogOut";
+import PostOrders from "./pages/PostOrders";
+import VisitorLog from "./pages/VisitorLog";
+import VisitorLogOut from "./pages/VisitorLogOut";
+import PolicyManual from "./pages/PolicyManual";
 
 export default function App() {
   return (
@@ -17,6 +30,19 @@ export default function App() {
         <Route exact path="/" element={<Login />} />
         <Route exact path="/site-details" element={<SiteDetails />} />
         <Route exact path="/dailyactivity-report" element={<DailyActivityReport />} />
+        <Route exact path="/incident-report" element={<IncidentReport />} />
+        <Route exact path="/maintenance-request" element={<MaintenanceRequest />} />
+        <Route exact path="/incident-checklist" element={<IncidentChecklist />} />
+        <Route exact path="/pass-on-log" element={<PassOnLogWrite />} />
+        <Route exact path="/pass-on-log-read" element={<PassOnLogRead />} />
+        <Route exact path="/parking-violation" element={<ParkingViolation />} />
+        <Route exact path="/temperature-log" element={<TemperatureLog />} />
+        <Route exact path="/truck-log" element={<TruckLog />} />
+        <Route exact path="/truck-log-out" element={<TruckLogOut />} />
+        <Route exact path="/post-orders" element={<PostOrders />} />
+        <Route exact path="/visitor-log" element={<VisitorLog />} />
+        <Route exact path="/visitor-log-out" element={<VisitorLogOut />} />
+        <Route exact path="/policy-manual" element={<PolicyManual />} />
         <Route element={<RestrictedAccess />}></Route>
       </Routes>
     </BrowserRouter>

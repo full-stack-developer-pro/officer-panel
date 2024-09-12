@@ -19,7 +19,7 @@ const WorkSitePop = ({ setWorkSitePop }) => {
   return (
     <>
       <div className="main-popup-sec workSite-main-pop">
-        <div className="inner-main-popup-sec">
+        <div className="inner-main-popup-sec worksite-inner-sec-pop">
           <div className="top-bar-pop-up">
             <h6 className="heading-color">Option</h6>
           </div>
@@ -35,7 +35,7 @@ const WorkSitePop = ({ setWorkSitePop }) => {
               {siteData && siteData.length > 0
                 ? siteData.map((item, index) => (
                     <div key={index} className="workSite-list-pop">
-                      <Link href={`/site-details`}>
+                      <Link to={`/site-details`}>
                         <p>
                           Client : {item?.clientId?.companyName}
                           <br />

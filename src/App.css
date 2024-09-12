@@ -58,6 +58,9 @@
 .workSite-main-pop {
   z-index: 99999;
 }
+.worksite-inner-sec-pop {
+  min-height: 300px;
+}
 .inner-main-popup-sec {
   max-width: 950px;
   background: #fff;
@@ -71,9 +74,11 @@
   padding: 10px 10px;
   border-bottom: 1px solid rgb(228, 217, 217);
 }
+
 .top-bar-pop-up h6 {
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 800;
+  margin-bottom: 0px;
 }
 .top-bar-pop-up {
   position: relative;
@@ -93,6 +98,10 @@
 }
 .pop-up-content {
   padding: 10px;
+}
+.pop-up-content h3 {
+  font-size: 18px;
+  font-weight: 700;
 }
 .pop-up-option {
   margin-top: 10px;
@@ -123,6 +132,7 @@
 }
 .workSite-list-pop p {
   font-size: 13px;
+  margin: 0px;
 }
 .workSite-list-pop:hover {
   border-color: #adadad;
@@ -135,6 +145,7 @@
 }
 .logo-sec-site-page {
   text-align: center;
+  padding: 5px 0px;
 }
 .logo-sec-site-page img {
   width: 20%;
@@ -163,7 +174,7 @@
   align-items: center;
 }
 .inner-sec-site-details-list h3 {
-  color: #fff;
+  color: #fff !important;
   font-size: 23px;
   font-weight: 400;
 }
@@ -211,7 +222,7 @@
   cursor: pointer;
 }
 .main-pop-menu {
-  width: 40% !important;
+  width: 45% !important;
 }
 .menu-popup-content p {
   font-size: 15px;
@@ -226,8 +237,8 @@
   justify-content: space-between;
 }
 .heading-color-landing {
-  color: #dc311c;
-  font-size: 28px;
+  color: #dc311c !important;
+  font-size: 28px !important;
   font-weight: bold;
   margin: 0;
 }
@@ -240,16 +251,20 @@
 .Officer-details-bar {
   background: #dc311c;
   color: white;
-  padding: 10px;
+  padding: 5px 10px;
   border-radius: 15px;
+}
+.inner-Officer-details-sec {
+  padding: 5px 100px !important;
 }
 .Officer-details-bar p {
   font-size: 14px;
   font-weight: bold;
+  margin: 0px;
 }
-.officer-detail-table {
-  padding: 0px 100px;
-}
+/* .officer-detail-table {
+  padding: 0px 100px !important;
+} */
 .td-text {
   font-size: 13px;
   font-weight: 700;
@@ -270,7 +285,7 @@
 .inner-shift-start-sec {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* align-items: center; */
   margin-bottom: 10px;
 }
 .left-side-shift-sec {
@@ -287,7 +302,7 @@
   color: black;
 }
 .main-input-field {
-  padding: 10px;
+  padding: 5px 10px;
   border: 1px solid lightgrey;
   border-radius: 5px;
   outline: none;
@@ -301,6 +316,14 @@
   height: 150px;
   width: 40%;
 }
+.main-select-field {
+  padding: 5px 10px;
+  border: 1px solid lightgrey;
+  border-radius: 5px;
+  outline: none;
+  width: 60%;
+  font-size: 14px;
+}
 .margin-bottom-sec {
   margin-bottom: 10px;
 }
@@ -309,6 +332,7 @@
 }
 .observation-sec-officer button {
   padding: 10px;
+  font-size: 13px;
 }
 .common-border {
   border: 1px solid lightgrey;
@@ -318,11 +342,90 @@
 .pointer {
   cursor: pointer;
 }
-.Photos-Videos-sec button{
-padding: 10px 20px;
-font-size: 15px;
-color: #676767;
+.Photos-Videos-sec button {
+  padding: 10px 20px;
+  font-size: 15px;
+  color: #676767;
 }
-.Relieving-Officer-info-sec{
+.Relieving-Officer-info-sec {
   padding: 10px;
+}
+.additionalnotes-sec {
+  padding: 10px;
+}
+.bottom-form-btn {
+  margin: 20px 0px;
+}
+.form-btn-submit {
+  padding: 10px 20px;
+  border: 1px solid lightgrey;
+  border-radius: 5px;
+  outline: none;
+  margin-right: 10px;
+  color: #333;
+  font-weight: 700;
+}
+.left-side-observation {
+  width: 33%;
+  margin-right: 2%;
+}
+.right-side-observation {
+  width: 65%;
+}
+.btn-padding {
+  padding: 5px 15px;
+  margin-right: 10px;
+  font-size: 14px;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.show-arrows input[type="number"]::-webkit-outer-spin-button,
+.show-arrows input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: auto;
+}
+
+.Details-sec-bar {
+  padding: 10px;
+}
+.selected-file-sec {
+  width: 100%;
+  padding: 10px 10px 0px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.selected-file-sec img {
+  width: 250px;
+  height: 150px;
+  object-fit: cover;
+  padding-bottom: 10px;
+}
+.selected-file-sec video {
+  width: 250px;
+  height: 150px;
+  object-fit: cover;
+  padding-bottom: 10px;
+}
+
+.under-line-sec {
+  border-bottom: 1px solid black;
+  margin: 0px;
+  opacity: 1;
+  width: 50%;
+}
+.remove-file-btn {
+  position: absolute;
+  top: 13px;
+  left: 300px;
+}
+.remove-button {
+  padding: 3px 15px;
+  font-size: 14px;
+}
+.incident-checklist p {
+  font-size: 14px;
+  font-weight: 700;
 }

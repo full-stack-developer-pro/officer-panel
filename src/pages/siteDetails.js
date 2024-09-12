@@ -39,17 +39,17 @@ const SiteDetails = () => {
     {
       title: "Incident Checklist",
       image: Checklist,
-      Link: "#",
+      Link: "/incident-checklist",
     },
     {
       title: "Maintenance Report",
       image: Maintenance,
-      Link: "#",
+      Link: "/maintenance-request",
     },
     {
       title: "Parking Violation",
       image: Parking,
-      Link: "#",
+      Link: "/parking-violation",
     },
     {
       title: "Parking Violation Search",
@@ -59,29 +59,29 @@ const SiteDetails = () => {
     {
       title: "Pass On Log - Write",
       image: PassWrite,
-      Link: "#",
+      Link: "/pass-on-log",
     },
     {
       title: "Pass On Log - Read",
       image: PassResd,
-      Link: "#",
+      Link: "/pass-on-log-read",
     },
-    { title: "Policy Manual", image: Policy, Link: "#" },
-    { title: "Post Orders", image: Orders, Link: "#" },
+    { title: "Policy Manual", image: Policy, Link: "policy-manual" },
+    { title: "Post Orders", image: Orders, Link: "/post-orders" },
     {
       title: "Temperature Log",
       image: Temperature,
-      Link: "#",
+      Link: "/temperature-log",
     },
     {
       title: "Truck Check - In",
       image: TruckIn,
-      Link: "#",
+      Link: "/truck-log",
     },
     {
       title: "Truck Check - Out",
       image: Truckout,
-      Link: "#",
+      Link: "/truck-log-out",
     },
     {
       title: "Vocation Request",
@@ -96,12 +96,12 @@ const SiteDetails = () => {
     {
       title: "Visitor Check In",
       image: VisitorIn,
-      Link: "#",
+      Link: "/visitor-log",
     },
     {
       title: "Visitor Check Out",
       image: VisitorOut,
-      Link: "#",
+      Link: "/visitor-log-out",
     },
     { title: "Sign Out", image: logOut },
   ];
