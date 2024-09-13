@@ -33,9 +33,9 @@ const MenuPopUp = ({ setMenuPop }) => {
     { title: "Orders", image: Orders, Link: "/post-orders" },
     { title: "Visitor In", image: VisitorIn, Link: "/visitor-log" },
     { title: "Visitor Out", image: VisitorOut, Link: "/visitor-log-out" },
-    { title: "Policy Manual", image: Policy, Link: "policy-manual" },
-    { title: "Request", image: Vocation, Link: "" },
-    { title: "Vocation Review", image: VocationReview, Link: "" },
+    { title: "Policy Manual", image: Policy, Link: "/policy-manual" },
+    { title: "Request", image: Vocation, Link: "/vacation-request" },
+    { title: "Vocation Review", image: VocationReview, Link: "/vacation-request-review" },
     { title: "Sign Out", image: logOut, Link: "" },
   ];
   const logout = () => {

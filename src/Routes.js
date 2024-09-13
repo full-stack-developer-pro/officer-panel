@@ -17,6 +17,8 @@ import PostOrders from "./pages/PostOrders";
 import VisitorLog from "./pages/VisitorLog";
 import VisitorLogOut from "./pages/VisitorLogOut";
 import PolicyManual from "./pages/PolicyManual";
+import VacationRequest from "./pages/VacationRequest";
+import VacationRequestReview from "./pages/VacationRequestReview";
 
 export default function App() {
   return (
@@ -43,6 +45,8 @@ export default function App() {
         <Route exact path="/visitor-log" element={<VisitorLog />} />
         <Route exact path="/visitor-log-out" element={<VisitorLogOut />} />
         <Route exact path="/policy-manual" element={<PolicyManual />} />
+        <Route exact path="/vacation-request" element={<VacationRequest />} />
+        <Route exact path="/vacation-request-review" element={<VacationRequestReview />} />
         <Route element={<RestrictedAccess />}></Route>
       </Routes>
     </BrowserRouter>

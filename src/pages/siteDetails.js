@@ -86,12 +86,12 @@ const SiteDetails = () => {
     {
       title: "Vocation Request",
       image: Vocation,
-      Link: "#",
+      Link: "/vacation-request",
     },
     {
       title: "Vocation Review",
       image: VocationReview,
-      Link: "#",
+      Link: "/vacation-request-review",
     },
     {
       title: "Visitor Check In",

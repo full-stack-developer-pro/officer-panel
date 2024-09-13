@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from "react";
 import WorkSitePop from "./workSitePop";
+import SchedulePopUp from "./schedulePopUp";
 
 const OfficerPop = ({ setOfficerPopUp }) => {
   const [workSitePop, setWorkSitePop] = useState(false);
+  const [schedulePopUp, setSchedulePopUp] = useState(false);
+
+  const myFun = () => {
+    alert("This is an alert!");
+  };
 
   return (
     <>
@@ -20,7 +26,10 @@ const OfficerPop = ({ setOfficerPopUp }) => {
           <div className="pop-up-content">
             <h3>Select Option</h3>
             <div className="pop-up-option">
-              <button className="option-btn-popup heading-color">
+              <button
+                className="option-btn-popup heading-color"
+                // onClick={(e) => setSchedulePopUp(true)}
+              >
                 View Schedule
               </button>
               <button
@@ -33,7 +42,8 @@ const OfficerPop = ({ setOfficerPopUp }) => {
           </div>
         </div>
       </div>
-      {workSitePop && <WorkSitePop setWorkSitePop={setWorkSitePop} />}
+      {workSitePop && <WorkSitePop setWorkSitePop={setWorkSitePop} handleFun={myFun} />}
+      {/* {schedulePopUp && <SchedulePopUp setSchedulePopUp={setSchedulePopUp} />} */}
     </>
   );
 };

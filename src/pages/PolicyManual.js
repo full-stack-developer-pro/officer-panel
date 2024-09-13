@@ -35,6 +35,9 @@ const PolicyManual = () => {
             </table>
           </div>
         </div>
+        <div className="Officer-details-bar">
+          <p>Visitors</p>
+        </div>
       </div>
     </>
   );
