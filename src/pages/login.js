@@ -3,6 +3,7 @@ import logo from "../images/logo.png";
 import AuthService from "../services/auth.service";
 import { toast } from "react-toastify";
 import OfficerPop from "../popup/officerPop";
+import SchedulePopUp from "../popup/schedulePopUp";
 
 const Login = () => {
   const [userName, setUserName] = useState("");
@@ -10,12 +11,12 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [offcerPopUp, setOfficerPopUp] = useState(false);
 
-  // useEffect(() => {
-  //   const auth = AuthService.getCurrentUser();
-  //   if (auth) {
-  //     setOfficerPopUp(true);
-  //   }
-  // }, [setOfficerPopUp]);
+  useEffect(() => {
+    const auth = AuthService.getCurrentUser();
+    if (auth) {
+      setOfficerPopUp(true);
+    }
+  }, [setOfficerPopUp]);
 
   const handleLogin = (e) => {
     e.preventDefault();

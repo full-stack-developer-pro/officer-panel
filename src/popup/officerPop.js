@@ -4,7 +4,8 @@ import SchedulePopUp from "./schedulePopUp";
 
 const OfficerPop = ({ setOfficerPopUp }) => {
   const [workSitePop, setWorkSitePop] = useState(false);
-  const [schedulePopUp, setSchedulePopUp] = useState(false);
+  const[schedulePop,setSchedulePop]=useState(false)
+
 
   const myFun = () => {
     alert("This is an alert!");
@@ -28,7 +29,7 @@ const OfficerPop = ({ setOfficerPopUp }) => {
             <div className="pop-up-option">
               <button
                 className="option-btn-popup heading-color"
-                // onClick={(e) => setSchedulePopUp(true)}
+                onClick={(e) => setSchedulePop(true)}
               >
                 View Schedule
               </button>
@@ -42,8 +43,10 @@ const OfficerPop = ({ setOfficerPopUp }) => {
           </div>
         </div>
       </div>
-      {workSitePop && <WorkSitePop setWorkSitePop={setWorkSitePop} handleFun={myFun} />}
-      {/* {schedulePopUp && <SchedulePopUp setSchedulePopUp={setSchedulePopUp} />} */}
+      {workSitePop && (
+        <WorkSitePop setWorkSitePop={setWorkSitePop} handleFun={myFun} />
+      )}
+      {schedulePop && <SchedulePopUp setSchedulePop={setSchedulePop} />}
     </>
   );
 };

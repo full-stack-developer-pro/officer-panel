@@ -77,7 +77,7 @@
 
 .top-bar-pop-up h6 {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
   margin-bottom: 0px;
 }
 .top-bar-pop-up {
@@ -85,16 +85,17 @@
 }
 .cross-icon-sec-pop {
   position: absolute;
-  top: 5px;
+  top: 8px;
   right: 10px;
 }
-.cross-icon-sec-pop {
+.cross-icon-sec-pop i {
   font-size: 20px;
   color: #464646;
   cursor: pointer;
 }
 .heading-color {
-  color: #464646;
+  color: #464646 !important;
+  /* font-weight: 600 !important; */
 }
 .pop-up-content {
   padding: 10px;
@@ -428,4 +429,97 @@ input[type="number"]::-webkit-inner-spin-button {
 .incident-checklist p {
   font-size: 14px;
   font-weight: 700;
+}
+.schedule-popUp-inner-sec {
+  width: 60%;
+  min-height: 250px;
+  max-height: 600px;
+  overflow-y: scroll;
+}
+.main-date-bar-sec {
+  padding: 10px 20px;
+  border-bottom: 1px solid rgb(228, 217, 217);
+}
+.inner-date-bar-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.left-side-date-bar-sec {
+  display: flex;
+  align-items: center;
+}
+.right-side-date-bar-sec button {
+  margin-left: 10px;
+}
+.date-bar-btn {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid lightgrey;
+  outline: none;
+  color: #686666;
+  font-size: 13px;
+}
+
+.calendar-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #f9f9f9;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.date-display {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 15px;
+}
+
+.hidden-datepicker {
+  display: none;
+}
+
+.date-picker-wrapper {
+  position: relative;
+}
+
+.fa-calendar-alt {
+  color: #888;
+}
+.middle-sec-schedulePop-up {
+  padding: 5px;
+  text-align: center;
+}
+
+.day-pop-middle-sec {
+  display: flex;
+}
+
+.time-column {
+  width: 100px;
+}
+
+.date-column {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.time-slot,
+.shift-block {
+  height: 40px;
+  border: 1px solid #ddd;
+  text-align: center;
+  line-height: 40px;
+}
+
+.highlight {
+  background-color: rgb(178, 225, 255);
+}
+.show-time-sec{
+  font-size: 14px;
 }
