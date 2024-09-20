@@ -30,9 +30,37 @@ axios.interceptors.response.use(
 const getSites = () => {
   return axios.get(API_URL + "api/site/getAll");
 };
+const getObservationType = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Observation`);
+};
+const addObserVationForm = (data) => {
+  return axios.post(API_URL + "api/observation/add", data);
+};
+const getAllObserVation = (data) => {
+  return axios.get(API_URL + "api/observation/getAll", data);
+};
+const getAllObserVationById = (id) => {
+  return axios.get(API_URL + "api/observation/get/" + id);
+};
+const deleteObserVation = (id) => {
+  return axios.delete(API_URL + `api/observation/delete/${id}`);
+};
+const updateObserVationForm = (id, data) => {
+  return axios.put(API_URL + "api/observation/update/" + id, data);
+};
+const addDailyActivity = (data) => {
+  return axios.post(API_URL + "api/daily-activity-report/add", data);
+};
 
 const DataService = {
   getSites,
+  getObservationType,
+  addObserVationForm,
+  getAllObserVation,
+  getAllObserVationById,
+  deleteObserVation,
+  updateObserVationForm,
+  addDailyActivity,
 };
 
 export default DataService;
