@@ -51,7 +51,18 @@ const updateObserVationForm = (id, data) => {
 const addDailyActivity = (data) => {
   return axios.post(API_URL + "api/daily-activity-report/add", data);
 };
-
+const getIncidentTypes = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Incident`);
+};
+const addIncidentReport = (data) => {
+  return axios.post(API_URL + "api/incedent-report/add", data);
+};
+const getMaintenanceType = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Maintenance`);
+};
+const addPassOnLog = (data) => {
+  return axios.post(API_URL + "api/passOnLogWrite/add", data);
+};
 const DataService = {
   getSites,
   getObservationType,
@@ -61,6 +72,10 @@ const DataService = {
   deleteObserVation,
   updateObserVationForm,
   addDailyActivity,
+  getIncidentTypes,
+  addIncidentReport,
+  getMaintenanceType,
+  addPassOnLog,
 };
 
 export default DataService;

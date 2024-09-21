@@ -1,34 +1,18 @@
 import React, { useState, useRef } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
 
 const PassOnLogRead = () => {
   const fileInputRef = useRef(null);
-  const [file, setFile] = useState(null);
-  const [mediaUrl, setMediaUrl] = useState("");
 
-  const handleButtonClick = () => {
-    fileInputRef.current.click();
-  };
+  // ############################ get local store data ###################################
 
-  const onFileChangeCapture = (e) => {
-    const selectedFile = e.target.files[0];
-    setFile(selectedFile);
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
 
-    const reader = new FileReader();
-    reader.onloadend = (e) => {
-      setMediaUrl(e.target.result);
-    };
-    if (selectedFile) {
-      reader.readAsDataURL(selectedFile);
-    }
-  };
-  const handleRemove = () => {
-    setFile(null);
-    setMediaUrl("");
-    fileInputRef.current.value = null;
-  };
+  // ###############################################################
+
   return (
     <>
       <TopBarMenu />
@@ -46,15 +30,17 @@ const PassOnLogRead = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>

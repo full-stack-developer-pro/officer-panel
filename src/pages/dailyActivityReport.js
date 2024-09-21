@@ -11,8 +11,7 @@ const DailyActivityReport = () => {
   const [observationPop, setObservationPop] = useState(false);
   const [editObserPop, setEditObserPop] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [file, setFile] = useState(null);
-  const [mediaUrl, setMediaUrl] = useState("");
+  const [btnloading, setBtnloading] = useState(false);
   const [obserVationData, setObserVationData] = useState([]);
   const [obserVationDataById, setObserVationDataById] = useState([]);
   const [obserVationTypeData, setObserVationTypeData] = useState([]);
@@ -25,30 +24,37 @@ const DailyActivityReport = () => {
   const [officerLastName, setOfficerLastName] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [obserId, setObserId] = useState(null);
+  const [fileData, setFileData] = useState([]);
+
+  // ############################ get local store data ###################################
+
   const userId = JSON.parse(localStorage.getItem("userId"));
-  const [files, setFiles] = useState([]);
-  const [mediaUrls, setMediaUrls] = useState([]);
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+
+  // ###############################################################
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
 
   const onFileChangeCapture = (e) => {
-    const selectedFiles = Array.from(e.target.files); // Get all selected files
-    setFiles((prevFiles) => [...prevFiles, ...selectedFiles]);
+    const selectedFiles = Array.from(e.target.files);
 
-    selectedFiles.forEach((file) => {
+    const updatedFileData = selectedFiles.map((file) => {
       const reader = new FileReader();
       reader.onloadend = (event) => {
-        setMediaUrls((prevUrls) => [...prevUrls, event.target.result]);
+        setFileData((prevData) => [
+          ...prevData,
+          { file, url: event.target.result },
+        ]);
       };
       reader.readAsDataURL(file);
     });
   };
 
   const handleRemove = (index) => {
-    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
-    setMediaUrls((prevUrls) => prevUrls.filter((_, i) => i !== index));
+    setFileData((prevData) => prevData.filter((_, i) => i !== index));
   };
 
   useEffect(() => {
@@ -130,39 +136,76 @@ const DailyActivityReport = () => {
 
   const addDailyActivity = (e) => {
     e.preventDefault();
+    setBtnloading(true);
+    if (!shift) {
+      toast.error("Post/Shift  is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!postItems) {
+      toast.error("Post Items Received is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!officerName) {
+      toast.error("Relieving Officer First Name is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!officerLastName) {
+      toast.error("Relieving Officer Last Name is required.");
+      setBtnloading(false);
+      return;
+    }
     const formData = new FormData();
-
-    formData.append("additionalNotes", additionalNotes);
-    formData.append("postItemsReceived", postItems);
     formData.append("postShift", shift);
-    formData.append("relievingOfficerFirstName", officerName);
-    formData.append("relievingOfficerLastName", officerLastName);
     formData.append("specialInstructions", specialInstructions);
-    formData.append("clientSiteId", selectedObservationType);
-    // Append multiple observation IDs
-    if (selectedObservationType && selectedObservationType.length > 0) {
-      selectedObservationType.forEach((obsId) => {
-        formData.append("observations[]", obsId); // Send each observation ID
+    formData.append("postItemsReceived", postItems);
+    if (obserVationData && obserVationData.length > 0) {
+      obserVationData.forEach((item, index) => {
+        formData.append(`observations[${index}]`, item._id);
       });
     }
-    formData.append("userId", userId);
-    if (file && file.length > 0) {
-      for (let i = 0; i < file.length; i++) {
-        formData.append("attachments[]", file[i]); // Attach each file
-      }
+    if (fileData.length > 0) {
+      fileData.forEach(({ file }) => {
+        formData.append("attachments", file);
+      });
     }
-
+    formData.append("relievingOfficerFirstName", officerName);
+    formData.append("relievingOfficerLastName", officerLastName);
+    formData.append("additionalNotes", additionalNotes);
+    formData.append("clientSiteId", storedClientData?.testI);
+    formData.append("userId", userId);
     DataService.addDailyActivity(formData)
       .then((response) => {
-        // console.log("Observation Edit successfully:", response.data);
-        setEditObserPop(false);
+        setShift("");
+        setSpecialInstructions("");
+        setPostItems("");
+        // setObserVationData([]);
+        setFileData([]);
+        setOfficerName("");
+        setOfficerLastName("");
+        setAdditionalNotes("");
+        toast.success("Submitted successfully!");
         getObservations();
+        setBtnloading(false);
       })
       .catch((error) => {
         console.error("Error Edit observation:", error);
+        toast.error("Submission failed. Please try again.");
+        setBtnloading(false);
       });
   };
 
+  const handleClearAll = () => {
+    setShift("");
+    setSpecialInstructions("");
+    setPostItems("");
+    setFileData([]);
+    setOfficerName("");
+    setOfficerLastName("");
+    setAdditionalNotes("");
+  };
   return (
     <>
       <TopBarMenu />
@@ -180,15 +223,17 @@ const DailyActivityReport = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>
@@ -302,28 +347,28 @@ const DailyActivityReport = () => {
           multiple
           onChangeCapture={onFileChangeCapture}
         />
-        {files.length > 0 && (
+        {fileData.length > 0 && (
           <div className="selected-file-sec">
-            {files.map((file, index) => (
+            {fileData.map((data, index) => (
               <div key={index} className="inner-sec-select-files">
-                {file.type.startsWith("image/") && (
+                {data.file.type.startsWith("image/") && (
                   <>
-                    <img src={mediaUrls[index]} alt="Selected" />
+                    <img src={data.url} alt="Selected" />
                     <hr className="under-line-sec" />
                   </>
                 )}
-                {file.type.startsWith("video/") && (
+                {data.file.type.startsWith("video/") && (
                   <>
-                    <video controls width="500" src={mediaUrls[index]}>
+                    <video controls width="500" src={data.url}>
                       Your browser does not support the video tag.
                     </video>
                     <hr className="under-line-sec" />
                   </>
                 )}
-                {file.type.startsWith("audio/") && (
+                {data.file.type.startsWith("audio/") && (
                   <>
                     <audio controls>
-                      <source src={mediaUrls[index]} type={file.type} />
+                      <source src={data.url} type={data.file.type} />
                       Your browser does not support the audio element.
                     </audio>
                     <hr className="under-line-sec" />
@@ -341,41 +386,6 @@ const DailyActivityReport = () => {
             ))}
           </div>
         )}
-        {/* {file && (
-          <div className="selected-file-sec">
-            {file.type.startsWith("image/") && (
-              <>
-                <img src={mediaUrl} alt="Selected" />
-                <hr className="under-line-sec" />
-              </>
-            )}
-            {file.type.startsWith("video/") && (
-              <>
-                <video controls width="500" src={mediaUrl}>
-                  Your browser does not support the video tag.
-                </video>
-                <hr className="under-line-sec" />
-              </>
-            )}
-            {file.type.startsWith("audio/") && (
-              <>
-                <audio controls>
-                  <source src={mediaUrl} type={file.type} />
-                  Your browser does not support the audio element.
-                </audio>
-                <hr className="under-line-sec" />
-              </>
-            )}
-            <div className="remove-file-btn">
-              <button
-                onClick={handleRemove}
-                className="remove-button common-border"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        )} */}
         <div className="Officer-details-bar">
           <p>Relieving Officer Information</p>
         </div>
@@ -430,10 +440,18 @@ const DailyActivityReport = () => {
                   <button
                     className="form-btn-submit pointer"
                     onClick={addDailyActivity}
+                    disabled={btnloading}
                   >
-                    submit
+                    {btnloading ? (
+                      <span className="spinner-border spinner-border-sm"></span>
+                    ) : (
+                      " submit"
+                    )}
                   </button>
-                  <button className="form-btn-submit pointer">
+                  <button
+                    className="form-btn-submit pointer"
+                    onClick={handleClearAll}
+                  >
                     Clear Form
                   </button>
                 </div>
@@ -443,7 +461,10 @@ const DailyActivityReport = () => {
         </div>
       </div>
       {observationPop && (
-        <AddObservation setObservationPop={setObservationPop} />
+        <AddObservation
+          setObservationPop={setObservationPop}
+          getObservations={getObservations}
+        />
       )}
       {editObserPop && (
         <div className="main-popup-sec">

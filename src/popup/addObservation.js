@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from "react";
 import DataService from "../services/data.service";
 
-const AddObservation = ({ setObservationPop }) => {
+const AddObservation = ({ setObservationPop, getObservations }) => {
   const [obserVationData, setObserVationData] = useState([]);
   const [selectedObservationType, setSelectedObservationType] = useState("");
   const [comments, setComments] = useState("");
 
   useEffect(() => {
-    getObservations();
+    getObservationsTypes();
   }, []);
 
-  const getObservations = () => {
+  const getObservationsTypes = () => {
     DataService.getObservationType()
       .then((data) => {
         setObserVationData(data?.data?.data);
@@ -26,25 +26,22 @@ const AddObservation = ({ setObservationPop }) => {
       alert("Please fill all the required fields");
       return;
     }
-    
+
     const data = {
       observationTypeId: selectedObservationType,
       comments: comments,
     };
-  
+
     DataService.addObserVationForm(data)
       .then((response) => {
         console.log("Observation submitted successfully:", response.data);
         setObservationPop(false);
-  
-        // Reload the page after successful submission
-        window.location.reload();
+        getObservations();
       })
       .catch((error) => {
         console.error("Error submitting observation:", error);
       });
   };
-  
 
   return (
     <>

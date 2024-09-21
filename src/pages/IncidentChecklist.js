@@ -4,6 +4,13 @@ import logo from "../images/logo.png";
 import AddObservation from "../popup/addObservation";
 
 const IncidentChecklist = () => {
+  // ############################ get local store data ###################################
+
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+
+  // ###############################################################
   return (
     <>
       <TopBarMenu />
@@ -17,22 +24,22 @@ const IncidentChecklist = () => {
         </div>
         <div className="Officer-details-sec">
           <div className="inner-Officer-details-sec">
-            <table className="officer-detail-table">
-              <tbody>
-                <tr>
-                  <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
-                </tr>
-                <tr>
-                  <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
-                </tr>
-                <tr>
-                  <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
-                </tr>
-              </tbody>
-            </table>
+            <tbody>
+              <tr>
+                <td className="td-text">Officer :</td>
+                <td className="td-text2">
+                  {storedUserData?.firstName} {storedUserData?.lastName}
+                </td>
+              </tr>
+              <tr>
+                <td className="td-text">Client :</td>
+                <td className="td-text2">{storedClientData?.tCN} </td>
+              </tr>
+              <tr>
+                <td className="td-text">Site :</td>
+                <td className="td-text2">{storedClientData?.tstN} </td>
+              </tr>
+            </tbody>
           </div>
         </div>
         <div className="incident-checklist">

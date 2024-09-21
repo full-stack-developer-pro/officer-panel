@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import DataService from "../services/data.service";
 import { Link } from "react-router-dom";
 
-
 const WorkSitePop = ({ setWorkSitePop }) => {
   const [siteData, setSiteData] = useState([]);
 
@@ -13,7 +12,16 @@ const WorkSitePop = ({ setWorkSitePop }) => {
   const getAllSites = () => {
     DataService.getSites().then((data) => {
       setSiteData(data?.data?.data);
+      console.log(data?.data?.data);
     });
+  };
+  const handleItemClick = (item) => {
+    const selectedItem = {
+      testI: item._id,
+      tstN: item.siteName,
+      tCN: item.clientId?.companyName,
+    };
+    localStorage.setItem("wTestI", JSON.stringify(selectedItem));
   };
 
   return (
@@ -34,7 +42,11 @@ const WorkSitePop = ({ setWorkSitePop }) => {
             <div className="pop-up-option">
               {siteData && siteData.length > 0
                 ? siteData.map((item, index) => (
-                    <div key={index} className="workSite-list-pop">
+                    <div
+                      key={index}
+                      className="workSite-list-pop"
+                      onClick={() => handleItemClick(item)}
+                    >
                       <Link to={`/site-details`}>
                         <p>
                           Client : {item?.clientId?.companyName}
