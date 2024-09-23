@@ -34,7 +34,7 @@ const SiteDetails = () => {
     {
       title: "Incident Report",
       image: Incident,
-      Link: "#",
+      Link: "/incident-report",
     },
     {
       title: "Incident Checklist",

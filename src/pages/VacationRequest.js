@@ -1,9 +1,65 @@
 import React, { useState, useRef } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const VacationRequest = () => {
+  const [loading, setLoading] = useState(false);
+  const [btnloading, setBtnloading] = useState(false);
+
+  // ############################ get local store data ###################################
+
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+
+  // ###############################################################
+
+  const [number, setNumber] = useState("");
+  const [email, setEmail] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [reason, setReason] = useState("");
+
+  const addVacation = (e) => {
+    e.preventDefault();
+    setBtnloading(true);
+    if (!startDate) {
+      toast.error("Start Date is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!endDate) {
+      toast.error("End Date is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!reason) {
+      toast.error("Reason is required.");
+      setBtnloading(false);
+      return;
+    }
+    const data = {
+      Phone: number,
+      emailAddress: email,
+      startDate: startDate,
+      endDate: endDate,
+      reason: reason,
+      // clientSiteId: storedClientData?.testI,
+      userId: userId,
+    };
+    DataService.addVacation(data)
+      .then((response) => {
+        toast.success("Submitted successfully!");
+        setBtnloading(false);
+      })
+      .catch((error) => {
+        toast.error("Submission failed. Please try again.");
+        setBtnloading(false);
+      });
+  };
+
   return (
     <>
       <TopBarMenu />
@@ -21,15 +77,17 @@ const VacationRequest = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>
@@ -44,7 +102,12 @@ const VacationRequest = () => {
               <label>Phone:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="number" />
+              <input
+                className="main-input-field w-25"
+                type="number"
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -52,7 +115,12 @@ const VacationRequest = () => {
               <label>Email:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="email" />
+              <input
+                className="main-input-field w-25"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -62,7 +130,12 @@ const VacationRequest = () => {
               </label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field w-25" type="date" />
+              <input
+                className="main-input-field w-25"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -72,18 +145,35 @@ const VacationRequest = () => {
               </label>
             </div>
             <div className="right-side-shift-sec show-arrows">
-              <input className="main-input-field w-25" type="date" />
+              <input
+                className="main-input-field w-25"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
             </div>
           </div>
 
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>Reason:</label>
+              <label>
+                Reason: <span className="required-icon"> * </span>{" "}
+              </label>
             </div>
-            <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+            <div className="right-side-shift-sec  ">
+              <input
+                className="main-input-field w-25"
+                type="text"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
               <div className="bottom-form-btn">
-                <button className="form-btn-submit pointer">submit</button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={addVacation}
+                >
+                  submit
+                </button>
               </div>
             </div>
           </div>

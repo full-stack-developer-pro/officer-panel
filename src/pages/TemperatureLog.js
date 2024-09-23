@@ -1,34 +1,102 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const TemperatureLog = () => {
-  const fileInputRef = useRef(null);
-  const [file, setFile] = useState(null);
-  const [mediaUrl, setMediaUrl] = useState("");
+  // ############################ get local store data ###################################
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+  const [fileData, setFileData] = useState([]);
 
-  const handleButtonClick = () => {
-    fileInputRef.current.click();
+  // ###############################################################
+
+  const [loading, setLoading] = useState(false);
+  const [btnloading, setBtnloading] = useState(false);
+  const [equipmentData, setEquipmentData] = useState([]);
+  const [selectedEquipment, setSelectedEquipment] = useState("");
+  const [whatType, setWhatType] = useState("");
+  const [equipmentID, setEquipmentID] = useState("");
+  const [temperature, setTemperature] = useState("");
+  const [humidity, setHumidity] = useState("");
+  const [fuelLevel, setFuelLevel] = useState("");
+  const [c02Level, setC02Level] = useState("");
+
+  useEffect(() => {
+    getEquipmentType();
+  }, []);
+
+  const getEquipmentType = () => {
+    DataService.getEquipmentType()
+      .then((data) => {
+        setEquipmentData(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching Parking Violation types:", error);
+      });
   };
 
-  const onFileChangeCapture = (e) => {
-    const selectedFile = e.target.files[0];
-    setFile(selectedFile);
+  const addTemperature = (e) => {
+    e.preventDefault();
+    setBtnloading(true);
 
-    const reader = new FileReader();
-    reader.onloadend = (e) => {
-      setMediaUrl(e.target.result);
-    };
-    if (selectedFile) {
-      reader.readAsDataURL(selectedFile);
+    if (!selectedEquipment) {
+      toast.error("Equipment Type is required.");
+      setBtnloading(false);
+      return;
     }
+    if (!equipmentID) {
+      toast.error("Equipment ID is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!temperature) {
+      toast.error("Temperature is required.");
+      setBtnloading(false);
+      return;
+    }
+    const data = {
+      equipmentTypeId: selectedEquipment,
+      typeIfOther: whatType,
+      equipmentId: equipmentID,
+      temperature: temperature,
+      humidity: humidity,
+      fuelLevel: fuelLevel,
+      CO2Level: c02Level,
+      clientSiteId: storedClientData?.testI,
+      userId: userId,
+    };
+
+    DataService.addTemperature(data)
+      .then((response) => {
+        toast.success("Submitted successfully!");
+        setBtnloading(false);
+        setSelectedEquipment("");
+        setWhatType("");
+        setEquipmentID("");
+        setTemperature("");
+        setHumidity("");
+        setFuelLevel("");
+        setC02Level("");
+      })
+      .catch((error) => {
+        toast.error("Submission failed. Please try again.");
+        setBtnloading(false);
+      });
   };
-  const handleRemove = () => {
-    setFile(null);
-    setMediaUrl("");
-    fileInputRef.current.value = null; // Clear the file input value
+
+  const handleClearAll = () => {
+    setSelectedEquipment("");
+    setWhatType("");
+    setEquipmentID("");
+    setTemperature("");
+    setHumidity("");
+    setFuelLevel("");
+    setC02Level("");
   };
+
   return (
     <>
       <TopBarMenu />
@@ -46,15 +114,17 @@ const TemperatureLog = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>
@@ -71,10 +141,24 @@ const TemperatureLog = () => {
               </label>
             </div>
             <div className="right-side-shift-sec">
-              <select className="main-select-field pointer mb-2 w-25">
-                <option>option1</option>
-                <option>option1</option>
-                <option>option1</option>
+              <select
+                className="main-select-field pointer mb-2 w-25"
+                value={selectedEquipment}
+                onChange={(e) => setSelectedEquipment(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select Violation type
+                </option>
+                {equipmentData && equipmentData.length > 0 ? (
+                  equipmentData.map((item) => (
+                    <option key={item?._id} value={item?._id}>
+                      {item?.typeName}
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No options available</option>
+                )}
               </select>
             </div>
           </div>
@@ -83,8 +167,12 @@ const TemperatureLog = () => {
               <label>If Other, What Type:</label>
             </div>
             <div className="right-side-shift-sec">
-              {/* <input className="main-input-field w-25" type="datetime-local" /> */}
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={whatType}
+                onChange={(e) => setWhatType(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -94,20 +182,27 @@ const TemperatureLog = () => {
               </label>
             </div>
             <div className="right-side-shift-sec">
-              {/* <select className="main-select-field pointer mb-2 w-25">
-                <option>option1</option>
-                <option>option1</option>
-                <option>option1</option>
-              </select> */}
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={equipmentID}
+                onChange={(e) => setEquipmentID(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>Temperature:  <span className="required-icon"> * </span></label>
+              <label>
+                Temperature: <span className="required-icon"> * </span>
+              </label>
             </div>
             <div className="right-side-shift-sec show-arrows">
-              <input className="main-input-field w-25" type="number" />
+              <input
+                className="main-input-field w-25"
+                type="number"
+                value={temperature}
+                onChange={(e) => setTemperature(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -115,7 +210,12 @@ const TemperatureLog = () => {
               <label>Humidity:</label>
             </div>
             <div className="right-side-shift-sec show-arrows">
-              <input className="main-input-field w-25" type="number" />
+              <input
+                className="main-input-field w-25"
+                type="number"
+                value={humidity}
+                onChange={(e) => setHumidity(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -123,7 +223,12 @@ const TemperatureLog = () => {
               <label>Fuel Level:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={fuelLevel}
+                onChange={(e) => setFuelLevel(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -131,33 +236,34 @@ const TemperatureLog = () => {
               <label>C02 Level:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={c02Level}
+                onChange={(e) => setC02Level(e.target.value)}
+              />
               <div className="bottom-form-btn">
-                <button className="form-btn-submit pointer">submit</button>
-                <button className="form-btn-submit pointer">Clear Form</button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={addTemperature}
+                  disabled={btnloading}
+                >
+                  {btnloading ? (
+                    <span className="spinner-border spinner-border-sm"></span>
+                  ) : (
+                    " submit"
+                  )}
+                </button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={handleClearAll}
+                >
+                  Clear Form
+                </button>
               </div>
             </div>
           </div>
-          {/* <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Violation Type:</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select className="main-select-field pointer mb-2 w-25">
-                <option>option1</option>
-                <option>option1</option>
-                <option>option1</option>
-              </select>
-            </div>
-          </div> */}
         </div>
-
-        {/* <div className="additionalnotes-sec">
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field"></div>
-            <div className="right-side-shift-sec"></div>
-          </div>
-        </div> */}
       </div>
     </>
   );

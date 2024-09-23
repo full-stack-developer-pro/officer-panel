@@ -1,9 +1,18 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
+import DataService from "../services/data.service";
 
 const PostOrders = () => {
+  // ############################ get local store data ###################################
+
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+  const [fileData, setFileData] = useState([]);
+
+  // ###############################################################
+
   return (
     <>
       <TopBarMenu />
@@ -21,15 +30,17 @@ const PostOrders = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>

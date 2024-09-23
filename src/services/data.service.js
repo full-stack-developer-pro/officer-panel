@@ -63,6 +63,55 @@ const getMaintenanceType = () => {
 const addPassOnLog = (data) => {
   return axios.post(API_URL + "api/passOnLogWrite/add", data);
 };
+const getParkingViolationType = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Parking_Violation`);
+};
+const addParkingViolation = (data) => {
+  return axios.post(API_URL + "api/parking-violation/add", data);
+};
+const getEquipmentType = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Equipment`);
+};
+
+const addTemperature = (data) => {
+  return axios.post(API_URL + "api/temperatureLog/add", data);
+};
+const addTruckLog = (data) => {
+  return axios.post(API_URL + "api/truckCheckIn/add", data);
+};
+const gettruckLog = (id) => {
+  return axios.get(`${API_URL}api/truckCheckIn/getByUserId/${id}`);
+};
+const getVisitorIdType = () => {
+  return axios.get(`${API_URL}api/type/getAll?category=Visitor_ID`);
+};
+
+const addVisitorLog = (data) => {
+  return axios.post(API_URL + "api/visitor/add", data);
+};
+
+const getTruckCheckIn = (id) => {
+  return axios.get(`${API_URL}api/truckCheckIn/get/${id}`);
+};
+const addCheckOut = (id, data) => {
+  return axios.put(API_URL + "api/truckCheckIn/checkOut/" + id, data);
+};
+const getVisitorCheckOut = (id) => {
+  return axios.get(`${API_URL}api/visitor/getByUserId/${id}`);
+};
+const getVisitorCheckOutById = (id) => {
+  return axios.get(`${API_URL}api/visitor/get/${id}`);
+};
+
+const updateVisitorCheckOut = (id, data) => {
+  return axios.put(API_URL + "api/visitor/check-out/" + id, data);
+};
+const addVacation = (data) => {
+  return axios.post(API_URL + "api/vacation/add", data);
+};
+const getVacationById = (id) => {
+  return axios.get(`${API_URL}api/vacation/getByUserId/${id}`);
+};
 const DataService = {
   getSites,
   getObservationType,
@@ -76,6 +125,21 @@ const DataService = {
   addIncidentReport,
   getMaintenanceType,
   addPassOnLog,
+  getParkingViolationType,
+  addParkingViolation,
+  getEquipmentType,
+  addTemperature,
+  addTruckLog,
+  gettruckLog,
+  getVisitorIdType,
+  addVisitorLog,
+  getTruckCheckIn,
+  addCheckOut,
+  getVisitorCheckOut,
+  getVisitorCheckOutById,
+  updateVisitorCheckOut,
+  addVacation,
+  getVacationById,
 };
 
 export default DataService;

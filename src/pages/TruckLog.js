@@ -1,34 +1,109 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const TruckLog = () => {
   const fileInputRef = useRef(null);
-  const [file, setFile] = useState(null);
-  const [mediaUrl, setMediaUrl] = useState("");
+
+  // ############################ get local store data ###################################
+
+  const userId = JSON.parse(localStorage.getItem("userId"));
+  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+  const storedUserData = JSON.parse(localStorage.getItem("user"));
+  const [fileData, setFileData] = useState([]);
+
+  // ###############################################################
+
+  const [company, setCompany] = useState("");
+  const [driver, setDriver] = useState("");
+  const [tractor, setTractor] = useState("");
+  const [lP, setLP] = useState("");
+  const [vIN, setVIN] = useState("");
+  const [trailerIn, setTrailerIn] = useState("");
+  const [seal, setSeal] = useState("");
+  const [dockBy, setDockBy] = useState("");
+  const [notes, setNotes] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [btnloading, setBtnloading] = useState(false);
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
 
   const onFileChangeCapture = (e) => {
-    const selectedFile = e.target.files[0];
-    setFile(selectedFile);
+    const selectedFiles = Array.from(e.target.files);
 
-    const reader = new FileReader();
-    reader.onloadend = (e) => {
-      setMediaUrl(e.target.result);
-    };
-    if (selectedFile) {
-      reader.readAsDataURL(selectedFile);
+    const updatedFileData = selectedFiles.map((file) => {
+      const reader = new FileReader();
+      reader.onloadend = (event) => {
+        setFileData((prevData) => [
+          ...prevData,
+          { file, url: event.target.result },
+        ]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleRemove = (index) => {
+    setFileData((prevData) => prevData.filter((_, i) => i !== index));
+  };
+
+  const addTruckLog = (e) => {
+    e.preventDefault();
+    setBtnloading(true);
+    if (!company) {
+      toast.error("Company is required.");
+      setBtnloading(false);
+      return;
     }
+    if (!driver) {
+      toast.error("Driver is required.");
+      setBtnloading(false);
+      return;
+    }
+    if (!tractor) {
+      toast.error("Tractor is required.");
+      setBtnloading(false);
+      return;
+    }
+    const formData = new FormData();
+    formData.append("company", company);
+    formData.append("inDriver", driver);
+    formData.append("tractorNumber", tractor);
+    formData.append("LPNumber", lP);
+    formData.append("VIN", vIN);
+    formData.append("inTrailerNumber", trailerIn);
+    formData.append("inSealNumber", seal);
+    formData.append("dockBayNumber", dockBy);
+    formData.append("inNotes", notes);
+
+    if (fileData.length > 0) {
+      fileData.forEach(({ file }) => {
+        formData.append("attachments", file);
+      });
+    }
+    formData.append("clientSiteId", storedClientData?.testI);
+    formData.append("userId", userId);
+    DataService.addTruckLog(formData)
+      .then((response) => {
+        setFileData([]);
+
+        toast.success("Submitted successfully!");
+        setBtnloading(false);
+      })
+      .catch((error) => {
+        toast.error("Submission failed. Please try again.");
+        setBtnloading(false);
+      });
   };
-  const handleRemove = () => {
-    setFile(null);
-    setMediaUrl("");
-    fileInputRef.current.value = null;
+
+  const handleClearAll = () => {
+    setFileData([]);
   };
+
   return (
     <>
       <TopBarMenu />
@@ -46,15 +121,17 @@ const TruckLog = () => {
               <tbody>
                 <tr>
                   <td className="td-text">Officer :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">
+                    {storedUserData?.firstName} {storedUserData?.lastName}
+                  </td>
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tCN} </td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">Officer </td>
+                  <td className="td-text2">{storedClientData?.tstN} </td>
                 </tr>
               </tbody>
             </table>
@@ -71,7 +148,12 @@ const TruckLog = () => {
               </label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -82,7 +164,12 @@ const TruckLog = () => {
             </div>
             <div className="right-side-shift-sec">
               {/* <input className="main-input-field w-25" type="datetime-local" /> */}
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={driver}
+                onChange={(e) => setDriver(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -92,12 +179,12 @@ const TruckLog = () => {
               </label>
             </div>
             <div className="right-side-shift-sec">
-              {/* <select className="main-select-field pointer mb-2 w-25">
-                <option>option1</option>
-                <option>option1</option>
-                <option>option1</option>
-              </select> */}
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={tractor}
+                onChange={(e) => setTractor(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -105,7 +192,12 @@ const TruckLog = () => {
               <label>LP #:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={lP}
+                onChange={(e) => setLP(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -113,7 +205,12 @@ const TruckLog = () => {
               <label>VIN:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={vIN}
+                onChange={(e) => setVIN(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -121,7 +218,12 @@ const TruckLog = () => {
               <label>Trailer # In:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={trailerIn}
+                onChange={(e) => setTrailerIn(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -129,7 +231,12 @@ const TruckLog = () => {
               <label>Seal #</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={seal}
+                onChange={(e) => setSeal(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -137,7 +244,12 @@ const TruckLog = () => {
               <label>Dock / Bay #:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input className="main-input-field" type="text" />
+              <input
+                className="main-input-field"
+                type="text"
+                value={dockBy}
+                onChange={(e) => setDockBy(e.target.value)}
+              />
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -145,7 +257,11 @@ const TruckLog = () => {
               <label>Notes:</label>
             </div>
             <div className="right-side-shift-sec">
-              <textarea className="main-textarea-field" />
+              <textarea
+                className="main-textarea-field"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
           </div>
         </div>
@@ -163,41 +279,46 @@ const TruckLog = () => {
           type="file"
           ref={fileInputRef}
           style={{ display: "none" }}
+          multiple
           onChangeCapture={onFileChangeCapture}
         />
-        {file && (
+        {fileData.length > 0 && (
           <div className="selected-file-sec">
-            {file.type.startsWith("image/") && (
-              <>
-                <img src={mediaUrl} alt="Selected" />
-                <hr className="under-line-sec" />
-              </>
-            )}
-            {file.type.startsWith("video/") && (
-              <>
-                <video controls width="500" src={mediaUrl}>
-                  Your browser does not support the video tag.
-                </video>
-                <hr className="under-line-sec" />
-              </>
-            )}
-            {file.type.startsWith("audio/") && (
-              <>
-                <audio controls>
-                  <source src={mediaUrl} type={file.type} />
-                  Your browser does not support the audio element.
-                </audio>
-                <hr className="under-line-sec" />
-              </>
-            )}
-            <div className="remove-file-btn">
-              <button
-                onClick={handleRemove}
-                className="remove-button common-border"
-              >
-                Remove
-              </button>
-            </div>
+            {fileData.map((data, index) => (
+              <div key={index} className="inner-sec-select-files">
+                {data.file.type.startsWith("image/") && (
+                  <>
+                    <img src={data.url} alt="Selected" />
+                    <hr className="under-line-sec" />
+                  </>
+                )}
+                {data.file.type.startsWith("video/") && (
+                  <>
+                    <video controls width="500" src={data.url}>
+                      Your browser does not support the video tag.
+                    </video>
+                    <hr className="under-line-sec" />
+                  </>
+                )}
+                {data.file.type.startsWith("audio/") && (
+                  <>
+                    <audio controls>
+                      <source src={data.url} type={data.file.type} />
+                      Your browser does not support the audio element.
+                    </audio>
+                    <hr className="under-line-sec" />
+                  </>
+                )}
+                <div className="remove-file-btn">
+                  <button
+                    onClick={() => handleRemove(index)}
+                    className="remove-button common-border"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -206,8 +327,23 @@ const TruckLog = () => {
             <div className="left-side-shift-sec main-label-field"></div>
             <div className="right-side-shift-sec">
               <div className="bottom-form-btn">
-                <button className="form-btn-submit pointer">submit</button>
-                <button className="form-btn-submit pointer">Clear Form</button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={addTruckLog}
+                  disabled={btnloading}
+                >
+                  {btnloading ? (
+                    <span className="spinner-border spinner-border-sm"></span>
+                  ) : (
+                    " submit"
+                  )}
+                </button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={handleClearAll}
+                >
+                  Clear Form
+                </button>
               </div>
             </div>
           </div>
