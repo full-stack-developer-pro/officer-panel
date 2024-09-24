@@ -30,7 +30,7 @@ const SiteDetails = () => {
       image: daily,
       Link: "/dailyactivity-report",
     },
-    { title: "Field Inspection", image: Field, Link: "#" },
+    { title: "Field Inspection", image: Field, Link: "/field-inspection" },
     {
       title: "Incident Report",
       image: Incident,
@@ -54,7 +54,7 @@ const SiteDetails = () => {
     {
       title: "Parking Violation Search",
       image: ParkingSearch,
-      Link: "#",
+      Link: "/parking-violation-search",
     },
     {
       title: "Pass On Log - Write",
@@ -66,7 +66,7 @@ const SiteDetails = () => {
       image: PassResd,
       Link: "/pass-on-log-read",
     },
-    { title: "Policy Manual", image: Policy, Link: "policy-manual" },
+    { title: "Policy Manual", image: Policy, Link: "/policy-manual" },
     { title: "Post Orders", image: Orders, Link: "/post-orders" },
     {
       title: "Temperature Log",

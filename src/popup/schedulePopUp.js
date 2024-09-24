@@ -3,11 +3,15 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
 import WeekListSchedulePop from "./weekListSchedulePop";
+import DataService from "../services/data.service";
 
 const SchedulePopUp = ({ setSchedulePop }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [view, setView] = useState("day");
+  const [data, setData] = useState([]);
+
+  const userId = JSON.parse(localStorage.getItem("userId"));
 
   const [shifts, setShifts] = useState([]);
 
@@ -42,6 +46,20 @@ const SchedulePopUp = ({ setSchedulePop }) => {
     };
     fetchShifts();
   }, []);
+
+  useEffect(() => {
+    getScheduleById();
+  }, []);
+
+  const getScheduleById = () => {
+    DataService.getScheduleById(userId)
+      .then((data) => {
+        setData(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching observation types:", error);
+      });
+  };
 
   const timeSlots = [
     "12:00 AM",

@@ -641,3 +641,26 @@ input[type="number"]::-webkit-inner-spin-button {
 .align-sec-inner {
   align-items: start !important;
 }
+.inner-sec-pass-on-log {
+  padding: 10px;
+}
+.inner-sec-pass-on-log p {
+  margin: 0px;
+  color: #676767;
+}
+.inner-sec-pass-on-log .label-para {
+  margin-bottom: 5px !important;
+}
+.slect-width-lp {
+  width: 15% !important;
+  margin-right: 10px;
+}
+.slect-width-input-lp {
+  width: 25% !important;
+}
+.policy-padding-sec{
+  padding: 10px;
+}
+.radio-field-sec{
+  margin-right: 5px;
+}

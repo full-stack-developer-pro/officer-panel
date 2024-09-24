@@ -19,6 +19,8 @@ import VisitorLogOut from "./pages/VisitorLogOut";
 import PolicyManual from "./pages/PolicyManual";
 import VacationRequest from "./pages/VacationRequest";
 import VacationRequestReview from "./pages/VacationRequestReview";
+import ParkingViolationSearch from "./pages/ParkingViolationSearch";
+import FieldInspection from "./pages/FieldInspection";
 
 export default function App() {
   return (
@@ -47,6 +49,8 @@ export default function App() {
         <Route exact path="/policy-manual" element={<PolicyManual />} />
         <Route exact path="/vacation-request" element={<VacationRequest />} />
         <Route exact path="/vacation-request-review" element={<VacationRequestReview />} />
+        <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
+        <Route exact path="/field-inspection" element={<FieldInspection />} />
         <Route element={<RestrictedAccess />}></Route>
       </Routes>
     </BrowserRouter>

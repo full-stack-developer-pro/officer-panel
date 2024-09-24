@@ -1,7 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
+import moment from "moment";
 const PassOnLogRead = () => {
   const fileInputRef = useRef(null);
 
@@ -12,6 +14,41 @@ const PassOnLogRead = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
   // ###############################################################
+
+  const [selectedLogId, setSelectedLogId] = useState(null);
+  const [data, setData] = useState([]);
+  const [dataById, setDataById] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [btnloading, setBtnloading] = useState(false);
+
+  useEffect(() => {
+    getPassOnLogWrite();
+  }, []);
+
+  const getPassOnLogWrite = () => {
+    DataService.getPassOnLogWrite(userId)
+      .then((data) => {
+        setData(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching Truck In data:", error);
+      });
+  };
+
+  const handleItemClick = (id) => {
+    setSelectedLogId(id);
+    getPassOnLogWriteById(id);
+  };
+
+  const getPassOnLogWriteById = (id) => {
+    DataService.getPassOnLogWriteById(id)
+      .then((data) => {
+        setDataById(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching Truck In data:", error);
+      });
+  };
 
   return (
     <>
@@ -49,7 +86,67 @@ const PassOnLogRead = () => {
         <div className="Officer-details-bar">
           <p>Log Entries</p>
         </div>
+
+        <div className="truck-out-main-sec">
+          {data && data.length > 0 ? (
+            data.map((item, index) => (
+              <div
+                className="truck-out-inner-sec"
+                key={item?._id}
+                onClick={() => handleItemClick(item?._id)}
+              >
+                <p>
+                  <b>Date:</b> {new Date(item?.createdAt).toLocaleString()}
+                </p>
+                <p>
+                  <b>Post/Shift: :</b> {item?.postShift || "N/A"}
+                </p>
+                <p>
+                  <b>Note:</b> {item?.note || "N/A"}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p>No truck logs available.</p>
+          )}
+        </div>
       </div>
+
+      {selectedLogId && (
+        <div className="main-popup-sec ">
+          <div className="inner-main-popup-sec main-pop-menu">
+            <div className="top-bar-pop-up">
+              <h6 className="heading-color">POL Entry Details</h6>
+            </div>
+            <div
+              className="cross-icon-sec-pop"
+              onClick={(e) => setSelectedLogId(false)}
+            >
+              <i class="fas fa-times"></i>
+            </div>
+            <div className="inner-sec-pass-on-log">
+              <p>
+                <b>Date: </b>
+              </p>
+              <p className="label-para">
+                {moment(dataById?.createdAt).format("DD/MM/YYYY h:mm A")}
+              </p>
+              <p>
+                <b>Post/Shift: </b>
+              </p>
+              <p className="label-para">{dataById?.postShift}</p>
+              <p>
+                <b>Entered By: </b>
+              </p>
+              <p className="label-para">{dataById?.postShift}</p>
+              <p>
+                <b>Note: </b>
+              </p>
+              <p className="label-para">{dataById?.note}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

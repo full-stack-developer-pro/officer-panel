@@ -109,8 +109,27 @@ const updateVisitorCheckOut = (id, data) => {
 const addVacation = (data) => {
   return axios.post(API_URL + "api/vacation/add", data);
 };
+
 const getVacationById = (id) => {
   return axios.get(`${API_URL}api/vacation/getByUserId/${id}`);
+};
+const getPassOnLogWrite = (id) => {
+  return axios.get(`${API_URL}api/passOnLogWrite/getByUserId/${id}`);
+};
+const getPassOnLogWriteById = (id) => {
+  return axios.get(`${API_URL}api/passOnLogWrite/get/${id}`);
+};
+const serachFilter = (data) => {
+  return axios.post(API_URL + "api/parking-violation/search", data);
+};
+const getPolicyManual = () => {
+  return axios.get(`${API_URL}api/policy-manual/getAll`);
+};
+const getPolicyManualById = (id) => {
+  return axios.get(`${API_URL}api/policy-manual/get/${id}`);
+};
+const getScheduleById = (id) => {
+  return axios.get(`${API_URL}api/schedule/getByUserId/${id}`);
 };
 const DataService = {
   getSites,
@@ -140,6 +159,12 @@ const DataService = {
   updateVisitorCheckOut,
   addVacation,
   getVacationById,
+  getPassOnLogWrite,
+  getPassOnLogWriteById,
+  serachFilter,
+  getPolicyManual,
+  getPolicyManualById,
+  getScheduleById,
 };
 
 export default DataService;
