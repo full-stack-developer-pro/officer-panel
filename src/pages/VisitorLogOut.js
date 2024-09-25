@@ -31,8 +31,7 @@ const VisitorLogOut = () => {
 
   useEffect(() => {
     document.title = "Visitor Log Out";
-  },[] );
-
+  }, []);
 
   const getVisitorCheckOut = () => {
     DataService.getVisitorCheckOut(userId)
@@ -64,6 +63,7 @@ const VisitorLogOut = () => {
     setBtnloading(true);
     const data = {
       outNotes: notes,
+      isCheckOut: true,
     };
     DataService.updateVisitorCheckOut(selectedLogId, data)
       .then((response) => {
@@ -71,6 +71,7 @@ const VisitorLogOut = () => {
         toast.success("Submitted successfully!");
         setBtnloading(false);
         setSelectedLogId(false);
+        getVisitorCheckOut();
       })
       .catch((error) => {
         toast.error("Submission failed. Please try again.");

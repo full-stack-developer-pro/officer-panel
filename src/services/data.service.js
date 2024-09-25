@@ -97,7 +97,7 @@ const addCheckOut = (id, data) => {
   return axios.put(API_URL + "api/truckCheckIn/checkOut/" + id, data);
 };
 const getVisitorCheckOut = (id) => {
-  return axios.get(`${API_URL}api/visitor/getByUserId/${id}`);
+  return axios.get(`${API_URL}api/visitor/getByUserId/${id}?isCheckOut=false`);
 };
 const getVisitorCheckOutById = (id) => {
   return axios.get(`${API_URL}api/visitor/get/${id}`);
