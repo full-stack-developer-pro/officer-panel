@@ -29,6 +29,11 @@ const VisitorLogOut = () => {
     getVisitorCheckOut();
   }, []);
 
+  useEffect(() => {
+    document.title = "Visitor Log Out";
+  },[] );
+
+
   const getVisitorCheckOut = () => {
     DataService.getVisitorCheckOut(userId)
       .then((data) => {

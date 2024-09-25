@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef,useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
 import AddObservation from "../popup/addObservation";
@@ -11,6 +11,10 @@ const IncidentChecklist = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
   // ###############################################################
+  useEffect(() => {
+    document.title = "Incident Checklist ";
+  },[] );
+
   return (
     <>
       <TopBarMenu />

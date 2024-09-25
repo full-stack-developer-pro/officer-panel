@@ -21,6 +21,9 @@ const PassOnLogWrite = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
   // ###############################################################
+  useEffect(() => {
+    document.title = "Pass On Log Write ";
+  },[] );
 
   const handleButtonClick = () => {
     fileInputRef.current.click();

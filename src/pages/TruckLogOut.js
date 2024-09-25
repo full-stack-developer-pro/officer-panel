@@ -30,6 +30,10 @@ const TruckLogOut = () => {
   useEffect(() => {
     gettruckLog();
   }, []);
+  useEffect(() => {
+    document.title = "Truck Log Out";
+  },[] );
+
 
   const gettruckLog = () => {
     DataService.gettruckLog(userId)

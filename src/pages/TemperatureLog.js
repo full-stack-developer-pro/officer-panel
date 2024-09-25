@@ -28,6 +28,10 @@ const TemperatureLog = () => {
     getEquipmentType();
   }, []);
 
+  useEffect(() => {
+    document.title = "Temperature Log";
+  },[] );
+
   const getEquipmentType = () => {
     DataService.getEquipmentType()
       .then((data) => {

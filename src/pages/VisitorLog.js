@@ -30,6 +30,10 @@ const VisitorLog = () => {
   const [selectedVisitorId, setSelectedVisitorId] = useState("");
   const [faceCovering, setFaceCovering] = useState("");
 
+  useEffect(() => {
+    document.title = "Visitor Log";
+  },[] );
+
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };

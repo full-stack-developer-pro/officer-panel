@@ -34,6 +34,10 @@ const ParkingViolation = () => {
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
 
+  useEffect(() => {
+    document.title = "Parking Violation";
+  },[] );
+
   const handleSelectVehicleTowed = (event) => {
     setVehicleTowed(event.target.value);
   };

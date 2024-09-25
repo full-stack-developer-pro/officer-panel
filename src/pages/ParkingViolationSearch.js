@@ -28,6 +28,10 @@ const ParkingViolationSearch = () => {
   };
 
   useEffect(() => {
+    document.title = "Parking Violation Search";
+  },[] );
+
+  useEffect(() => {
     getMaintenanceTypes();
   }, []);
 
@@ -209,10 +213,10 @@ const ParkingViolationSearch = () => {
                   <b>Date:</b> {new Date(item.createdAt).toLocaleString()}
                 </p>
                 <p>
-                  <b>LP:</b> {item.company || "N/A"}
+                  <b>LP:</b> {item?.licensePlateNumber || "N/A"}
                 </p>
                 <p>
-                  <b>VIN:</b> {item.inDriver || "N/A"}
+                  <b>VIN:</b> {item?.vin || "N/A"}
                 </p>
               </div>
             ))

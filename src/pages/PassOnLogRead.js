@@ -25,6 +25,10 @@ const PassOnLogRead = () => {
     getPassOnLogWrite();
   }, []);
 
+  useEffect(() => {
+    document.title = "Pass On Log Read ";
+  },[] );
+
   const getPassOnLogWrite = () => {
     DataService.getPassOnLogWrite(userId)
       .then((data) => {

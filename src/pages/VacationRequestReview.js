@@ -18,6 +18,10 @@ const VacationRequestReview = () => {
     getVacationById();
   }, []);
 
+  useEffect(() => {
+    document.title = "Vacation Request Review";
+  },[] );
+
   const getVacationById = () => {
     DataService.getVacationById(userId)
       .then((data) => {

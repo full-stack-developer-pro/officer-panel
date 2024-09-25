@@ -33,6 +33,9 @@ const MaintenanceRequest = () => {
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
+  useEffect(() => {
+    document.title = "Maintenance Request";
+  },[] );
 
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);

@@ -31,6 +31,10 @@ const TruckLog = () => {
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
+  useEffect(() => {
+    document.title = "Truck Log";
+  },[] );
+
 
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);

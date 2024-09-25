@@ -38,6 +38,9 @@ const DailyActivityReport = () => {
     fileInputRef.current.click();
   };
 
+  useEffect(() => {
+    document.title = "Daily Activity Report";
+  },[] );
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useEffect} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../images/logo.png";
 import clock from "../images/icon_clock.png";
@@ -23,6 +23,10 @@ import VisitorOut from "../images/visitor-logout.png";
 import logOut from "../images/logout.png";
 
 const SiteDetails = () => {
+
+  useEffect(() => {
+    document.title = "Site Details";
+  },[] );
   const siteDetailsData = [
     { title: "Clock In / Out", image: clock, Link: "#" },
     {

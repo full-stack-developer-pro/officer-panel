@@ -12,6 +12,9 @@ const Login = () => {
   const [offcerPopUp, setOfficerPopUp] = useState(false);
 
   useEffect(() => {
+    document.title = "Login";
+  },[] );
+  useEffect(() => {
     const auth = AuthService.getCurrentUser();
     if (auth) {
       setOfficerPopUp(true);

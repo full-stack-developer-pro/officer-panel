@@ -13,6 +13,10 @@ const PostOrders = () => {
 
   // ###############################################################
 
+  useEffect(() => {
+    document.title = "Post Orders";
+  },[] );
+
   return (
     <>
       <TopBarMenu />

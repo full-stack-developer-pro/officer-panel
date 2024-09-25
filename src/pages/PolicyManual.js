@@ -22,6 +22,11 @@ const PolicyManual = () => {
     getPolicyManual();
   }, []);
 
+  useEffect(() => {
+    document.title = "Policy Manual";
+  },[] );
+
+
   const handleItemClick = (id) => {
     setSelectedLogId(id);
     getPolicyManualId(id);

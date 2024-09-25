@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef,useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
 import DataService from "../services/data.service";
@@ -22,24 +22,33 @@ const VacationRequest = () => {
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
 
+  useEffect(() => {
+    document.title = "Vacation Request";
+  },[] );
+
+
   const addVacation = (e) => {
     e.preventDefault();
     setBtnloading(true);
+  
     if (!startDate) {
       toast.error("Start Date is required.");
       setBtnloading(false);
       return;
     }
+  
     if (!endDate) {
       toast.error("End Date is required.");
       setBtnloading(false);
       return;
     }
+  
     if (!reason) {
       toast.error("Reason is required.");
       setBtnloading(false);
       return;
     }
+  
     const data = {
       Phone: number,
       emailAddress: email,
@@ -49,9 +58,16 @@ const VacationRequest = () => {
       // clientSiteId: storedClientData?.testI,
       userId: userId,
     };
+  
     DataService.addVacation(data)
       .then((response) => {
         toast.success("Submitted successfully!");
+        // Clear the form fields after submission
+        setStartDate("");  // Assuming startDate is a state variable
+        setEndDate("");    // Assuming endDate is a state variable
+        setReason("");     // Assuming reason is a state variable
+        setNumber("");     // Assuming number is a state variable (if needed)
+        setEmail("");      // Assuming email is a state variable (if needed)
         setBtnloading(false);
       })
       .catch((error) => {
@@ -59,6 +75,7 @@ const VacationRequest = () => {
         setBtnloading(false);
       });
   };
+  
 
   return (
     <>
@@ -172,7 +189,11 @@ const VacationRequest = () => {
                   className="form-btn-submit pointer"
                   onClick={addVacation}
                 >
-                  submit
+                  {btnloading ? (
+                    <span className="spinner-border spinner-border-sm"></span>
+                  ) : (
+                    " submit"
+                  )}
                 </button>
               </div>
             </div>

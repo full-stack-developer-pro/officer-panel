@@ -42,6 +42,10 @@ const IncidentReport = () => {
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
 
+  useEffect(() => {
+    document.title = "Incident Report";
+  },[] );
+
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };

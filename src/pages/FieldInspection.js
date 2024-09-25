@@ -53,6 +53,11 @@ const FieldInspection = () => {
   const [clientDes, setClientDes] = useState("");
   const [comments, setComments] = useState("");
 
+  useEffect(() => {
+    document.title = "Field Inspection";
+  },[] );
+
+
   const handleButtonClick = () => {
     fileInputOfficerRef.current.click();
   };
