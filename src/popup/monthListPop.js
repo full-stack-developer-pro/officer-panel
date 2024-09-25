@@ -3,85 +3,88 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
 
-const events = [
-  { date: "2024-09-15", time: "10:00 AM", event: "Meeting" },
-  { date: "2024-09-17", time: "01:00 PM", event: "Conference" },
-  { date: "2024-09-18", time: "03:00 PM", event: "Workshop" },
-];
-
-const MonthListPop = ({ view, setView }) => {
-  const [weekStartDate, setWeekStartDate] = useState(moment().startOf('week'));
+const MonthListSchedulePop = ({ view, setView, shiftAllData }) => {
+  const [currentMonth, setCurrentMonth] = useState(moment());
+  const [monthDays, setMonthDays] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   useEffect(() => {
-    setWeekStartDate(moment().startOf('week'));
-  }, []);
-
-  useEffect(() => {
-    const startOfWeek = weekStartDate;
-    const days = Array.from({ length: 7 }, (_, index) =>
-      moment(startOfWeek).add(index, "days").format("YYYY-MM-DD")
+    const daysInMonth = currentMonth.daysInMonth();
+    const startOfMonth = currentMonth.startOf("month");
+    const days = Array.from({ length: daysInMonth }, (_, index) =>
+      moment(startOfMonth).add(index, "days").format("YYYY-MM-DD")
     );
-    setWeekDays(days);
-  }, [weekStartDate]);
-
-  const [weekDays, setWeekDays] = useState([]);
+    setMonthDays(days);
+  }, [currentMonth]);
 
   const handleDateChange = (date) => {
     setSelectedDate(date);
     setIsCalendarOpen(false);
+    setCurrentMonth(moment(date));
   };
 
   const toggleCalendar = () => {
     setIsCalendarOpen(!isCalendarOpen);
   };
 
-  const goToNextWeek = () => {
-    setWeekStartDate(prevDate => moment(prevDate).add(1, 'week').startOf('week'));
+  const goToNextMonth = () => {
+    setCurrentMonth((prevDate) => moment(prevDate).add(1, "month"));
   };
 
-  const goToPreviousWeek = () => {
-    setWeekStartDate(prevDate => moment(prevDate).subtract(1, 'week').startOf('week'));
+  const goToPreviousMonth = () => {
+    setCurrentMonth((prevDate) => moment(prevDate).subtract(1, "month"));
   };
 
   const goToToday = () => {
-    setWeekStartDate(moment().startOf('week'));
+    setCurrentMonth(moment());
   };
 
   const getEventsForDate = (date) => {
-    return events.filter((event) => event.date === date);
+    const formattedDate = moment(date).format("DD/MM/YYYY");
+    return (
+      shiftAllData[0]?.dates?.filter((shift) => shift.date === formattedDate) ||
+      []
+    );
   };
 
-  const weekEndDate = moment(weekStartDate).add(6, 'days').format("MMMM D, YYYY");
-
   return (
-    <>
+    <div>
       <div className="main-date-bar-sec">
         <div className="inner-date-bar-sec">
           <div className="left-side-date-bar-sec">
-            <button className="date-bar-btn" onClick={goToToday}>Today</button>
-            <button className="date-bar-btn" onClick={goToPreviousWeek}>
+            <button className="date-bar-btn" onClick={goToToday}>
+              Today
+            </button>
+            <button className="date-bar-btn" onClick={goToPreviousMonth}>
               <i className="fas fa-caret-left"></i>
             </button>
-            <button className="date-bar-btn" onClick={goToNextWeek}>
+            <button className="date-bar-btn" onClick={goToNextMonth}>
               <i className="fas fa-caret-right"></i>
             </button>
             <div className="date-display" onClick={toggleCalendar}>
               <i className="far fa-calendar-alt"></i>
               <span className="show-time-sec">
-                {`${moment(weekStartDate).format("MMMM D, YYYY")} - ${weekEndDate}`}
+                {moment(currentMonth)
+                  .startOf("month")
+                  .format("dddd, MMMM DD, YYYY")}{" "}
+                -{" "}
+                {moment(currentMonth)
+                  .endOf("month")
+                  .format("dddd, MMMM DD, YYYY")}
               </span>
             </div>
-            <DatePicker
-              selected={selectedDate}
-              onChange={handleDateChange}
-              dateFormat="MMMM d, yyyy"
-              open={isCalendarOpen}
-              onClickOutside={() => setIsCalendarOpen(false)}
-              className="hidden-datepicker"
-              wrapperClassName="date-picker-wrapper"
-            />
+
+            {isCalendarOpen && (
+              <DatePicker
+                selected={selectedDate}
+                onChange={handleDateChange}
+                open={isCalendarOpen}
+                onClickOutside={() => setIsCalendarOpen(false)}
+                className="hidden-datepicker"
+                wrapperClassName="date-picker-wrapper"
+              />
+            )}
           </div>
           <div className="right-side-date-bar-sec">
             <button
@@ -96,45 +99,54 @@ const MonthListPop = ({ view, setView }) => {
             >
               Week List
             </button>
-            <button className="date-bar-btn">Month List</button>
+            <button
+              className={`date-bar-btn ${view === "monthly" ? "active" : ""}`}
+              onClick={() => setView("monthly")}
+            >
+              Month List
+            </button>
           </div>
         </div>
       </div>
-
       <div className="calendar-header date-column-sec date-border-bottom">
-        <div className="calendar-column">Date</div>
-        <div className="calendar-column">Time</div>
-        <div className="calendar-column">Event</div>
+        <div className="calendar-column col-mon-first">Date</div>
+        <div className="calendar-column col-mon-first">Time</div>
+        <div className="calendar-column col-mon-first">Event</div>
       </div>
       <div className="calendar">
-        {weekDays.map((date) => (
-          <div key={date} className="calendar-row">
-            <div className="calendar-column date-column-sec">
-              {moment(date).format("dddd, MMMM Do")}
+        {monthDays.map((date) => {
+          const eventsForDate = getEventsForDate(date);
+          return (
+            <div key={date} className="calendar-row">
+              <div className="calendar-column date-column-sec  col-mon-first">
+                {moment(date).format("dddd, MMMM Do")}
+              </div>
+              <div className="calendar-column date-column-sec col-mon-first">
+                {eventsForDate.length > 0 ? (
+                  eventsForDate.map((event, index) => (
+                    <div key={index}>
+                      {event.startTime} - {event.endTime}
+                    </div>
+                  ))
+                ) : (
+                  <div>No shifts scheduled for this day.</div>
+                )}
+              </div>
+              <div className="calendar-column date-column-sec col-mon-first">
+                {eventsForDate.length > 0 ? (
+                  eventsForDate.map((event, index) => (
+                    <div key={index}>{event?.siteName}</div>
+                  ))
+                ) : (
+                  <div>No events</div>
+                )}
+              </div>
             </div>
-            <div className="calendar-column date-column-sec">
-              {getEventsForDate(date).length > 0 ? (
-                getEventsForDate(date).map((event, index) => (
-                  <div key={index}>{event.time}</div>
-                ))
-              ) : (
-                <div>No events</div>
-              )}
-            </div>
-            <div className="calendar-column date-column-sec">
-              {getEventsForDate(date).length > 0 ? (
-                getEventsForDate(date).map((event, index) => (
-                  <div key={index}>{event.event}</div>
-                ))
-              ) : (
-                <div>No events</div>
-              )}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-    </>
+    </div>
   );
 };
 
-export default MonthListPop;
+export default MonthListSchedulePop;

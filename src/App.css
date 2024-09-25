@@ -658,9 +658,16 @@ input[type="number"]::-webkit-inner-spin-button {
 .slect-width-input-lp {
   width: 25% !important;
 }
-.policy-padding-sec{
+.policy-padding-sec {
   padding: 10px;
 }
-.radio-field-sec{
+.radio-field-sec {
   margin-right: 5px;
+}
+button.date-bar-btn.active {
+  background: lightgrey;
+}
+.col-mon-first{
+  /* width: 25% !important; */
+  padding: 10px 20px !important;
 }

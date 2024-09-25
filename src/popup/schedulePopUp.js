@@ -4,16 +4,16 @@ import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
 import WeekListSchedulePop from "./weekListSchedulePop";
 import DataService from "../services/data.service";
+import MonthListSchedulePop from "./monthListPop";
 
 const SchedulePopUp = ({ setSchedulePop }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [view, setView] = useState("day");
   const [data, setData] = useState([]);
-
   const userId = JSON.parse(localStorage.getItem("userId"));
-
   const [shifts, setShifts] = useState([]);
+  const [shiftAllData, setShiftAllData] = useState([]);
 
   const handleDateChange = (date) => {
     setSelectedDate(date);
@@ -38,31 +38,36 @@ const SchedulePopUp = ({ setSchedulePop }) => {
 
   useEffect(() => {
     const fetchShifts = async () => {
-      const data = [
-        { date: "2024-09-16", shiftStart: "11:00 AM", shiftEnd: "02:00 PM" },
-        { date: "2024-09-17", shiftStart: "09:00 AM", shiftEnd: "12:00 PM" },
-      ];
-      setShifts(data);
+      try {
+        const response = await DataService.getScheduleById(userId);
+        const shiftsData = response.data.data
+          .map((schedule) =>
+            schedule.dates.map((shift) => ({
+              date: moment(shift.date, "DD/MM/YYYY").format("YYYY-MM-DD"),
+              shiftStart: shift.startTime,
+              shiftEnd: shift.endTime,
+            }))
+          )
+          .flat();
+        setShifts(shiftsData);
+        setShiftAllData(response?.data?.data);
+      } catch (error) {
+        console.error("Error fetching shifts:", error);
+      }
     };
     fetchShifts();
-  }, []);
+  }, [userId]);
 
-  useEffect(() => {
-    getScheduleById();
-  }, []);
+  // Ensure the selected date is formatted correctly
+  const filteredShifts = shifts.filter(
+    (shift) => shift.date === moment(selectedDate).format("YYYY-MM-DD")
+  );
 
-  const getScheduleById = () => {
-    DataService.getScheduleById(userId)
-      .then((data) => {
-        setData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching observation types:", error);
-      });
-  };
+  // Debugging logs
+  console.log("Filtered Shifts:", filteredShifts);
 
   const timeSlots = [
-    "12:00 AM",
+    "00:00 AM",
     "01:00 AM",
     "02:00 AM",
     "03:00 AM",
@@ -75,17 +80,17 @@ const SchedulePopUp = ({ setSchedulePop }) => {
     "10:00 AM",
     "11:00 AM",
     "12:00 PM",
-    "01:00 PM",
-    "02:00 PM",
-    "03:00 PM",
-    "04:00 PM",
-    "05:00 PM",
-    "06:00 PM",
-    "07:00 PM",
-    "08:00 PM",
-    "09:00 PM",
-    "10:00 PM",
-    "11:00 PM",
+    "13:00 PM",
+    "14:00 PM",
+    "15:00 PM",
+    "16:00 PM",
+    "17:00 PM",
+    "18:00 PM",
+    "19:00 PM",
+    "20:00 PM",
+    "21:00 PM",
+    "22:00 PM",
+    "23:00 PM",
   ];
 
   const isWithinShift = (time, shift) => {
@@ -113,9 +118,9 @@ const SchedulePopUp = ({ setSchedulePop }) => {
     return currentHour >= startHour && currentHour <= endHour;
   };
 
-  const filteredShifts = shifts.filter(
-    (shift) => shift.date === moment(selectedDate).format("YYYY-MM-DD")
-  );
+  // const filteredShifts = shifts.filter(
+  //   (shift) => shift.date === moment(selectedDate).format("YYYY-MM-DD")
+  // );
 
   return (
     <>
@@ -184,7 +189,14 @@ const SchedulePopUp = ({ setSchedulePop }) => {
                       >
                         Week List
                       </button>
-                      <button className="date-bar-btn">Month List</button>
+                      <button
+                        className={`date-bar-btn ${
+                          view === "monthly" ? "active" : ""
+                        }`}
+                        onClick={() => setView("monthly")}
+                      >
+                        Month List
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -228,7 +240,18 @@ const SchedulePopUp = ({ setSchedulePop }) => {
               </>
             )}
             {view === "week" && (
-              <WeekListSchedulePop view={view} setView={setView} />
+              <WeekListSchedulePop
+                view={view}
+                setView={setView}
+                shiftAllData={shiftAllData}
+              />
+            )}
+            {view === "monthly" && (
+              <MonthListSchedulePop
+                view={view}
+                setView={setView}
+                shiftAllData={shiftAllData}
+              />
             )}
           </div>
         </div>
