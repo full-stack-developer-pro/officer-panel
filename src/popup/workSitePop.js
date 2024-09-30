@@ -4,16 +4,29 @@ import { Link } from "react-router-dom";
 
 const WorkSitePop = ({ setWorkSitePop }) => {
   const [siteData, setSiteData] = useState([]);
+  const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
     getAllSites();
   }, []);
 
+  // const getAllSites = () => {
+  //   DataService.getOfficersById(userId).then((data) => {
+  //     setSiteData(data?.data?.data);
+  //   });
+  // };
   const getAllSites = () => {
-    DataService.getSites().then((data) => {
-      setSiteData(data?.data?.data);
-      console.log(data?.data?.data);
-    });
+    DataService.getOfficersById(userId)
+      .then((response) => {
+        if (response?.data?.success) {
+          setSiteData(response.data.data.assignSiteIds);
+        } else {
+          console.error(response.data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching officer data:", error);
+      });
   };
   const handleItemClick = (item) => {
     const selectedItem = {
@@ -40,7 +53,7 @@ const WorkSitePop = ({ setWorkSitePop }) => {
           <div className="pop-up-content">
             <h3>Select Option</h3>
             <div className="pop-up-option">
-              {siteData && siteData.length > 0
+              {/* {siteData && siteData.length > 0
                 ? siteData.map((item, index) => (
                     <div
                       key={index}
@@ -52,6 +65,23 @@ const WorkSitePop = ({ setWorkSitePop }) => {
                           Client : {item?.clientId?.companyName}
                           <br />
                           Site: {item?.siteName}
+                        </p>
+                      </Link>
+                    </div>
+                  ))
+                : "No data available"} */}
+              {siteData && siteData.length > 0
+                ? siteData.map((item, index) => (
+                    <div
+                      key={item._id}
+                      className="workSite-list-pop"
+                      onClick={() => handleItemClick(item)}
+                    >
+                      <Link to={`/site-details`}>
+                        <p>
+                          Client: {item.clientId?.companyName || "N/A"}
+                          <br />
+                          Site: {item.siteName}
                         </p>
                       </Link>
                     </div>

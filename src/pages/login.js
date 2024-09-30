@@ -13,9 +13,9 @@ const Login = () => {
 
   useEffect(() => {
     document.title = "Login";
-  },[] );
+  }, []);
   useEffect(() => {
-    const auth = AuthService.getCurrentUser();
+    const auth = AuthService.getCurrentUserTokken();
     if (auth) {
       setOfficerPopUp(true);
     }
@@ -24,15 +24,18 @@ const Login = () => {
   const handleLogin = (e) => {
     e.preventDefault();
     setLoading(true);
+    const trimmedUserName = userName.trim();
+    const trimmedPassword = password.trim();
+
+    if (trimmedUserName === "" || trimmedPassword === "") {
+      toast.error("Username and password cannot be empty!");
+      setLoading(false);
+      return;
+    }
+
     AuthService.login(userName, password).then(
       () => {
-        // setTimeout(() => {
-        //   navigate("/site-activity");
-        //   window.location.reload();
-        // }, 2000)
-        // navigate("/site-activity");
         setOfficerPopUp(true);
-        // toast.success("Login Successfully !!!");
       },
       (error) => {
         const resMessage =
@@ -77,8 +80,20 @@ const Login = () => {
         </div>
         <div className="label-field-login">
           <label></label>
-          <button className="main-btn-login" onClick={handleLogin}>
-            Login
+          <button
+            className="main-btn-login"
+            onClick={handleLogin}
+            disabled={loading}
+          >
+            {loading ? (
+              <span
+                className="spinner-border spinner-border-sm"
+                role="status"
+                aria-hidden="true"
+              ></span>
+            ) : (
+              "Login"
+            )}
           </button>
         </div>
       </div>

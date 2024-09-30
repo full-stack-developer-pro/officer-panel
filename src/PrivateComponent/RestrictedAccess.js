@@ -1,7 +1,7 @@
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import React from "react";
+import { Navigate, Outlet } from "react-router-dom";
 
 export const RestrictedAccess = () => {
-    const auth = localStorage.getItem("token")
-    return auth ? <Outlet/>:<Navigate to="/"/>
-}
+  const auth = JSON.parse(localStorage.getItem("token"));
+  return auth ? <Outlet /> : <Navigate to="/" />;
+};

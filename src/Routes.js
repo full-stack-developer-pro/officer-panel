@@ -32,6 +32,7 @@ export default function App() {
         <Route path="/forgot" element={<Forgot />} />
         <Route path="/reset-password/:token" element={<Resetpassword />} /> */}
         <Route exact path="/" element={<Login />} />
+        <Route element={<RestrictedAccess />}>
         <Route exact path="/site-details" element={<SiteDetails />} />
         <Route exact path="/dailyactivity-report" element={<DailyActivityReport />} />
         <Route exact path="/incident-report" element={<IncidentReport />} />
@@ -51,7 +52,7 @@ export default function App() {
         <Route exact path="/vacation-request-review" element={<VacationRequestReview />} />
         <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
         <Route exact path="/field-inspection" element={<FieldInspection />} />
-        <Route element={<RestrictedAccess />}></Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   );
