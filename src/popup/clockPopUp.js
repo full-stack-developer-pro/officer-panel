@@ -26,11 +26,10 @@ const ClockPopUp = ({ popupClose }) => {
         (position) => {
           const latitude = position.coords.latitude;
           const longitude = position.coords.longitude;
-          console.log("latitude",latitude)
-          console.log("longitude",longitude)
           DataService.getForAttendence(storedClientData?.testI,latitude, longitude)
             .then((response) => {
               setData(response?.data?.data);
+              localStorage.setItem('attendanceData', JSON.stringify(response?.data?.data));
             })
             .catch((error) => {
               console.error("Error fetching observation types:", error);

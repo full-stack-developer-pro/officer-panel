@@ -143,7 +143,7 @@ const addFieldInspection = (data) => {
 };
 const getForAttendence = (id, lat, long) => {
   return axios.get(
-    `${API_URL}api/site/getForAttendence/${id}?latitude=${30.7166841}&longitude=${76.6922043}`
+    `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`
   );
 };
 
