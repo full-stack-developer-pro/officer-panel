@@ -17,14 +17,14 @@ axios.interceptors.request.use(function (config) {
 axios.interceptors.response.use(
   function (response) {
     return response;
-  },
-  function (error) {
-    if (error.response && error.response.status === 401) {
-      localStorage.removeItem("user");
-      window.location.href = "/";
-    }
-    return Promise.reject(error);
   }
+  // function (error) {
+  //   if (error.response && error.response.status === 401) {
+  //     localStorage.removeItem("user");
+  //     window.location.href = "/";
+  //   }
+  //   return Promise.reject(error);
+  // }
 );
 
 const getSites = () => {
@@ -137,8 +137,14 @@ const getOfficers = () => {
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
 };
+
 const addFieldInspection = (data) => {
   return axios.post(API_URL + "api/field-inspection/add", data);
+};
+const getForAttendence = (id, lat, long) => {
+  return axios.get(
+    `${API_URL}api/site/getForAttendence/${id}?latitude=${30.7166841}&longitude=${76.6922043}`
+  );
 };
 
 const DataService = {
@@ -178,6 +184,7 @@ const DataService = {
   getOfficers,
   getOfficersById,
   addFieldInspection,
+  getForAttendence,
 };
 
 export default DataService;

@@ -1,4 +1,4 @@
-import React,{useEffect} from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../images/logo.png";
 import clock from "../images/icon_clock.png";
@@ -21,14 +21,15 @@ import VocationReview from "../images/vacation review.png";
 import VisitorIn from "../images/visitor checkin.png";
 import VisitorOut from "../images/visitor-logout.png";
 import logOut from "../images/logout.png";
+import ClockPopUp from "../popup/clockPopUp";
 
 const SiteDetails = () => {
-
+  const [clockPopUp, setClockPopUp] = useState(false);
   useEffect(() => {
     document.title = "Site Details";
-  },[] );
+  }, []);
   const siteDetailsData = [
-    { title: "Clock In / Out", image: clock, Link: "#" },
+    { title: "Clock In / Out", image: clock },
     {
       title: "Daily Activity Report",
       image: daily,
@@ -107,7 +108,7 @@ const SiteDetails = () => {
       image: VisitorOut,
       Link: "/visitor-log-out",
     },
-    { title: "Sign Out", image: logOut },
+    { title: "Sign Out", image: logOut, Link: "#" },
   ];
 
   const logout = () => {
@@ -117,6 +118,7 @@ const SiteDetails = () => {
     window.location.href = "/";
   };
   const handleOptionClick = (title) => {
+    console.log("I am called");
     if (title === "Sign Out") {
       logout();
     }
@@ -133,12 +135,25 @@ const SiteDetails = () => {
             key={index}
             onClick={() => handleOptionClick(detail.title)}
           >
-            <Link to={detail?.Link}>
-              <div className="inner-sec-site-details-list">
-                <h3>{detail.title}</h3>
-                <img src={detail.image} alt={`${detail.title} icon`} />
-              </div>
-            </Link>
+            {detail?.Link ? (
+              <Link to={detail?.Link}>
+                <div className="inner-sec-site-details-list">
+                  <h3>{detail.title}</h3>
+                  <img src={detail.image} alt={`${detail.title} icon`} />
+                </div>
+              </Link>
+            ) : (
+              <>
+                <div
+                  className="inner-sec-site-details-list"
+                  onClick={() => setClockPopUp(true)}
+                >
+                  <h3>{detail.title}</h3>
+                  <img src={detail.image} alt={`${detail.title} icon`} />
+                </div>
+                {clockPopUp && <ClockPopUp popupClose={setClockPopUp} />}
+              </>
+            )}
           </div>
         ))}
       </div>

@@ -36,6 +36,7 @@ const Login = () => {
     AuthService.login(userName, password).then(
       () => {
         setOfficerPopUp(true);
+        setLoading(false);
       },
       (error) => {
         const resMessage =
