@@ -146,6 +146,17 @@ const getForAttendence = (id, lat, long) => {
     `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`
   );
 };
+const startShift = (data) => {
+  return axios.post(API_URL + "api/clockInOut/shift-start/",data);
+};
+
+const endShift = (data) => {
+  return axios.post(API_URL + "api/clockInOut/shift-end", data);
+};
+
+const getClockInOut = (id) => {
+  return axios.get(API_URL + "api/clockInOut/get/" + id);
+};
 
 const DataService = {
   getSites,
@@ -185,6 +196,9 @@ const DataService = {
   getOfficersById,
   addFieldInspection,
   getForAttendence,
+  startShift,
+  endShift,
+  getClockInOut,
 };
 
 export default DataService;

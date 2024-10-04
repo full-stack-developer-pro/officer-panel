@@ -118,7 +118,6 @@ const SiteDetails = () => {
     window.location.href = "/";
   };
   const handleOptionClick = (title) => {
-    console.log("I am called");
     if (title === "Sign Out") {
       logout();
     }
