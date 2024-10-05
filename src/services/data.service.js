@@ -30,6 +30,9 @@ axios.interceptors.response.use(
 const getSites = () => {
   return axios.get(API_URL + "api/site/getAll");
 };
+const getSitesById = (id) => {
+  return axios.get(API_URL + "api/site/get/" + id);
+};
 const getObservationType = () => {
   return axios.get(`${API_URL}api/type/getAll?category=Observation`);
 };
@@ -147,7 +150,7 @@ const getForAttendence = (id, lat, long) => {
   );
 };
 const startShift = (data) => {
-  return axios.post(API_URL + "api/clockInOut/shift-start/",data);
+  return axios.post(API_URL + "api/clockInOut/shift-start/", data);
 };
 
 const endShift = (data) => {
@@ -160,6 +163,7 @@ const getClockInOut = (id) => {
 
 const DataService = {
   getSites,
+  getSitesById,
   getObservationType,
   addObserVationForm,
   getAllObserVation,
