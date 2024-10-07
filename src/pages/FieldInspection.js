@@ -103,7 +103,7 @@ const FieldInspection = () => {
   }, []);
 
   const getIncidentType = () => {
-    DataService.getIncidentTypes()
+    DataService.getOfficers()
       .then((data) => {
         setIncidentTypes(data?.data?.data);
       })
@@ -120,157 +120,328 @@ const FieldInspection = () => {
     setPoliceCalled(event.target.value);
   };
 
+  // const addFieldInspection = (e) => {
+  //   e.preventDefault();
+  //   setBtnloading(true);
+
+  //   if (!alert) {
+  //     toast.error("alert is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!distracted) {
+  //     toast.error("Distracted is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!uniform) {
+  //     toast.error("Proper Uniform is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!groomed) {
+  //     toast.error("Properly Groomed is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!validLicenses) {
+  //     toast.error("All Valid Licenses is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!dAR) {
+  //     toast.error("Is DAR completed Properly is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!postOrders) {
+  //     toast.error("Does Officer know the Post Orders is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!administrative) {
+  //     toast.error(
+  //       "Does the officer have payroll or administrative questions is required."
+  //     );
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!condition) {
+  //     toast.error("Is company vehicle in good condition is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!service) {
+  //     toast.error("Does the vehicle require service is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!documents) {
+  //     toast.error(
+  //       "Vehicle Documents Present (Insurance, Gas, Registration is required."
+  //     );
+  //     setBtnloading(false);
+  //     return;
+  //   }
+  //   if (!client) {
+  //     toast.error("Did you meet with the client is required.");
+  //     setBtnloading(false);
+  //     return;
+  //   }
+
+  //   const formData = new FormData();
+  //   formData.append("InspectedOfficer", selectedOfficer);
+  //   formData.append("InspectedOfficerOther", otherOfficer);
+  //   formData.append("alert", alert);
+  //   formData.append("alertDetail", alertDescribe);
+  //   formData.append("distracted", distracted);
+  //   formData.append("distractedDetail", distractedDescribe);
+  //   formData.append("properUniform", uniform);
+  //   formData.append("properUniformDetail", uniformDescribe);
+  //   formData.append("properlyGroomed", groomed);
+  //   formData.append("properlyGroomedDetail", groomedDescribe);
+  //   formData.append("validLicenses", validLicenses);
+  //   formData.append("validLicensesDetail", validLicensesDes);
+  //   formData.append("DARCompleted", dAR);
+  //   formData.append("DARCompletedDetail", dARDes);
+  //   formData.append("knowPostOrders", postOrders);
+  //   formData.append("knowPostOrdersDetail", postOrdersDes);
+  //   formData.append("adminQuestions", administrative);
+  //   formData.append("adminQuestionDetail", administrativeDes);
+  //   formData.append("vehicleGoodCondition", condition);
+  //   formData.append("vehicleConditionDetail", conditionDes);
+  //   formData.append("vehicleServiceRequired", service);
+  //   formData.append("vehicleServiceRequiredDetail", serviceDes);
+  //   formData.append("vehicleDocsPresent", documents);
+  //   formData.append("vehicleDocsPresentDetail", documentsDes);
+  //   formData.append("meetClient", client);
+  //   formData.append("meetClientDetail", clientDes);
+  //   formData.append("additionalComments", comments);
+
+  //   if (fileData.length > 0) {
+  //     fileData.forEach(({ file }) => {
+  //       formData.append("officerAttachments", file);
+  //     });
+  //   }
+  //   if (fileVehicleData.length > 0) {
+  //     fileVehicleData.forEach(({ file }) => {
+  //       formData.append("vehicleAttachments", file);
+  //     });
+  //   }
+
+  //   formData.append("clientSiteId", storedClientData?.testI);
+  //   formData.append("userId", userId);
+  //   DataService.addFieldInspection(formData)
+  //     .then((response) => {
+  //       setFileData([]);
+  //       setSelectedOfficer("");
+  //       setOtherOfficer("");
+  //       setAlert("");
+  //       setAlertDescribe("");
+  //       setDistracted("");
+  //       setDistractedDescribe("");
+  //       setUniform("");
+  //       setUniformDescribe("");
+  //       setGroomed("");
+  //       setGroomedDescribe("");
+  //       setValidLicenses("");
+  //       setValidLicensesDes("");
+  //       setDAR("");
+  //       setDARDes("");
+  //       setPostOrders("");
+  //       setPostOrdersDes("");
+  //       setAdministrative("");
+  //       setAdministrativeDes("");
+  //       setCondition("");
+  //       setConditionDes("");
+  //       setService("");
+  //       setServiceDes("");
+  //       setDocuments("");
+  //       setDocumentsDes("");
+  //       setClient("");
+  //       setClientDes("");
+  //       setComments("");
+  //       setFileVehicleData([]);
+  //       toast.success("Submitted successfully!");
+  //       setBtnloading(false);
+  //     })
+  //     .catch((error) => {
+  //       toast.error("Submission failed. Please try again.");
+  //       setBtnloading(false);
+  //     });
+  // };
+
   const addFieldInspection = (e) => {
     e.preventDefault();
     setBtnloading(true);
-
-    if (!alert) {
-      toast.error("alert is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!distracted) {
-      toast.error("Distracted is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!uniform) {
-      toast.error("Proper Uniform is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!groomed) {
-      toast.error("Properly Groomed is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!validLicenses) {
-      toast.error("All Valid Licenses is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!dAR) {
-      toast.error("Is DAR completed Properly is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!postOrders) {
-      toast.error("Does Officer know the Post Orders is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!administrative) {
-      toast.error(
-        "Does the officer have payroll or administrative questions is required."
+  
+    // Check if browser supports geolocation
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const createdLatitude = position.coords.latitude;
+          const createdLongitude = position.coords.longitude;
+  
+          // Continue with the form submission
+          if (!alert) {
+            toast.error("alert is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!distracted) {
+            toast.error("Distracted is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!uniform) {
+            toast.error("Proper Uniform is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!groomed) {
+            toast.error("Properly Groomed is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!validLicenses) {
+            toast.error("All Valid Licenses is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!dAR) {
+            toast.error("Is DAR completed Properly is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!postOrders) {
+            toast.error("Does Officer know the Post Orders is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!administrative) {
+            toast.error(
+              "Does the officer have payroll or administrative questions is required."
+            );
+            setBtnloading(false);
+            return;
+          }
+          if (!condition) {
+            toast.error("Is company vehicle in good condition is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!service) {
+            toast.error("Does the vehicle require service is required.");
+            setBtnloading(false);
+            return;
+          }
+          if (!documents) {
+            toast.error(
+              "Vehicle Documents Present (Insurance, Gas, Registration is required."
+            );
+            setBtnloading(false);
+            return;
+          }
+          if (!client) {
+            toast.error("Did you meet with the client is required.");
+            setBtnloading(false);
+            return;
+          }
+  
+          // Prepare FormData
+          const formData = new FormData();
+          formData.append("InspectedOfficer", selectedOfficer);
+          formData.append("InspectedOfficerOther", otherOfficer);
+          formData.append("alert", alert);
+          formData.append("alertDetail", alertDescribe);
+          formData.append("distracted", distracted);
+          formData.append("distractedDetail", distractedDescribe);
+          formData.append("properUniform", uniform);
+          formData.append("properUniformDetail", uniformDescribe);
+          formData.append("properlyGroomed", groomed);
+          formData.append("properlyGroomedDetail", groomedDescribe);
+          formData.append("validLicenses", validLicenses);
+          formData.append("validLicensesDetail", validLicensesDes);
+          formData.append("DARCompleted", dAR);
+          formData.append("DARCompletedDetail", dARDes);
+          formData.append("knowPostOrders", postOrders);
+          formData.append("knowPostOrdersDetail", postOrdersDes);
+          formData.append("adminQuestions", administrative);
+          formData.append("adminQuestionDetail", administrativeDes);
+          formData.append("vehicleGoodCondition", condition);
+          formData.append("vehicleConditionDetail", conditionDes);
+          formData.append("vehicleServiceRequired", service);
+          formData.append("vehicleServiceRequiredDetail", serviceDes);
+          formData.append("vehicleDocsPresent", documents);
+          formData.append("vehicleDocsPresentDetail", documentsDes);
+          formData.append("meetClient", client);
+          formData.append("meetClientDetail", clientDes);
+          formData.append("additionalComments", comments);
+          if (fileData.length > 0) {
+            fileData.forEach(({ file }) => {
+              formData.append("officerAttachments", file);
+            });
+          }
+          if (fileVehicleData.length > 0) {
+            fileVehicleData.forEach(({ file }) => {
+              formData.append("vehicleAttachments", file);
+            });
+          }
+          formData.append("createdLatitude", createdLatitude);
+          formData.append("createdLongitude", createdLongitude);
+          
+          formData.append("clientSiteId", storedClientData?.testI);
+          formData.append("userId", userId);
+          DataService.addFieldInspection(formData)
+            .then((response) => {
+              setFileData([]);
+              setSelectedOfficer("");
+              setOtherOfficer("");
+              setAlert("");
+              setAlertDescribe("");
+              setDistracted("");
+              setDistractedDescribe("");
+              setUniform("");
+              setUniformDescribe("");
+              setGroomed("");
+              setGroomedDescribe("");
+              setValidLicenses("");
+              setValidLicensesDes("");
+              setDAR("");
+              setDARDes("");
+              setPostOrders("");
+              setPostOrdersDes("");
+              setAdministrative("");
+              setAdministrativeDes("");
+              setCondition("");
+              setConditionDes("");
+              setService("");
+              setServiceDes("");
+              setDocuments("");
+              setDocumentsDes("");
+              setClient("");
+              setClientDes("");
+              setComments("");
+              setFileVehicleData([]);
+              toast.success("Submitted successfully!");
+              setBtnloading(false);
+            })
+            .catch((error) => {
+              toast.error("Submission failed. Please try again.");
+              setBtnloading(false);
+            });
+        },
+        (error) => {
+          toast.error("Unable to fetch location. Please enable location services.");
+          setBtnloading(false);
+        }
       );
+    } else {
+      toast.error("Geolocation is not supported by this browser.");
       setBtnloading(false);
-      return;
     }
-    if (!condition) {
-      toast.error("Is company vehicle in good condition is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!service) {
-      toast.error("Does the vehicle require service is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!documents) {
-      toast.error(
-        "Vehicle Documents Present (Insurance, Gas, Registration is required."
-      );
-      setBtnloading(false);
-      return;
-    }
-    if (!client) {
-      toast.error("Did you meet with the client is required.");
-      setBtnloading(false);
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("InspectedOfficer", selectedOfficer);
-    formData.append("InspectedOfficerOther", otherOfficer);
-    formData.append("alert", alert);
-    formData.append("alertDetail", alertDescribe);
-    formData.append("distracted", distracted);
-    formData.append("distractedDetail", distractedDescribe);
-    formData.append("properUniform", uniform);
-    formData.append("properUniformDetail", uniformDescribe);
-    formData.append("properlyGroomed", groomed);
-    formData.append("properlyGroomedDetail", groomedDescribe);
-    formData.append("validLicenses", validLicenses);
-    formData.append("validLicensesDetail", validLicensesDes);
-    formData.append("DARCompleted", dAR);
-    formData.append("DARCompletedDetail", dARDes);
-    formData.append("knowPostOrders", postOrders);
-    formData.append("knowPostOrdersDetail", postOrdersDes);
-    formData.append("adminQuestions", administrative);
-    formData.append("adminQuestionDetail", administrativeDes);
-    formData.append("vehicleGoodCondition", condition);
-    formData.append("vehicleConditionDetail", conditionDes);
-    formData.append("vehicleServiceRequired", service);
-    formData.append("vehicleServiceRequiredDetail", serviceDes);
-    formData.append("vehicleDocsPresent", documents);
-    formData.append("vehicleDocsPresentDetail", documentsDes);
-    formData.append("meetClient", client);
-    formData.append("meetClientDetail", clientDes);
-    formData.append("additionalComments", comments);
-
-    if (fileData.length > 0) {
-      fileData.forEach(({ file }) => {
-        formData.append("officerAttachments", file);
-      });
-    }
-    if (fileVehicleData.length > 0) {
-      fileVehicleData.forEach(({ file }) => {
-        formData.append("vehicleAttachments", file);
-      });
-    }
-
-    formData.append("clientSiteId", storedClientData?.testI);
-    formData.append("userId", userId);
-    DataService.addFieldInspection(formData)
-      .then((response) => {
-        setFileData([]);
-        setSelectedOfficer("");
-        setOtherOfficer("");
-        setAlert("");
-        setAlertDescribe("");
-        setDistracted("");
-        setDistractedDescribe("");
-        setUniform("");
-        setUniformDescribe("");
-        setGroomed("");
-        setGroomedDescribe("");
-        setValidLicenses("");
-        setValidLicensesDes("");
-        setDAR("");
-        setDARDes("");
-        setPostOrders("");
-        setPostOrdersDes("");
-        setAdministrative("");
-        setAdministrativeDes("");
-        setCondition("");
-        setConditionDes("");
-        setService("");
-        setServiceDes("");
-        setDocuments("");
-        setDocumentsDes("");
-        setClient("");
-        setClientDes("");
-        setComments("");
-        setFileVehicleData([]);
-        toast.success("Submitted successfully!");
-        setBtnloading(false);
-      })
-      .catch((error) => {
-        toast.error("Submission failed. Please try again.");
-        setBtnloading(false);
-      });
   };
-
+  
   return (
     <>
       <TopBarMenu />
@@ -324,7 +495,7 @@ const FieldInspection = () => {
                 {incidentTypes && incidentTypes.length > 0 ? (
                   incidentTypes.map((type) => (
                     <option key={type._id} value={type._id}>
-                      {type.typeName}
+                      {type.firstName}
                     </option>
                   ))
                 ) : (

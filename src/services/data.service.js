@@ -135,7 +135,7 @@ const getScheduleById = (id) => {
   return axios.get(`${API_URL}api/schedule/getByUserId/${id}`);
 };
 const getOfficers = () => {
-  return axios.get(API_URL + "api/officer/getAll");
+  return axios.get(API_URL + "api/officer/getAll?role=officer");
 };
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
