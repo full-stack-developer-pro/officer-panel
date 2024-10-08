@@ -350,8 +350,8 @@ const FieldInspection = () => {
   
           // Prepare FormData
           const formData = new FormData();
-          formData.append("InspectedOfficer", selectedOfficer);
-          formData.append("InspectedOfficerOther", otherOfficer);
+          formData.append("inspectedOfficer", selectedOfficer);
+          formData.append("inspectedOfficerOther", otherOfficer);
           formData.append("alert", alert);
           formData.append("alertDetail", alertDescribe);
           formData.append("distracted", distracted);

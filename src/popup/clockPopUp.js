@@ -27,7 +27,7 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   // Get the user's current location and pass it to the API
-  const getForAttendence = () => {
+  const getForAttendence = (e) => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -40,25 +40,34 @@ const ClockPopUp = ({ popupClose }) => {
           )
             .then((response) => {
               setData(response?.data?.data);
+              handleStartSubmit(e);
               localStorage.setItem(
                 "attendanceData",
                 JSON.stringify(response?.data?.data?.clientId)
               );
             })
             .catch((error) => {
-              console.error("Error fetching observation types:", error);
+              // Show error message in a toast
+              if (
+                error.response &&
+                error.response.data &&
+                error.response.data.message
+              ) {
+                toast.error(`${error.response.data.message}`);
+              } else {
+                toast.error("An error occurred while fetching data.");
+              }
             });
         },
         (error) => {
-          console.error("Error getting location:", error);
+          toast.error("Error getting location.");
         }
       );
     } else {
-      console.error("Geolocation is not supported by this browser.");
+      toast.error("Geolocation is not supported by this browser.");
     }
   };
   const handleFunc = (e) => {
-    handleStartSubmit(e);
     getForAttendence(e);
   };
   const handleStartSubmit = (e) => {
@@ -269,7 +278,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <label className="clock-in-label">Clock In Comment:</label>
               </div>
               <div className="right-side-clock-in-pop">
-                <textarea />
+                <textarea className="w-100" />
               </div>
             </div>
             <div className="d-flex clock-pop-img">

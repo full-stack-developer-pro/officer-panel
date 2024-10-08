@@ -60,6 +60,9 @@ const getIncidentTypes = () => {
 const addIncidentReport = (data) => {
   return axios.post(API_URL + "api/incedent-report/add", data);
 };
+const addMaintenanceReport = (data) => {
+  return axios.post(API_URL + "api/maintenance-report/add", data);
+};
 const getMaintenanceType = () => {
   return axios.get(`${API_URL}api/type/getAll?category=Maintenance`);
 };
@@ -173,6 +176,7 @@ const DataService = {
   addDailyActivity,
   getIncidentTypes,
   addIncidentReport,
+  addMaintenanceReport,
   getMaintenanceType,
   addPassOnLog,
   getParkingViolationType,

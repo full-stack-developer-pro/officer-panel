@@ -105,7 +105,7 @@ const MaintenanceRequest = () => {
 
     formData.append("clientSiteId", storedClientData?.testI);
     formData.append("userId", userId);
-    DataService.addIncidentReport(formData)
+    DataService.addMaintenanceReport(formData)
       .then((response) => {
         setMaintenanceType("");
         setWhatType("");
