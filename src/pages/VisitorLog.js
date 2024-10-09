@@ -102,7 +102,7 @@ const VisitorLog = () => {
     formData.append("badgeNumber", badge);
     formData.append("LPNumber", lP);
     formData.append("temperature", temperature);
-    formData.append("afterTypeChange", faceCovering);
+    formData.append("faceCovering", faceCovering);
     formData.append("company", company);
     formData.append("inNotes", entryNotes);
 
