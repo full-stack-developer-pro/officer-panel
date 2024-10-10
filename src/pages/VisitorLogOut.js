@@ -117,27 +117,29 @@ const VisitorLogOut = () => {
         </div>
         <div className="truck-out-main-sec">
           {visitorData && visitorData.length > 0 ? (
-            visitorData.map((log, index) => (
-              <div
-                className="truck-out-inner-sec"
-                key={log._id}
-                onClick={() => handleItemClick(log._id)}
-              >
-                <p>
-                  <b>Visitor Name:</b> {log?.visitorName}
-                </p>
-                <p>
-                  <b>Date:</b>
-                  {moment(log.updatedAt).format("DD/MM/YYYY hh:mm A")}
-                </p>
-                <p>
-                  <b>Company:</b> {log?.company || "N/A"}
-                </p>
-                <p>
-                  <b>Destination #:</b> {log?.destination || "N/A"}
-                </p>
-              </div>
-            ))
+            visitorData
+              ?.filter((item) => !item?.isCheckOut)
+              .map((log, index) => (
+                <div
+                  className="truck-out-inner-sec"
+                  key={log._id}
+                  onClick={() => handleItemClick(log._id)}
+                >
+                  <p>
+                    <b>Visitor Name:</b> {log?.visitorName}
+                  </p>
+                  <p>
+                    <b>Date:</b>
+                    {moment(log.updatedAt).format("DD/MM/YYYY hh:mm A")}
+                  </p>
+                  <p>
+                    <b>Company:</b> {log?.company || "N/A"}
+                  </p>
+                  <p>
+                    <b>Destination #:</b> {log?.destination || "N/A"}
+                  </p>
+                </div>
+              ))
           ) : (
             <p>No truck logs available.</p>
           )}

@@ -98,7 +98,7 @@ const VisitorLog = () => {
     formData.append("visitorName", visitorName);
     formData.append("destination", destination);
     formData.append("visitorIdTypeId", selectedVisitorId);
-    formData.append("visitorIdOther", whatType);
+    formData.append("typeIfOther", whatType);
     formData.append("badgeNumber", badge);
     formData.append("LPNumber", lP);
     formData.append("temperature", temperature);
