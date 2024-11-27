@@ -1200,7 +1200,7 @@ const FieldInspection = () => {
                   {btnloading ? (
                     <span className="spinner-border spinner-border-sm"></span>
                   ) : (
-                    " submit"
+                    "Submit"
                   )}
                 </button>
               </div>
