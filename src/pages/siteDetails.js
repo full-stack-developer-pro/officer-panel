@@ -89,12 +89,12 @@ const SiteDetails = () => {
       Link: "/truck-log-out",
     },
     {
-      title: "Vocation Request",
+      title: "Vacation Request",
       image: Vocation,
       Link: "/vacation-request",
     },
     {
-      title: "Vocation Review",
+      title: "Vacation Review",
       image: VocationReview,
       Link: "/vacation-request-review",
     },

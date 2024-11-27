@@ -192,7 +192,7 @@ const VacationRequest = () => {
                   {btnloading ? (
                     <span className="spinner-border spinner-border-sm"></span>
                   ) : (
-                    " submit"
+                    "Submit"
                   )}
                 </button>
               </div>
