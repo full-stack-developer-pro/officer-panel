@@ -3,8 +3,8 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://officer-reports-backend.onrender.com/"
-    : "https://officer-reports-backend.onrender.com/";
+    ? "https://officer-reports-backend-production.up.railway.app/"
+    : "https://officer-reports-backend-production.up.railway.app/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -153,7 +153,7 @@ const getForAttendence = (id, lat, long) => {
   );
 };
 const startShift = (data) => {
-  return axios.post(API_URL + "api/clockInOut/shift-start/", data);
+  return axios.post(API_URL + "api/clockInOut/shift-start", data);
 };
 
 const endShift = (data) => {

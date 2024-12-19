@@ -2,8 +2,8 @@ import axios from "axios";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://officer-reports-backend.onrender.com/"
-    : "https://officer-reports-backend.onrender.com/";
+    ? "https://officer-reports-backend-production.up.railway.app/"
+    : "https://officer-reports-backend-production.up.railway.app/";
 
 // const register = (username, email, password) => {
 //   return axios.post(API_URL + "api/users/register", {
