@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import DataService from "../services/data.service";
-import breakRe from "../images/BreakReturn.png";
-import lunchRe from "../images/LunchReturn.png";
-import shiftSt from "../images/ShiftStart.png";
+import ShiftStart from "../images/ShiftStart.png";
+import ShiftEnd from "../images/ShiftEnd.png";
+import LunchStart from "../images/LunchGo.png";
+import LunchEnd from "../images/LunchIn.png";
+import BreakStart from "../images/BreakGo.png";
+import BreakEnd from "../images/BreakIn.png";
 import { toast } from "react-toastify";
 
 const ClockPopUp = ({ popupClose }) => {
@@ -40,7 +43,7 @@ const ClockPopUp = ({ popupClose }) => {
           )
             .then((response) => {
               setData(response?.data?.data);
-              handleStartSubmit(e);
+              handleStartSubmit(1);
               localStorage.setItem(
                 "attendanceData",
                 JSON.stringify(response?.data?.data?.clientId)
@@ -70,56 +73,85 @@ const ClockPopUp = ({ popupClose }) => {
   const handleFunc = (e) => {
     getForAttendence(e);
   };
-  const handleStartSubmit = (e) => {
-    e.preventDefault();
+  const handleStartSubmit = (num) => {
     setLoading(true);
     setBtnloading(true);
-    const data = {
-      userId: userId,
-      clientSiteId: storedClientData?.testI,
-    };
-    DataService.startShift(data)
-      .then(() => {
-        toast.success("Start shift successfully!");
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const data = {
+          userId: userId,
+          clientSiteId: storedClientData?.testI,
+          clockInType: num,
+          timezoneOffset: timezone,
+          latitude,
+          longitude,
+        };
+        DataService.startShift(data)
+          .then((res) => {
+            if (res?.data?.data) {
+              toast.success("Start shift successfully!");
+              setLoading(false);
+              setBtnloading(false);
+              getClockInOut();
+              if (num === 1) {
+                setShiftEnd(true);
+                setLunchStart(true);
+                setBreakStart(true);
+                setShiftStart(false);
+                setLunchEnd(false);
+                setBreakEnd(false);
+              } else if (num === 2) {
+                setShiftEnd(false);
+                setLunchStart(false);
+                setBreakStart(false);
+                setShiftStart(false);
+                setLunchEnd(true);
+                setBreakEnd(false);
+              } else if (num === 3) {
+                setShiftEnd(false);
+                setLunchStart(false);
+                setBreakStart(false);
+                setShiftStart(false);
+                setLunchEnd(false);
+                setBreakEnd(true);
+              }
+            } else {
+              toast.error(res?.data?.message);
+            }
+          })
+          .catch((error) => {
+            setLoading(false);
+            const resMessage =
+              (error.response &&
+                error.response.data &&
+                error.response.data.message) ||
+              error.message ||
+              error.toString();
+            setBtnloading(false);
+            toast.error(resMessage);
+          });
+      },
+      (error) => {
         setLoading(false);
         setBtnloading(false);
-        getClockInOut();
-
-        if (clientSiteId === testI) {
-          setStartShift(false);
-          setEndShift(true);
-          localStorage.setItem(
-            "shiftState",
-            JSON.stringify({ startShift: false, endShift: true })
-          );
-        } else {
-          setStartShift(true);
-          setEndShift(false);
-          localStorage.setItem(
-            "shiftState",
-            JSON.stringify({ startShift: true, endShift: false })
-          );
-        }
-      })
-      .catch((error) => {
-        setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        setBtnloading(false);
-        toast.error(resMessage);
-      });
+        toast.error(
+          "Unable to retrieve location. Please enable location services."
+        );
+        console.error("Geolocation error:", error);
+      }
+    );
   };
 
-  const handleEndSubmit = (e) => {
-    e.preventDefault();
+  const handleEndSubmit = (num) => {
     setLoading(true);
     setBtnloading(true);
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const data = {
       userId: userId,
+      clockOutType: num,
+      timezoneOffset: timezone,
     };
     DataService.endShift(data)
       .then(() => {
@@ -127,21 +159,27 @@ const ClockPopUp = ({ popupClose }) => {
         setLoading(false);
         setBtnloading(false);
         getClockInOut();
-
-        if (clientSiteId === testI) {
-          setStartShift(true);
-          setEndShift(false);
-          localStorage.setItem(
-            "shiftState",
-            JSON.stringify({ startShift: true, endShift: false })
-          );
-        } else {
-          setStartShift(false);
-          setEndShift(true);
-          localStorage.setItem(
-            "shiftState",
-            JSON.stringify({ startShift: false, endShift: true })
-          );
+        if (num === 1) {
+          setShiftEnd(false);
+          setLunchStart(false);
+          setBreakStart(false);
+          setShiftStart(true);
+          setLunchEnd(false);
+          setBreakEnd(false);
+        } else if (num === 2) {
+          setShiftEnd(true);
+          setLunchStart(true);
+          setBreakStart(true);
+          setShiftStart(false);
+          setLunchEnd(false);
+          setBreakEnd(false);
+        } else if (num === 3) {
+          setShiftEnd(true);
+          setLunchStart(true);
+          setBreakStart(true);
+          setShiftStart(false);
+          setLunchEnd(false);
+          setBreakEnd(false);
         }
       })
       .catch((error) => {
@@ -169,78 +207,14 @@ const ClockPopUp = ({ popupClose }) => {
       setEndShift(false);
     }
   }, [clientSiteId, testI]);
+  const shiftButton = () => {};
+  const [shiftStart, setShiftStart] = useState(true);
+  const [breakStart, setBreakStart] = useState(false);
+  const [lunchStart, setLunchStart] = useState(false);
+  const [shiftEnd, setShiftEnd] = useState(false);
+  const [breakEnd, setBreakEnd] = useState(false);
+  const [lunchEnd, setLunchEnd] = useState(false);
 
-  // const handleStartSubmit = (e) => {
-  //   e.preventDefault();
-  //   setLoading(true);
-  //   setBtnloading(true);
-  //   const data = {
-  //     userId: userId,
-  //     clientSiteId: storedClientData?.testI,
-  //   };
-  //   DataService.startShift(data)
-  //     .then(() => {
-  //       toast.success("start shift successfully!");
-  //       setLoading(false);
-  //       setBtnloading(false);
-  //       getClockInOut();
-  //       if (clientSiteId === testI) {
-  //         setStartShift(false);
-  //         setEndShift(true);
-  //       } else {
-  //         setStartShift(true);
-  //         setEndShift(false);
-  //       }
-  //       // setStartShift(false);
-  //       // setEndShift(true);
-  //     })
-  //     .catch((error) => {
-  //       setLoading(false);
-  //       const resMessage =
-  //         (error.response &&
-  //           error.response.data &&
-  //           error.response.data.message) ||
-  //         error.message ||
-  //         error.toString();
-  //       setBtnloading(false);
-  //       toast.error(resMessage);
-  //     });
-  // };
-  // const handleEndSubmit = (e) => {
-  //   e.preventDefault();
-  //   setLoading(true);
-  //   setBtnloading(true);
-  //   const data = {
-  //     userId: userId,
-  //   };
-  //   DataService.endShift(data)
-  //     .then(() => {
-  //       toast.success("End shift successfully!");
-  //       setLoading(false);
-  //       setBtnloading(false);
-  //       getClockInOut();
-  //       // setStartShift(true);
-  //       // setEndShift(false);
-  //       if (clientSiteId === testI) {
-  //         setStartShift(true);
-  //         setEndShift(false);
-  //       } else {
-  //         setStartShift(false);
-  //         setEndShift(true);
-  //       }
-  //     })
-  //     .catch((error) => {
-  //       setLoading(false);
-  //       const resMessage =
-  //         (error.response &&
-  //           error.response.data &&
-  //           error.response.data.message) ||
-  //         error.message ||
-  //         error.toString();
-  //       setBtnloading(false);
-  //       toast.error(resMessage);
-  //     });
-  // };
   useEffect(() => {
     getClockInOut();
   }, []);
@@ -281,20 +255,68 @@ const ClockPopUp = ({ popupClose }) => {
                 <textarea className="w-100" />
               </div>
             </div>
-            <div className="d-flex clock-pop-img">
-              {showIMg && (
+            <div className="d-flex clock-pop-img mb-3">
+              {shiftStart && (
+                <img
+                  src={ShiftStart}
+                  alt="Shift Start"
+                  onClick={() => handleStartSubmit(1)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {shiftEnd && (
+                <img
+                  src={ShiftEnd}
+                  alt="Shift End"
+                  onClick={() => handleEndSubmit(1)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {lunchStart && (
+                <img
+                  src={LunchStart}
+                  alt="Lunch Start"
+                  onClick={() => handleStartSubmit(2)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {lunchEnd && (
+                <img
+                  src={LunchEnd}
+                  alt="Lunch End"
+                  onClick={() => handleEndSubmit(2)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {breakStart && (
+                <img
+                  src={BreakStart}
+                  alt="Break Start"
+                  onClick={() => handleStartSubmit(3)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {breakEnd && (
+                <img
+                  src={BreakEnd}
+                  alt="Break End"
+                  onClick={() => handleEndSubmit(3)}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                />
+              )}
+              {/* {showIMg && (
                 <>
                   {startShift && (
                     <img
-                      src={breakRe}
+                      src={BreakEnd}
                       alt="Break Return"
-                      onClick={handleStartSubmit}
+                      onClick={() => handleStartSubmit(3)}
                     />
                   )}
 
                   {endShift && (
                     <button
-                      onClick={handleEndSubmit}
+                      onClick={() => handleEndSubmit(3)}
                       className="start-time-btn"
                     >
                       start break
@@ -303,15 +325,15 @@ const ClockPopUp = ({ popupClose }) => {
 
                   {startShift && (
                     <img
-                      src={lunchRe}
+                      src={LunchEnd}
                       alt="Lunch Return"
-                      onClick={handleStartSubmit}
+                      onClick={() => handleStartSubmit(2)}
                     />
                   )}
 
                   {endShift && (
                     <button
-                      onClick={handleEndSubmit}
+                      onClick={() => handleEndSubmit(2)}
                       className="start-time-btn"
                     >
                       start Lunch
@@ -321,19 +343,26 @@ const ClockPopUp = ({ popupClose }) => {
               )}
 
               {startShift && (
-                <img src={shiftSt} alt="Shift Start" onClick={handleFunc} />
+                <img
+                  src={ShiftStart}
+                  alt="Shift Start"
+                  onClick={() => handleStartSubmit(1)}
+                />
               )}
               {endShift && (
-                <button onClick={handleEndSubmit} className="start-time-btn">
+                <button
+                  onClick={() => handleEndSubmit(1)}
+                  className="start-time-btn"
+                >
                   End shift
                 </button>
-              )}
+              )} */}
             </div>
-            <div className="py-2">
+            {/* <div className="py-2">
               <button className="clock-show-img-btn" onClick={handleShow}>
                 Display All Clock In Options
               </button>
-            </div>
+            </div> */}
             <div className="w-75 attendence-time-table">
               <table className="table table-bordered">
                 <thead>
