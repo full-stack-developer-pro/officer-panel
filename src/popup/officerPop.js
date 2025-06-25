@@ -4,8 +4,7 @@ import SchedulePopUp from "./schedulePopUp";
 
 const OfficerPop = ({ setOfficerPopUp }) => {
   const [workSitePop, setWorkSitePop] = useState(false);
-  const[schedulePop,setSchedulePop]=useState(false)
-
+  const [schedulePop, setSchedulePop] = useState(false);
 
   const myFun = () => {
     alert("This is an alert!");
@@ -22,7 +21,7 @@ const OfficerPop = ({ setOfficerPopUp }) => {
             className="cross-icon-sec-pop"
             onClick={(e) => setOfficerPopUp(false)}
           >
-            <i class="fas fa-times"></i>
+            <i className="fas fa-times"></i>
           </div>
           <div className="pop-up-content">
             <h3>Select Option</h3>

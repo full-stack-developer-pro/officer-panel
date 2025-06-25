@@ -21,6 +21,7 @@ import VacationRequest from "./pages/VacationRequest";
 import VacationRequestReview from "./pages/VacationRequestReview";
 import ParkingViolationSearch from "./pages/ParkingViolationSearch";
 import FieldInspection from "./pages/FieldInspection";
+import EditProfile from "./pages/EditProfile";
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/reset-password/:token" element={<Resetpassword />} /> */}
         <Route exact path="/" element={<Login />} />
         <Route element={<RestrictedAccess />}>
+        <Route exact path="/edit-profile" element={<EditProfile />} />
         <Route exact path="/site-details" element={<SiteDetails />} />
         <Route exact path="/dailyactivity-report" element={<DailyActivityReport />} />
         <Route exact path="/incident-report" element={<IncidentReport />} />
