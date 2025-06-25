@@ -164,6 +164,14 @@ const getClockInOut = (id) => {
   return axios.get(API_URL + "api/clockInOut/get/" + id);
 };
 
+const getCountries = () => {
+  return axios.get("https://restcountries.com/v3.1/all?fields=name");
+};
+
+const updateOfficerById = (id, data) => {
+  return axios.put(API_URL + "api/officer/update/" + id, data);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -207,6 +215,8 @@ const DataService = {
   startShift,
   endShift,
   getClockInOut,
+  getCountries,
+  updateOfficerById,
 };
 
 export default DataService;

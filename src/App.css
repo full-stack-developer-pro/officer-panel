@@ -6,6 +6,88 @@
 
 .main-sec-login {
   padding: 10px 45px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  /* background-color: rgba(202, 157, 157, 0.712); */
+}
+.left-section {
+  width: 80%;
+  /* background-color: rgba(202, 157, 157, 0.712); */
+}
+.right-section {
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  /* background-color: rgba(202, 157, 157, 0.712); */
+}
+.img-container {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.right-sec-buttons-div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.username-haeding {
+  color: black !important;
+}
+.right-sec-link {
+  padding: 5px 10px;
+  outline: none;
+  text-decoration: none;
+  border: none;
+  border-radius: 6px;
+  background-color: #084e8a;
+  color: white !important;
+}
+.buttons {
+  padding: 5px 10px;
+  outline: none;
+  border: none;
+  border-radius: 6px;
+  background-color: #084e8a;
+  color: white;
+}
+.addOfficerSec {
+  padding: 50px;
+}
+.edit-heading {
+  text-align: center;
+}
+.tabOfficeSec {
+  border-bottom: 2px solid #dfdfdf;
+}
+.officerProfile {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.officerProfile img {
+  border-radius: 50%;
+  height: 150px;
+  margin-bottom: 15px;
+  object-fit: cover;
+  width: 150px;
+}
+.tableScroller {
+  max-width: 100%;
+  overflow-y: scroll;
+}
+.tData {
+  color: #535353;
+  font-size: 14px;
+  margin: 0;
 }
 .logo-sec-login {
   width: 35%;
@@ -322,7 +404,6 @@
   height: 150px;
   width: 40%;
   font-size: 13px;
-
 }
 .main-select-field {
   padding: 8px 10px;
