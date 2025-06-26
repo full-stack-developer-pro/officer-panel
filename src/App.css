@@ -807,3 +807,45 @@ button.date-bar-btn.active {
   font-size: 12px;
   border-radius: 10px;
 }
+.file-input-div {
+  display: flex !important;
+  align-items: center;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-top: 15px;
+  scrollbar-width: thin;
+  gap: 1rem;
+}
+.add-file-icon-div {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 7rem !important;
+  height: 7rem !important;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.add-file-icon-div:hover {
+  background-color: #f4f4f4;
+}
+.add-file-icon {
+  font-size: 5rem !important;
+  color: #084e8a;
+}
+.document-div {
+  position: relative;
+}
+.delete-button {
+  position: absolute;
+  top: -0.8rem;
+  right: -0.8rem;
+  padding: 3px;
+  font-size: 1px;
+  color: white;
+  background-color: red;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.feild-card {
+  overflow: visible !important;
+}

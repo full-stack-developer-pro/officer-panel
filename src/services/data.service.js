@@ -17,14 +17,15 @@ axios.interceptors.request.use(function (config) {
 axios.interceptors.response.use(
   function (response) {
     return response;
+  },
+  function (error) {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      window.location.href = "/";
+    }
+    return Promise.reject(error);
   }
-  // function (error) {
-  //   if (error.response && error.response.status === 401) {
-  //     localStorage.removeItem("user");
-  //     window.location.href = "/";
-  //   }
-  //   return Promise.reject(error);
-  // }
 );
 
 const getSites = () => {
@@ -172,6 +173,14 @@ const updateOfficerById = (id, data) => {
   return axios.put(API_URL + "api/officer/update/" + id, data);
 };
 
+const getSchedule = () => {
+  return axios.get(API_URL + "api/schedule/getAll");
+};
+
+const createSchedule = (data) => {
+  return axios.post(API_URL + "api/schedule/create", data);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -217,6 +226,8 @@ const DataService = {
   getClockInOut,
   getCountries,
   updateOfficerById,
+  getSchedule,
+  createSchedule,
 };
 
 export default DataService;
