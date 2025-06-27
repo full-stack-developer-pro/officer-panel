@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import logo from "../images/logo.png";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import clock from "../images/icon_clock.png";
 import daily from "../images/Daily Activity.png";
 import Field from "../images/field inspection.png";
@@ -25,9 +24,12 @@ import ClockPopUp from "../popup/clockPopUp";
 
 const SiteDetails = () => {
   const [clockPopUp, setClockPopUp] = useState(false);
+  const params = useParams();
+
   useEffect(() => {
     document.title = "Site Details";
   }, []);
+
   const siteDetailsData = [
     { title: "Clock In / Out", image: clock },
     {
@@ -117,46 +119,43 @@ const SiteDetails = () => {
     localStorage.removeItem("token");
     window.location.href = "/";
   };
+
   const handleOptionClick = (title) => {
     if (title === "Sign Out") {
       logout();
     }
   };
+
   return (
-    <>
-      <div className="main-sec-site-details">
-        <div className="logo-sec-site-page">
-          <img src={logo} alt="Logo" />
+    <div className="main-sec-site-details">
+      {siteDetailsData.map((detail, index) => (
+        <div
+          className="site-details-list-sec"
+          key={index}
+          onClick={() => handleOptionClick(detail.title)}
+        >
+          {detail?.Link ? (
+            <Link to={detail?.Link}>
+              <div className="inner-sec-site-details-list">
+                <h3>{detail.title}</h3>
+                <img src={detail.image} alt={`${detail.title} icon`} />
+              </div>
+            </Link>
+          ) : (
+            <>
+              <div
+                className="inner-sec-site-details-list"
+                onClick={() => setClockPopUp(true)}
+              >
+                <h3>{detail.title}</h3>
+                <img src={detail.image} alt={`${detail.title} icon`} />
+              </div>
+              {clockPopUp && <ClockPopUp popupClose={setClockPopUp} />}
+            </>
+          )}
         </div>
-        {siteDetailsData.map((detail, index) => (
-          <div
-            className="site-details-list-sec"
-            key={index}
-            onClick={() => handleOptionClick(detail.title)}
-          >
-            {detail?.Link ? (
-              <Link to={detail?.Link}>
-                <div className="inner-sec-site-details-list">
-                  <h3>{detail.title}</h3>
-                  <img src={detail.image} alt={`${detail.title} icon`} />
-                </div>
-              </Link>
-            ) : (
-              <>
-                <div
-                  className="inner-sec-site-details-list"
-                  onClick={() => setClockPopUp(true)}
-                >
-                  <h3>{detail.title}</h3>
-                  <img src={detail.image} alt={`${detail.title} icon`} />
-                </div>
-                {clockPopUp && <ClockPopUp popupClose={setClockPopUp} />}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
+      ))}
+    </div>
   );
 };
 

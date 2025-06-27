@@ -1,5 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&display=swap");
-
+@import url("https://fonts.googleapis.com/css2?family=Merriweather+Sans:ital,wght@0,300..800;1,300..800&display=swap");
 * {
   margin: 0;
   padding: 0;
@@ -12,7 +11,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: Arial, Helvetica, sans-serif !important;
+  font-family: "Merriweather Sans", sans-serif !important;
   color: #084e8a !important;
   /* margin: 0px !important; */
 }
@@ -21,7 +20,7 @@ h1 {
   font-weight: 700 !important;
 }
 body {
-  font-family: Arial, Helvetica, sans-serif !important;
+  font-family: "Merriweather Sans", sans-serif !important;
   top: 0 !important;
 }
 

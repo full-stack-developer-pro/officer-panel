@@ -22,6 +22,7 @@ import VacationRequestReview from "./pages/VacationRequestReview";
 import ParkingViolationSearch from "./pages/ParkingViolationSearch";
 import FieldInspection from "./pages/FieldInspection";
 import EditProfile from "./pages/EditProfile";
+import Dashboard from "./pages/Dashboard";
 
 export default function App() {
   return (
@@ -34,26 +35,53 @@ export default function App() {
         <Route path="/reset-password/:token" element={<Resetpassword />} /> */}
         <Route exact path="/" element={<Login />} />
         <Route element={<RestrictedAccess />}>
-        <Route exact path="/edit-profile" element={<EditProfile />} />
-        <Route exact path="/site-details" element={<SiteDetails />} />
-        <Route exact path="/dailyactivity-report" element={<DailyActivityReport />} />
-        <Route exact path="/incident-report" element={<IncidentReport />} />
-        <Route exact path="/maintenance-request" element={<MaintenanceRequest />} />
-        <Route exact path="/incident-checklist" element={<IncidentChecklist />} />
-        <Route exact path="/pass-on-log" element={<PassOnLogWrite />} />
-        <Route exact path="/pass-on-log-read" element={<PassOnLogRead />} />
-        <Route exact path="/parking-violation" element={<ParkingViolation />} />
-        <Route exact path="/temperature-log" element={<TemperatureLog />} />
-        <Route exact path="/truck-log" element={<TruckLog />} />
-        <Route exact path="/truck-log-out" element={<TruckLogOut />} />
-        <Route exact path="/post-orders" element={<PostOrders />} />
-        <Route exact path="/visitor-log" element={<VisitorLog />} />
-        <Route exact path="/visitor-log-out" element={<VisitorLogOut />} />
-        <Route exact path="/policy-manual" element={<PolicyManual />} />
-        <Route exact path="/vacation-request" element={<VacationRequest />} />
-        <Route exact path="/vacation-request-review" element={<VacationRequestReview />} />
-        <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
-        <Route exact path="/field-inspection" element={<FieldInspection />} />
+          <Route exact path="/dashboard" element={<Dashboard />}>
+            <Route exact path="site-details/:id" element={<SiteDetails />} />
+            <Route exact path="edit-profile" element={<EditProfile />} />
+          </Route>
+
+          <Route
+            exact
+            path="/dailyactivity-report"
+            element={<DailyActivityReport />}
+          />
+          <Route exact path="/incident-report" element={<IncidentReport />} />
+          <Route
+            exact
+            path="/maintenance-request"
+            element={<MaintenanceRequest />}
+          />
+          <Route
+            exact
+            path="/incident-checklist"
+            element={<IncidentChecklist />}
+          />
+          <Route exact path="/pass-on-log" element={<PassOnLogWrite />} />
+          <Route exact path="/pass-on-log-read" element={<PassOnLogRead />} />
+          <Route
+            exact
+            path="/parking-violation"
+            element={<ParkingViolation />}
+          />
+          <Route exact path="/temperature-log" element={<TemperatureLog />} />
+          <Route exact path="/truck-log" element={<TruckLog />} />
+          <Route exact path="/truck-log-out" element={<TruckLogOut />} />
+          <Route exact path="/post-orders" element={<PostOrders />} />
+          <Route exact path="/visitor-log" element={<VisitorLog />} />
+          <Route exact path="/visitor-log-out" element={<VisitorLogOut />} />
+          <Route exact path="/policy-manual" element={<PolicyManual />} />
+          <Route exact path="/vacation-request" element={<VacationRequest />} />
+          <Route
+            exact
+            path="/vacation-request-review"
+            element={<VacationRequestReview />}
+          />
+          <Route
+            exact
+            path="/parking-violation-search"
+            element={<ParkingViolationSearch />}
+          />
+          <Route exact path="/field-inspection" element={<FieldInspection />} />
         </Route>
       </Routes>
     </BrowserRouter>
