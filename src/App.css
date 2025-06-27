@@ -58,10 +58,17 @@
   color: white;
 }
 .addOfficerSec {
-  padding: 50px;
+  width: 100% !important;
+  padding: 20px;
+  background-color: white;
+  border-radius: 10px;
+  overflow-y: auto;
 }
 .edit-heading {
+  font-size: 30px;
   text-align: center;
+  margin-bottom: 2rem;
+  font-weight: 600;
 }
 .tabOfficeSec {
   border-bottom: 2px solid #dfdfdf;
@@ -75,10 +82,10 @@
 }
 .officerProfile img {
   border-radius: 50%;
-  height: 150px;
+  height: 200px;
   margin-bottom: 15px;
   object-fit: cover;
-  width: 150px;
+  width: 200px;
 }
 .tableScroller {
   max-width: 100%;
@@ -225,18 +232,21 @@
 
 .main-sec-site-details {
   padding: 5px 0px;
+  width: 100% !important;
+  overflow-y: auto;
 }
 .logo-sec-site-page {
   text-align: center;
   padding: 5px 0px;
 }
 .logo-sec-site-page img {
-  width: 20%;
-  height: 120px;
+  width: 90%;
+  height: 100px;
   object-fit: contain;
 }
 
 .site-details-list-sec {
+  width: 100% !important;
   padding: 8px 10px;
   background: -webkit-linear-gradient(
     left,
@@ -848,4 +858,134 @@ button.date-bar-btn.active {
 }
 .feild-card {
   overflow: visible !important;
+}
+.site-details-outer {
+  display: flex;
+  padding: 18px;
+  gap: 15px;
+  width: 100%;
+  height: 100vh;
+  background-color: #f4faff;
+  overflow: hidden;
+}
+.collapsed {
+  display: none;
+}
+.sidebar-container {
+  width: 15%;
+}
+.site-deatils-sidebar-div {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  border-radius: 10px;
+  background-color: #fff;
+  overflow-y: auto;
+  box-shadow: 8px 8px 12px #daeeff;
+}
+.outlet-content {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 8px 8px 12px #daeeff;
+}
+.dashboard-outlet-div {
+  width: 100%;
+  background-color: #f4faff;
+  overflow-y: auto;
+}
+.site-details-header {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: white;
+  margin-bottom: 15px;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 8px 8px 12px #daeeff;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 10px;
+  text-decoration: none;
+}
+.sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  border-radius: 10px;
+}
+.inactive-sidebar-icon {
+  background-color: #e90402;
+}
+.active-sidebar-icon {
+  background-color: #084e8a;
+}
+.inactive-sidebar-label {
+  font-size: 17px !important;
+  color: #e90402;
+}
+.active-sidebar-label {
+  font-size: 17px !important;
+  color: #084e8a;
+}
+::-webkit-scrollbar {
+  display: none;
+}
+.bread-crumb-div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 20px;
+}
+.munu-icon {
+  font-size: 30px;
+  color: #084e8a;
+  cursor: pointer;
+}
+.security-guard-logout-div {
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+  cursor: pointer;
+  background-color: #084e8a;
+  border: 1px solid #084e8a;
+  color: white;
+  overflow: hidden;
+}
+.logout-img-div {
+  z-index: 20;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.security-guard-logout-div img {
+  height: 40px;
+}
+.logout-popup {
+  background: #fff;
+  border: 1px solid #dfdfdf;
+  color: black;
+  border-radius: 5px;
+  bottom: -142px;
+  box-shadow: 0 0 10px -5px #00000080;
+  right: 30px;
+  top: 70px;
+  padding: 10px;
+  position: absolute;
+  width: fit-content;
+  z-index: 999;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import DataService from "../services/data.service";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const WorkSitePop = ({ setWorkSitePop }) => {
   const [siteData, setSiteData] = useState([]);
@@ -71,13 +71,13 @@ const WorkSitePop = ({ setWorkSitePop }) => {
                   ))
                 : "No data available"} */}
               {siteData && siteData.length > 0
-                ? siteData.map((item, index) => (
+                ? siteData.map((item) => (
                     <div
                       key={item._id}
                       className="workSite-list-pop"
-                      onClick={() => handleItemClick(item)}
+                      onClick={handleItemClick(item)}
                     >
-                      <Link to={`/site-details`}>
+                      <Link to={`/dashboard/site-details/${item._id}`}>
                         <p>
                           Client: {item.clientId?.companyName || "N/A"}
                           <br />

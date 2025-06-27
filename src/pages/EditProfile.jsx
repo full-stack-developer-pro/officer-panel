@@ -23,13 +23,13 @@ import Spinner from "../sections/Spinner";
 import dayjs from "dayjs";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import ClearTwoToneIcon from "@mui/icons-material/ClearTwoTone";
+import { v4 as uuidv4 } from "uuid";
 
 const EditProfile = () => {
   const user = JSON.parse(localStorage.getItem("user"));
   const userID = JSON.parse(localStorage.getItem("userId"));
 
   const navigate = useNavigate();
-  const params = useParams();
   const ref = useRef();
   const userImageRef = useRef(null);
   const fileInputRefs = useRef([]);
@@ -57,39 +57,6 @@ const EditProfile = () => {
   const [isSuper, setIsSuper] = useState(user?.isSupervisor);
   const [permission, setPermission] = useState(false);
   const [printedLogo, setPrintedLogo] = useState(true);
-  const [empNumber, setEmpNumber] = useState(user?.payrollEmployeeNumber);
-  const [overTimeWeeklyDis, setOverTimeWeeklyDis] = useState(
-    user?.overtimePaidWeekly
-  );
-  const [overTimeWeeklyVal, setOverTimeWeeklyVal] = useState(
-    user?.overtimeWeeklyAfterHrs
-  );
-  const [overTimeDailyDis, setOverTimeDailyDis] = useState(
-    user?.overtimePaidDaily
-  );
-  const [overTimeDailyVal, setOverTimeDailyVal] = useState(
-    user?.overtimeDailyAfterHrs
-  );
-  const [overTimeDailyTwoDis, setOverTimeDailyTwoDis] = useState(
-    user?.overtime2PaidDaily
-  );
-  const [overTimeDailyTwoVal, setOverTimeDailyTwoVal] = useState(
-    user?.overtime2DailyAfterHrs
-  );
-  const [regularRate, setRegularRate] = useState(user?.payRate);
-  const [overTimeRate, setOverTimeRate] = useState(user?.payRateOvertime);
-  const [overTimeTwoRate, setOverTimeTwoRate] = useState(
-    user?.payRateOvertime2
-  );
-  const [drivingLicense, setDrivingLicense] = useState(
-    user?.drivingLicense || null
-  );
-  const [firearmPermit, setFirearmPermit] = useState(
-    user?.firearmPermit || null
-  );
-  const [securityGuardCard, setSecurityGuardCard] = useState(
-    user?.securityGuardCard || null
-  );
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -147,12 +114,6 @@ const EditProfile = () => {
     try {
       e.preventDefault();
       setBtnLoading(true);
-
-      // if (!userName?.trim()) {
-      //   toast.error("User Name is required.");
-      //   setBtnLoading(false);
-      //   return;
-      // }
 
       if (!firstName?.trim()) {
         toast.error("First Name is required.");
@@ -224,59 +185,21 @@ const EditProfile = () => {
 
       console.log("handleSubmit function STARTED");
 
-      // if (!empNumber?.trim()) {
-      //   toast.error("Payroll Employee Number is required.");
-      //   setBtnLoading(false);
-      //   return;
-      // }
-      // Optional: Supervisor checkbox (boolean), so no validation
-
-      // Proceed to create formData now that everything is valid
-
       const formData = new FormData();
-      formData.append("employeeNumber", empId || "");
 
       formData.append("firstName", firstName);
       formData.append("lastName", lastName);
-      formData.append("isSupervisor", isSuper);
       formData.append("emailAddress", email);
       formData.append("phoneNumber", phoneNumber);
+      formData.append("employeeNumber", empId || "");
       formData.append("address1", addressOne);
       formData.append("address2", addressTwo || "");
       formData.append("city", city);
       formData.append("state", addState);
-      formData.append("postalCode", postalCode);
-      formData.append("country", countryName);
-      // formData.append("userName", userName);
-      formData.append("payrollEmployeeNumber", empNumber);
-      formData.append("clientId", userID);
-
-      formData.append("firstName", firstName);
-      formData.append("lastName", lastName);
-      formData.append("employeeNumber", empId || "");
-      formData.append("isSupervisor", isSuper);
-      formData.append("emailAddress", email || "");
-      formData.append("phoneNumber", phoneNumber || "");
-      formData.append("address1", addressOne || "");
-      formData.append("address2", addressTwo || "");
-      formData.append("city", city || "");
-      formData.append("state", addState || "");
-      formData.append("postalCode", postalCode || "");
       formData.append("country", country.name.common || "");
+      formData.append("postalCode", postalCode);
+      formData.append("isSupervisor", isSuper);
 
-      // formData.append("userName", userName);
-      // formData.append("payrollEmployeeNumber", empNumber || "");
-      // formData.append("overtimePaidWeekly", overTimeWeeklyDis);
-      // formData.append("overtimeWeeklyAfterHrs", overTimeWeeklyVal || "");
-      // formData.append("overtimePaidDaily", overTimeDailyDis);
-      // formData.append("overtimeDailyAfterHrs", overTimeDailyVal || "");
-      // formData.append("overtime2PaidDaily", overTimeDailyTwoDis);
-      // formData.append("overtime2DailyAfterHrs", overTimeDailyTwoVal || "");
-      // formData.append("payRate", regularRate || "");
-      // formData.append("payRateOvertime", overTimeRate || "");
-      // formData.append("payRateOvertime2", overTimeTwoRate || "");
-      // formData.append("clientId", userID);
-      // formData.append("timeZoneId", selectedTimeZone);
       console.log("submitted 1");
 
       (selectedSites || []).forEach((siteId, index) => {
@@ -300,27 +223,10 @@ const EditProfile = () => {
           setBtnLoading(false);
           return;
         }
-
-          // documents.forEach((doc, index) => {
-          //   formData.append(
-          //     `documents[${index}][documentName]`,
-          //     doc.documentName
-          //   );
-          //   formData.append(
-          //     `documents[${index}][documentNumber]`,
-          //     doc.documentNumber
-          //   );
-          //   formData.append(
-          //     `documents[${index}][documentFile]`,
-          //     doc.documentFile
-          //   );
-          //   formData.append(`documents[${index}][startDate]`, doc.startDate);
-          //   formData.append(`documents[${index}][expiryDate]`, doc.expiryDate);
-          // });
       }
 
-      console.log(documents);
-      
+      console.log("documents", documents);
+
       documents.forEach((doc) => {
         formData.append("documentName[]", doc.documentName);
         formData.append("documentNumber[]", doc.documentNumber);
@@ -329,18 +235,26 @@ const EditProfile = () => {
         formData.append("documentFile", doc.documentFile);
       });
 
-      console.log("hellole");
-      
       const formDataObj = {};
       for (let [key, value] of formData.entries()) {
         formDataObj[key] = value;
       }
       console.log(formDataObj);
-      
+
       const res = await DataService.updateOfficerById(userID, formData);
-      if (res?.status === 200) {
-        localStorage.setItem("user", JSON.stringify(res?.data?.data));
-      }
+      const updatedUser = res?.data?.data;
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+
+      setDocuments((prevDocs) => {
+        return prevDocs.map((doc, index) => {
+          const updatedDoc = updatedUser.documentDetails?.[index] || {};
+          return {
+            ...doc,
+            documentUrl: updatedDoc.documentFile?.url || doc.documentUrl,
+            _id: updatedDoc._id || doc._id,
+          };
+        });
+      });
 
       // navigate("/");
       toast.success("Details Updated Successfully!");
@@ -352,17 +266,33 @@ const EditProfile = () => {
     }
   };
 
-  const [documents, setDocuments] = useState([
-    {
-      documentName: null,
-      documentNumber: null,
-      documentFile: null,
-      startDate: null,
-      expiryDate: null,
-    },
-  ]);
+  const [documents, setDocuments] = useState(
+    user?.documentDetails?.length > 0
+      ? user.documentDetails.map((doc) => ({
+          id: doc._id || "",
+          documentName: doc.documentName || "",
+          documentNumber: doc.documentNumber || "",
+          documentFile: null,
+          documentUrl: doc.documentFile?.url || "",
+          startDate: doc.startDate ? dayjs(doc.startDate) : null,
+          expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+          _id: doc._id,
+        }))
+      : [
+          {
+            id: uuidv4(),
+            documentName: "",
+            documentNumber: "",
+            documentFile: null,
+            documentUrl: "",
+            startDate: null,
+            expiryDate: null,
+            _id: null,
+          },
+        ]
+  );
 
-  const renderPreview = (index, file, name) => {
+  const renderPreview = (index, file, name, url) => {
     if (file) {
       return (
         <div
@@ -382,11 +312,11 @@ const EditProfile = () => {
           <div style={{ fontSize: 14, color: "#333" }}>{name}</div>
         </div>
       );
-    } else if (name) {
+    } else if (url) {
       return (
         <div style={{ textAlign: "center", marginBottom: 10 }}>
           <a
-            href={name}
+            href={url}
             target="_blank"
             rel="noreferrer"
             className="text-decoration-none"
@@ -398,7 +328,6 @@ const EditProfile = () => {
         </div>
       );
     }
-
     return null;
   };
 
@@ -467,11 +396,13 @@ const EditProfile = () => {
                 </button>
               </div>
             </div>
+
             <div className="col-sm-9">
               <di className="row">
-                <div className="col-sm-6">
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
+                      sx={{ fontWeight: 800 }}
                       label="First Name*"
                       variant="outlined"
                       fullWidth
@@ -482,7 +413,8 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-6">
+
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
                       label="Last Name*"
@@ -495,7 +427,7 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-6">
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
                       label="Email*"
@@ -508,7 +440,7 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-6">
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
                       label="Phone Number*"
@@ -521,7 +453,7 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-6">
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
                       label="Employee ID*"
@@ -534,7 +466,7 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-6">
+                <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
                       label="Username*"
@@ -548,118 +480,127 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
+
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="Address1*"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={addressOne}
+                      onChange={(e) => setAddressOne(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="Address2*"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={addressTwo}
+                      onChange={(e) => setAddressTwo(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="City*"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="State / Province / Region*"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={addState}
+                      onChange={(e) => setAddState(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <Autocomplete
+                      options={allCountry}
+                      getOptionLabel={(option) => option?.name?.common}
+                      value={country}
+                      size="small"
+                      sx={{ width: "100%", background: "#fff" }}
+                      onChange={(event, newValue) => {
+                        setCountry(newValue);
+                        setCountryName(newValue?.name?.common);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Country*"
+                          variant="outlined"
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
+
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="Postal Code*"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="col-sm-4">
+                  <div>
+                    <Autocomplete
+                      options={[]}
+                      //   getOptionLabel={(option) => option?.name?.common}
+                      //   value={country}
+                      size="medium"
+                      sx={{ width: "100%", background: "#fff" }}
+                      // onChange={(event, newValue) => {
+                      //   setCountry(newValue);
+
+                      //   setCountryName(newValue?.name?.common);
+                      // }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Branch*"
+                          variant="outlined"
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
               </di>
             </div>
           </div>
           <div className="row">
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <TextField
-                  label="Address1*"
-                  variant="outlined"
-                  fullWidth
-                  type="text"
-                  size="small"
-                  value={addressOne}
-                  onChange={(e) => setAddressOne(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <TextField
-                  label="Address2*"
-                  variant="outlined"
-                  fullWidth
-                  type="text"
-                  size="small"
-                  value={addressTwo}
-                  onChange={(e) => setAddressTwo(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <TextField
-                  label="City*"
-                  variant="outlined"
-                  fullWidth
-                  type="text"
-                  size="small"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <TextField
-                  label="State / Province / Region*"
-                  variant="outlined"
-                  fullWidth
-                  type="text"
-                  size="small"
-                  value={addState}
-                  onChange={(e) => setAddState(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <Autocomplete
-                  options={allCountry}
-                  getOptionLabel={(option) => option?.name?.common}
-                  value={country}
-                  size="small"
-                  sx={{ width: "100%", background: "#fff" }}
-                  onChange={(event, newValue) => {
-                    setCountry(newValue);
-                    setCountryName(newValue?.name?.common);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Country*"
-                      variant="outlined"
-                    />
-                  )}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <TextField
-                  label="Postal Code*"
-                  variant="outlined"
-                  fullWidth
-                  type="text"
-                  size="small"
-                  value={postalCode}
-                  onChange={(e) => setPostalCode(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="col-sm-4">
-              <div className="mb-4">
-                <Autocomplete
-                  options={[]}
-                  //   getOptionLabel={(option) => option?.name?.common}
-                  //   value={country}
-                  size="medium"
-                  sx={{ width: "100%", background: "#fff" }}
-                  // onChange={(event, newValue) => {
-                  //   setCountry(newValue);
+            <h4 style={{ fontWeight: 600, marginTop: "10px" }}>
+              Add documents
+            </h4>
 
-                  //   setCountryName(newValue?.name?.common);
-                  // }}
-                  renderInput={(params) => (
-                    <TextField {...params} label="Branch*" variant="outlined" />
-                  )}
-                />
-              </div>
-            </div>
-
-            <h4>Add documents</h4>
             <div className="file-input-div">
               {documents?.map((document, idx) => {
                 return (
@@ -685,14 +626,11 @@ const EditProfile = () => {
                           flexDirection: "column",
                         }}
                       >
-                        {documents && documents.length > 0 && (
-                          <div style={{ marginBottom: 8 }}>
-                            {renderPreview(
-                              idx,
-                              documents[idx].documentFile,
-                              documents[idx]?.documentFile?.name
-                            )}
-                          </div>
+                        {renderPreview(
+                          idx,
+                          document.documentFile,
+                          document?.documentFile?.name,
+                          document.documentUrl
                         )}
 
                         <TextField
@@ -736,7 +674,7 @@ const EditProfile = () => {
                             <DatePicker
                               label="Start Date"
                               disablePast
-                              value={documents.startDate}
+                              value={document.startDate}
                               onChange={(date) =>
                                 updateDocumentField(idx, "startDate", date)
                               }
@@ -759,7 +697,7 @@ const EditProfile = () => {
                             <DatePicker
                               label="Expiry Date"
                               disablePast
-                              value={documents.expiryDate}
+                              value={document.expiryDate}
                               onChange={(date) =>
                                 updateDocumentField(idx, "expiryDate", date)
                               }
