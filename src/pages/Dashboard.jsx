@@ -4,10 +4,9 @@ import { Outlet } from "react-router-dom";
 import Header from "../Common/Header";
 
 const Dashboard = () => {
-  const [sidebarOpen, setSideabarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const handleSidebarOpen = () => {
-    setSideabarOpen(false);
-    console.log(sideabarOpen);
+    setSidebarOpen(false);
   };
   return (
     <div className="site-details-outer">
@@ -16,7 +15,7 @@ const Dashboard = () => {
       </div>
 
       <div className="dashboard-outlet-div">
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSideabarOpen} />
+        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
         <div className="outlet-content">
           <Outlet />
