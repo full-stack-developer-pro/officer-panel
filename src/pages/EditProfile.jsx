@@ -57,6 +57,24 @@ const EditProfile = () => {
   const [isSuper, setIsSuper] = useState(user?.isSupervisor);
   const [permission, setPermission] = useState(false);
   const [printedLogo, setPrintedLogo] = useState(true);
+  const [newDocCount, setNewDocCount] = useState(0);
+
+  const [documents, setDocuments] = useState(
+    user?.documentDetails?.length > 0
+      ? user.documentDetails.map((doc) => ({
+          id: doc._id || uuidv4(),
+          documentName: doc.documentName || "",
+          documentNumber: doc.documentNumber || "",
+          documentFile: null,
+          documentUrl: doc.documentFile?.url || "",
+          startDate: doc.startDate ? dayjs(doc.startDate) : null,
+          expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+          _id: doc._id,
+          isExisting: true,
+          isNew: false,
+        }))
+      : []
+  );
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -200,14 +218,13 @@ const EditProfile = () => {
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
 
-      console.log("submitted 1");
+      console.log("All details appended");
 
-      (selectedSites || []).forEach((siteId, index) => {
-        formData.append(`assignSiteIds[${index}]`, siteId);
-      });
+      if (newDocCount > 0) {
+        const newDocuments = documents.filter((doc) => doc.isNew);
 
-      if (documents) {
-        const hasInvalidDocument = documents.some(
+        // Validate new documents
+        const hasInvalidDocument = newDocuments.some(
           (doc) =>
             !doc.documentFile ||
             !doc.documentName ||
@@ -217,44 +234,70 @@ const EditProfile = () => {
         );
 
         if (hasInvalidDocument) {
-          toast.error(
-            "Please fill all necessary fields in Add document section!"
-          );
+          toast.error("Please fill all required fields for new documents!");
           setBtnLoading(false);
           return;
         }
+
+        // Append only new documents
+        newDocuments.forEach((doc) => {
+          formData.append("documentName[]", doc.documentName);
+          formData.append("documentNumber[]", doc.documentNumber);
+          formData.append("startDate[]", doc.startDate);
+          formData.append("expiryDate[]", doc.expiryDate);
+          formData.append("documentFile", doc.documentFile);
+        });
       }
+
+      console.log("All documents appended");
+
+      (selectedSites || []).forEach((siteId, index) => {
+        formData.append(`assignSiteIds[${index}]`, siteId);
+      });
 
       console.log("documents", documents);
 
-      documents.forEach((doc) => {
-        formData.append("documentName[]", doc.documentName);
-        formData.append("documentNumber[]", doc.documentNumber);
-        formData.append("startDate[]", doc.startDate);
-        formData.append("expiryDate[]", doc.expiryDate);
-        formData.append("documentFile", doc.documentFile);
-      });
-
       const formDataObj = {};
+
       for (let [key, value] of formData.entries()) {
         formDataObj[key] = value;
       }
-      console.log(formDataObj);
 
       const res = await DataService.updateOfficerById(userID, formData);
       const updatedUser = res?.data?.data;
       localStorage.setItem("user", JSON.stringify(updatedUser));
 
       setDocuments((prevDocs) => {
-        return prevDocs.map((doc, index) => {
-          const updatedDoc = updatedUser.documentDetails?.[index] || {};
+        // Create a map of existing documents by _id for quick lookup
+        const existingDocsMap = new Map(
+          prevDocs.filter((doc) => doc._id).map((doc) => [doc._id, doc])
+        );
+
+        return updatedUser.documentDetails.map((updatedDoc) => {
+          const existingDoc = existingDocsMap.get(updatedDoc._id);
+
           return {
-            ...doc,
-            documentUrl: updatedDoc.documentFile?.url || doc.documentUrl,
-            _id: updatedDoc._id || doc._id,
+            id: updatedDoc._id || uuidv4(),
+            documentName: updatedDoc.documentName || "",
+            documentNumber: updatedDoc.documentNumber || "",
+            documentFile: null,
+            documentUrl:
+              updatedDoc.documentFile?.url ||
+              (existingDoc ? existingDoc.documentUrl : ""),
+            startDate: updatedDoc.startDate
+              ? dayjs(updatedDoc.startDate)
+              : null,
+            expiryDate: updatedDoc.expiryDate
+              ? dayjs(updatedDoc.expiryDate)
+              : null,
+            _id: updatedDoc._id,
+            isExisting: true,
+            isNew: false,
           };
         });
       });
+
+      setNewDocCount(0);
 
       // navigate("/");
       toast.success("Details Updated Successfully!");
@@ -266,55 +309,27 @@ const EditProfile = () => {
     }
   };
 
-  const [documents, setDocuments] = useState(
-    user?.documentDetails?.length > 0
-      ? user.documentDetails.map((doc) => ({
-          id: doc._id || "",
-          documentName: doc.documentName || "",
-          documentNumber: doc.documentNumber || "",
-          documentFile: null,
-          documentUrl: doc.documentFile?.url || "",
-          startDate: doc.startDate ? dayjs(doc.startDate) : null,
-          expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-          _id: doc._id,
-        }))
-      : [
-          {
-            id: uuidv4(),
-            documentName: "",
-            documentNumber: "",
-            documentFile: null,
-            documentUrl: "",
-            startDate: null,
-            expiryDate: null,
-            _id: null,
-          },
-        ]
-  );
-
-  const renderPreview = (index, file, name, url) => {
-    if (file) {
+  const renderPreview = (index, file, name, url, isExisting) => {
+    if (url) {
       return (
         <div
           style={{
-            display: "flex",
-            justifyContent: "center",
-            alignContent: "center",
-            gap: "5px",
-            fontSize: 40,
             textAlign: "center",
-            color: "#dc3545",
-            marginBottom: 8,
+            margin: "10px 0",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          <i style={{ fontSize: "20px" }} className="far fa-file-pdf"></i>
-
-          <div style={{ fontSize: 14, color: "#333" }}>{name}</div>
-        </div>
-      );
-    } else if (url) {
-      return (
-        <div style={{ textAlign: "center", marginBottom: 10 }}>
+          <i
+            className="far fa-file-pdf"
+            style={{
+              fontSize: "30px",
+              color: "#dc3545",
+              marginBottom: "8px",
+            }}
+          ></i>
           <a
             href={url}
             target="_blank"
@@ -322,9 +337,40 @@ const EditProfile = () => {
             className="text-decoration-none"
             style={{ color: "#1976d2" }}
           >
-            <i className="far fa-file-pdf" style={{ marginRight: 8 }}></i>
             View Existing File
           </a>
+        </div>
+      );
+    } else if (file) {
+      return (
+        <div
+          style={{
+            textAlign: "center",
+            margin: "10px 0",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <i
+            className="far fa-file-pdf"
+            style={{
+              fontSize: "40px",
+              color: "#dc3545",
+              marginBottom: "8px",
+            }}
+          ></i>
+          <div
+            style={{
+              fontSize: 14,
+              color: "#333",
+              wordBreak: "break-word",
+              maxWidth: "100%",
+            }}
+          >
+            {name}
+          </div>
         </div>
       );
     }
@@ -332,19 +378,23 @@ const EditProfile = () => {
   };
 
   const addDocumentFeild = () => {
+    setNewDocCount((prev) => prev + 1);
     setDocuments((prev) => [
       ...prev,
       {
+        id: uuidv4(),
         documentName: "",
         documentNumber: "",
         documentFile: null,
+        documentUrl: "",
         startDate: null,
         expiryDate: null,
+        _id: null,
+        isExisting: false,
+        isNew: true,
       },
     ]);
-
     fileInputRefs.current.push(React.createRef());
-    console.log("added called", documents);
   };
 
   const updateDocumentField = (index, feild, value) => {
@@ -602,7 +652,7 @@ const EditProfile = () => {
             </h4>
 
             <div className="file-input-div">
-              {documents?.map((document, idx) => {
+              {/* {documents?.map((document, idx) => {
                 return (
                   <div key={idx} className="document-div col-sm-3">
                     <Card
@@ -745,7 +795,320 @@ const EditProfile = () => {
                     </Card>
                   </div>
                 );
-              })}
+              })} */}
+
+              {/* {documents?.map((document, idx) => (
+                <div key={document.id} className="document-div col-sm-3">
+                  <Card
+                    className="feild-card"
+                    variant="outlined"
+                    style={{ padding: 8, marginBottom: 16 }}
+                  >
+                    {documents.length > 1 && (
+                      <div
+                        onClick={() => removeInputFeild(idx)}
+                        className="delete-button"
+                      >
+                        <ClearTwoToneIcon style={{ fontSize: "20px" }} />
+                      </div>
+                    )}
+
+                    <CardContent
+                      sx={{ display: "flex", flexDirection: "column" }}
+                    >
+                      {document.documentUrl ? (
+                        <div style={{ textAlign: "center", marginBottom: 10 }}>
+                          <a
+                            href={document.documentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-decoration-none"
+                            style={{ color: "#1976d2" }}
+                          >
+                            <i
+                              className="far fa-file-pdf"
+                              style={{ marginRight: 8 }}
+                            ></i>
+                            View Existing File
+                          </a>
+                        </div>
+                      ) : document.documentFile ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            marginBottom: 8,
+                          }}
+                        >
+                          <i
+                            className="far fa-file-pdf"
+                            style={{ color: "#dc3545" }}
+                          ></i>
+                          <span style={{ fontSize: 14 }}>
+                            {document.documentFile.name}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <TextField
+                        label="Document name*"
+                        value={document.documentName}
+                        onChange={(e) =>
+                          updateDocumentField(
+                            idx,
+                            "documentName",
+                            e.target.value
+                          )
+                        }
+                        sx={{ mb: 2 }}
+                        fullWidth
+                        size="small"
+                      />
+
+                      <TextField
+                        label="Document number*"
+                        variant="outlined"
+                        fullWidth
+                        type="number"
+                        size="small"
+                        value={document.documentNumber}
+                        sx={{ mb: 2 }}
+                        onChange={(e) =>
+                          updateDocumentField(
+                            idx,
+                            "documentNumber",
+                            e.target.value
+                          )
+                        }
+                      />
+
+                      <div
+                        style={{ display: "flex", gap: 10, marginBottom: 16 }}
+                      >
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                          <DatePicker
+                            label="Start Date"
+                            disablePast
+                            value={document.startDate}
+                            onChange={(date) =>
+                              updateDocumentField(idx, "startDate", date)
+                            }
+                            slotProps={{
+                              textField: {
+                                fullWidth: true,
+                                size: "small",
+                                sx: {
+                                  fontSize: "0.875rem",
+                                  "& .MuiInputBase-input": {
+                                    padding: "8px 10px",
+                                  },
+                                },
+                              },
+                            }}
+                          />
+                        </LocalizationProvider>
+
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                          <DatePicker
+                            label="Expiry Date"
+                            disablePast
+                            value={document.expiryDate}
+                            onChange={(date) =>
+                              updateDocumentField(idx, "expiryDate", date)
+                            }
+                            slotProps={{
+                              textField: {
+                                fullWidth: true,
+                                size: "small",
+                                sx: {
+                                  fontSize: "0.875rem",
+                                  "& .MuiInputBase-input": {
+                                    padding: "8px 10px",
+                                  },
+                                },
+                              },
+                            }}
+                          />
+                        </LocalizationProvider>
+                      </div>
+
+                      <div style={{ marginTop: "auto" }}>
+                        <Button
+                          variant="contained"
+                          onClick={() => handleSelectFileClick(idx)}
+                          fullWidth
+                          sx={{ mb: 2 }}
+                        >
+                          Select File
+                        </Button>
+
+                        <input
+                          type="file"
+                          ref={(el) => (fileInputRefs.current[idx] = el)}
+                          onChange={(e) =>
+                            updateDocumentField(
+                              idx,
+                              "documentFile",
+                              e.target.files[0]
+                            )
+                          }
+                          accept=".pdf"
+                          style={{ display: "none" }}
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              ))} */}
+
+              {documents?.map((document, idx) => (
+                <div key={document.id} className="document-div col-sm-3">
+                  <Card
+                    className="feild-card"
+                    variant="outlined"
+                    style={{
+                      padding: 8,
+                      marginBottom: 16,
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "100%",
+                    }}
+                  >
+                    {documents.length > 1 && (
+                      <div
+                        onClick={() => removeInputFeild(idx)}
+                        className="delete-button"
+                      >
+                        <ClearTwoToneIcon style={{ fontSize: "20px" }} />
+                      </div>
+                    )}
+
+                    <CardContent
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        flexGrow: 1,
+                      }}
+                    >
+                      {renderPreview(
+                        idx,
+                        document.documentFile,
+                        document?.documentFile?.name,
+                        document.documentUrl,
+                        document.isExisting
+                      )}
+
+                      <div style={{ display: "flex", gap: 10 }}>
+                        <TextField
+                          label="Document name*"
+                          value={document.documentName}
+                          onChange={(e) =>
+                            updateDocumentField(
+                              idx,
+                              "documentName",
+                              e.target.value
+                            )
+                          }
+                          sx={{ mb: 2 }}
+                          fullWidth
+                          size="small"
+                        />
+                        <TextField
+                          label="Document number*"
+                          variant="outlined"
+                          fullWidth
+                          type="number"
+                          size="small"
+                          value={document.documentNumber}
+                          sx={{ mb: 2 }}
+                          onChange={(e) =>
+                            updateDocumentField(
+                              idx,
+                              "documentNumber",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div
+                        style={{ display: "flex", gap: 10, marginBottom: 16 }}
+                      >
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                          <DatePicker
+                            label="Start Date"
+                            disablePast
+                            value={document.startDate}
+                            onChange={(date) =>
+                              updateDocumentField(idx, "startDate", date)
+                            }
+                            slotProps={{
+                              textField: {
+                                fullWidth: true,
+                                size: "small",
+                                sx: {
+                                  fontSize: "0.875rem",
+                                  "& .MuiInputBase-input": {
+                                    padding: "8px 10px",
+                                  },
+                                },
+                              },
+                            }}
+                          />
+                        </LocalizationProvider>
+
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                          <DatePicker
+                            label="Expiry Date"
+                            disablePast
+                            value={document.expiryDate}
+                            onChange={(date) =>
+                              updateDocumentField(idx, "expiryDate", date)
+                            }
+                            slotProps={{
+                              textField: {
+                                fullWidth: true,
+                                size: "small",
+                                sx: {
+                                  fontSize: "0.875rem",
+                                  "& .MuiInputBase-input": {
+                                    padding: "8px 10px",
+                                  },
+                                },
+                              },
+                            }}
+                          />
+                        </LocalizationProvider>
+                      </div>
+                      <div style={{ marginTop: "auto" }}>
+                        <Button
+                          variant="contained"
+                          onClick={() => handleSelectFileClick(idx)}
+                          fullWidth
+                          sx={{ mb: 2 }}
+                        >
+                          Select File
+                        </Button>
+
+                        <input
+                          type="file"
+                          ref={(el) => (fileInputRefs.current[idx] = el)}
+                          onChange={(e) =>
+                            updateDocumentField(
+                              idx,
+                              "documentFile",
+                              e.target.files[0]
+                            )
+                          }
+                          accept=".pdf"
+                          style={{ display: "none" }}
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              ))}
 
               <div
                 onClick={addDocumentFeild}

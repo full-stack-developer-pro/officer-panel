@@ -1,37 +1,45 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const LogoutPopUp = ({ userImg }) => {
   const navigate = useNavigate();
-  const user = localStorage.getItem("user");
+  const user = JSON.parse(localStorage.getItem("user"));
   console.log(user);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
+    toast.success("Logged out successfully!");
     navigate("/");
   };
+
   return (
     <div className="logout-popup">
-      <div className="row align-items-start mb-1">
-        <div className="col-sm-3 col-3">
+      <div className="logout-upper-sec">
+        <div className="logout-popup-img-div">
           <img src={userImg} alt="officer image" />
         </div>
 
-        <div className="col-sm-9 col-9">
-          <h5 className="colorHeadFive">
-            <strong>securitybasegroup</strong>
-          </h5>
+        <div>
+          <p style={{ color: "#084e8a", marginBottom: 0, fontSize: "1rem" }}>
+            securitybasegroup
+          </p>
 
-          <p className="mb-1">{user?.emailAddress}</p>
+          <p style={{ color: "black", fontSize: "15px" }}>
+            {user?.emailAddress}
+          </p>
         </div>
       </div>
 
       <div className="row">
         <div className="col-6"></div>
         <div className="col-6">
-          <button onClick={handleLogout} className="btn btn-primary w-100">
+          <button
+            onClick={handleLogout}
+            className="col-sm-6 btn btn-primary w-100"
+          >
             Logout
           </button>
         </div>

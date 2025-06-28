@@ -872,7 +872,7 @@ button.date-bar-btn.active {
   display: none;
 }
 .sidebar-container {
-  width: 15%;
+  width: 18%;
 }
 .site-deatils-sidebar-div {
   width: 100%;
@@ -976,16 +976,37 @@ button.date-bar-btn.active {
   height: 40px;
 }
 .logout-popup {
+  position: absolute;
+  top: 70px;
+  right: 30px;
+  width: auto;
+  padding: 10px;
   background: #fff;
   border: 1px solid #dfdfdf;
-  color: black;
-  border-radius: 5px;
-  bottom: -142px;
-  box-shadow: 0 0 10px -5px #00000080;
-  right: 30px;
-  top: 70px;
-  padding: 10px;
-  position: absolute;
-  width: fit-content;
+  border-radius: 10px;
+  box-shadow: 5px 5px 15px #7a797980;
   z-index: 999;
+}
+.logout-upper-sec {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+.logout-popup-img-div {
+  border: 1px solid rgb(231, 226, 226);
+  padding: 3px;
+}
+.sidebar-main-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subLinks-div{
+  /* background-color: #aa5c5c; */
+  margin-top: 0px;
+  padding-left: 40px;
+  margin-bottom: 10px;
+  font-size: 15px;
 }
