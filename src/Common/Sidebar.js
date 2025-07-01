@@ -21,14 +21,12 @@ const Sidebar = () => {
       .then((response) => {
         if (response?.data?.success) {
           const sites = response.data.data;
-          console.log(sites);
 
           const subSites = sites.map((item) => ({
             id: item._id,
             label: item.clientId.companyName,
           }));
           setSiteSubLinks(subSites);
-          console.log(siteSubLinks);
 
           setSiteData(response.data.data.assignSiteIds);
         } else {
