@@ -1091,6 +1091,7 @@ button.date-bar-btn.active {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
 }
 .outerLink-inner {
   display: flex;
@@ -1113,7 +1114,7 @@ button.date-bar-btn.active {
   height: 30px;
   /* filter: invert(1); */
 }
-.submenuSec{
+.submenuSec {
   height: fit-content;
   font-size: 13px;
   padding-left: 55px;
@@ -1123,4 +1124,11 @@ button.date-bar-btn.active {
   height: 0;
   font-size: 13px;
   padding-left: 55px;
+}
+.main_sidebar_menu .active span .outerLink-inner .icon {
+  background-color: #084e8a;
+  max-width: 100%;
+}
+.main_sidebar_menu .active span .outerLink-inner .icon img {
+  color: white;
 }

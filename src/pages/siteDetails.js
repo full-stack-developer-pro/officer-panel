@@ -39,7 +39,6 @@ const SiteDetails = () => {
       .then((response) => {
         if (response?.data?.success) {
           const sites = response.data.data;
-          console.log(sites);
 
           const currentSite = sites.find((site) => site._id === params.id);
 

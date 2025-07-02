@@ -27,7 +27,7 @@ const PassOnLogRead = () => {
 
   useEffect(() => {
     document.title = "Pass On Log Read ";
-  },[] );
+  }, []);
 
   const getPassOnLogWrite = () => {
     DataService.getPassOnLogWrite(userId)
@@ -126,7 +126,7 @@ const PassOnLogRead = () => {
               className="cross-icon-sec-pop"
               onClick={(e) => setSelectedLogId(false)}
             >
-              <i class="fas fa-times"></i>
+              <i className="fas fa-times"></i>
             </div>
             <div className="inner-sec-pass-on-log">
               <p>

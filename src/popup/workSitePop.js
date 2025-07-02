@@ -48,7 +48,7 @@ const WorkSitePop = ({ setWorkSitePop }) => {
             className="cross-icon-sec-pop"
             onClick={(e) => setWorkSitePop(false)}
           >
-            <i class="fas fa-times"></i>
+            <i className="fas fa-times"></i>
           </div>
           <div className="pop-up-content">
             <h3>Select Option</h3>

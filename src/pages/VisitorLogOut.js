@@ -156,7 +156,7 @@ const VisitorLogOut = () => {
               className="cross-icon-sec-pop"
               onClick={(e) => setSelectedLogId(false)}
             >
-              <i class="fas fa-times"></i>
+              <i className="fas fa-times"></i>
             </div>
             <div className="main-sec-pop-truck-log">
               <div className="inner-sec-pop-truck-log">
@@ -200,7 +200,7 @@ const VisitorLogOut = () => {
                 </div>
                 <div className="right-side-pop-truck-log">
                   <textarea
-                    class="main-textarea-field"
+                    className="main-textarea-field"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />

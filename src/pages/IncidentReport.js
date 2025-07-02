@@ -44,7 +44,7 @@ const IncidentReport = () => {
 
   useEffect(() => {
     document.title = "Incident Report";
-  },[] );
+  }, []);
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
@@ -88,8 +88,6 @@ const IncidentReport = () => {
   const handleSelectPolice = (event) => {
     setPoliceCalled(event.target.value);
   };
-
-
 
   const addDailyActivity = (e) => {
     e.preventDefault();
@@ -540,7 +538,7 @@ const IncidentReport = () => {
             className="common-border pointer "
             onClick={handleButtonClick}
           >
-            <i class="fas fa-plus-circle"></i> Add Photo, <br />
+            <i className="fas fa-plus-circle"></i> Add Photo, <br />
             video, or Audio
           </button>
         </div>

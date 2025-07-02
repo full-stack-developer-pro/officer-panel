@@ -32,8 +32,7 @@ const TruckLogOut = () => {
   }, []);
   useEffect(() => {
     document.title = "Truck Log Out";
-  },[] );
-
+  }, []);
 
   const gettruckLog = () => {
     DataService.gettruckLog(userId)
@@ -53,7 +52,7 @@ const TruckLogOut = () => {
     DataService.getTruckCheckIn(id)
       .then((data) => {
         setDataById(data?.data?.data);
-        setDriverName(data?.data?.data?.inDriver)
+        setDriverName(data?.data?.data?.inDriver);
       })
       .catch((error) => {
         console.error("Error fetching Truck In data:", error);
@@ -84,7 +83,6 @@ const TruckLogOut = () => {
         toast.success("Submitted successfully!");
         setBtnloading(false);
         setSelectedLogId(false);
-
       })
       .catch((error) => {
         toast.error("Submission failed. Please try again.");
@@ -165,7 +163,7 @@ const TruckLogOut = () => {
               className="cross-icon-sec-pop"
               onClick={(e) => setSelectedLogId(false)}
             >
-              <i class="fas fa-times"></i>
+              <i className="fas fa-times"></i>
             </div>
             <div className="main-sec-pop-truck-log">
               <div className="inner-sec-pop-truck-log">
@@ -191,7 +189,7 @@ const TruckLogOut = () => {
                   <label>Inbound Driver:</label>
                 </div>
                 <div className="right-side-pop-truck-log">
-                <p>{dataById?.inDriver}</p>
+                  <p>{dataById?.inDriver}</p>
                 </div>
               </div>
               <div className="inner-sec-pop-truck-log">
@@ -199,7 +197,7 @@ const TruckLogOut = () => {
                   <label>Tractor :</label>
                 </div>
                 <div className="right-side-pop-truck-log">
-                <p>{dataById?.tractorNumber}</p>
+                  <p>{dataById?.tractorNumber}</p>
                 </div>
               </div>
               <div className="inner-sec-pop-truck-log">
@@ -207,7 +205,7 @@ const TruckLogOut = () => {
                   <label>LP :</label>
                 </div>
                 <div className="right-side-pop-truck-log">
-                <p>{dataById?.LPNumber}</p>
+                  <p>{dataById?.LPNumber}</p>
                 </div>
               </div>
               <div className="inner-sec-pop-truck-log">
@@ -215,7 +213,7 @@ const TruckLogOut = () => {
                   <label>VIN :</label>
                 </div>
                 <div className="right-side-pop-truck-log">
-                <p>{dataById?.VIN}</p>
+                  <p>{dataById?.VIN}</p>
                 </div>
               </div>
               <div className="inner-sec-pop-truck-log">
@@ -262,7 +260,7 @@ const TruckLogOut = () => {
                 </div>
                 <div className="right-side-pop-truck-log">
                   <textarea
-                    class="main-textarea-field"
+                    className="main-textarea-field"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />

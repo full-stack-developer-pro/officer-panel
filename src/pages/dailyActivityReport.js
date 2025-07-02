@@ -40,7 +40,7 @@ const DailyActivityReport = () => {
 
   useEffect(() => {
     document.title = "Daily Activity Report";
-  },[] );
+  }, []);
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
 
@@ -328,7 +328,7 @@ const DailyActivityReport = () => {
             className="common-border pointer"
             onClick={(e) => setObservationPop(true)}
           >
-            <i class="fas fa-plus-circle"></i> Add Observation
+            <i className="fas fa-plus-circle"></i> Add Observation
           </button>
         </div>
         <div className="Officer-details-bar">
@@ -339,7 +339,7 @@ const DailyActivityReport = () => {
             className="common-border pointer "
             onClick={handleButtonClick}
           >
-            <i class="fas fa-plus-circle"></i> Add Photo, <br />
+            <i className="fas fa-plus-circle"></i> Add Photo, <br />
             video, or Audio
           </button>
         </div>

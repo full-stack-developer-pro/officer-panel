@@ -24,8 +24,7 @@ const PolicyManual = () => {
 
   useEffect(() => {
     document.title = "Policy Manual";
-  },[] );
-
+  }, []);
 
   const handleItemClick = (id) => {
     setSelectedLogId(id);
@@ -120,7 +119,7 @@ const PolicyManual = () => {
               className="cross-icon-sec-pop"
               onClick={(e) => setSelectedLogId(false)}
             >
-              <i class="fas fa-times"></i>
+              <i className="fas fa-times"></i>
             </div>
             <div className="policy-padding-sec">
               <div className="inner-sec-pop-truck-log">
