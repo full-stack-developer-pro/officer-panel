@@ -3,7 +3,6 @@ import logo from "../images/logo.png";
 import AuthService from "../services/auth.service";
 import { toast } from "react-toastify";
 import OfficerPop from "../popup/officerPop";
-import SchedulePopUp from "../popup/schedulePopUp";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {

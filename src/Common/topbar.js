@@ -7,7 +7,7 @@ const TopBarMenu = () => {
     <>
       <div className="top-bar-menu-sec">
         <button className="menu-btn" onClick={(e) => setMenuPop(true)}>
-          <i class="fas fa-bars"></i>
+          <i className="fas fa-bars"></i>
           Menu
         </button>
       </div>

@@ -21,14 +21,48 @@ import VisitorIn from "../images/visitor checkin.png";
 import VisitorOut from "../images/visitor-logout.png";
 import logOut from "../images/logout.png";
 import ClockPopUp from "../popup/clockPopUp";
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const SiteDetails = () => {
   const [clockPopUp, setClockPopUp] = useState(false);
   const params = useParams();
+  const userId = localStorage.getItem("userId");
 
   useEffect(() => {
     document.title = "Site Details";
-  }, []);
+    getAllSites(userId);
+  }, [params]);
+
+  const getAllSites = () => {
+    DataService.getSites(userId)
+      .then((response) => {
+        if (response?.data?.success) {
+          const sites = response.data.data;
+          console.log(sites);
+
+          const currentSite = sites.find((site) => site._id === params.id);
+
+          const data = {
+            tCN: currentSite.clientId.companyName,
+            testI: currentSite._id,
+            tstN: currentSite.siteName,
+          };
+
+          localStorage.setItem("wTestI", JSON.stringify(data));
+        } else {
+          console.error(response.data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching officer data:", error);
+        toast.error(
+          error.response.data.message ||
+            error.message ||
+            "Failed to fetch site details"
+        );
+      });
+  };
 
   const siteDetailsData = [
     { title: "Clock In / Out", image: clock },

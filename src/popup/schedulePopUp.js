@@ -41,7 +41,7 @@ const SchedulePopUp = ({ setSchedulePop }) => {
       try {
         const response = await DataService.getScheduleById(userId);
         console.log(response);
-        
+
         const shiftsData = response.data.data
           .map((schedule) =>
             schedule.dates.map((shift) => ({

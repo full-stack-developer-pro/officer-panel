@@ -23,6 +23,7 @@ import ParkingViolationSearch from "./pages/ParkingViolationSearch";
 import FieldInspection from "./pages/FieldInspection";
 import EditProfile from "./pages/EditProfile";
 import Dashboard from "./pages/Dashboard";
+import ViewSchedule from "./pages/ViewSchedule";
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
         <Route element={<RestrictedAccess />}>
           <Route exact path="/dashboard" element={<Dashboard />}>
             <Route exact path="site-details/:id" element={<SiteDetails />} />
+            <Route exact path="view-schedule" element={<ViewSchedule />} />
             <Route exact path="edit-profile" element={<EditProfile />} />
           </Route>
 

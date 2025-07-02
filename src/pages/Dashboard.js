@@ -5,9 +5,11 @@ import Header from "../Common/Header";
 
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+
   const handleSidebarOpen = () => {
     setSidebarOpen(false);
   };
+
   return (
     <div className="site-details-outer">
       <div className={`sidebar-container ${sidebarOpen ? "" : "collapsed"}`}>
