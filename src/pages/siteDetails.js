@@ -42,7 +42,6 @@ const SiteDetails = () => {
           console.log(sites);
 
           const currentSite = sites.find((site) => site._id === params.id);
-          console.log(currentSite);
 
           const data = {
             tCN: currentSite.clientId.companyName,

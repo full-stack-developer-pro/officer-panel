@@ -39,7 +39,6 @@ const Sidebar = () => {
             user.assignSiteIds.some((item) => item === id._id)
           );
           setSubsiteData(filteredSites);
-          console.log(subSiteData);
 
           const subSites = filteredSites.map((item) => ({
             title: item.siteName,
