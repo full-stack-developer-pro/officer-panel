@@ -1,16 +1,28 @@
 import React, { useEffect, useState } from "react";
 import logo from "../images/logo.png";
-import { FaUserEdit } from "react-icons/fa";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import DataService from "../services/data.service";
-import { IoChevronDown } from "react-icons/io5";
+import EditUser from "../images/edit-user.svg";
+import TimeIcon from "../images/time.svg";
+import Sites from "../images/sites.svg";
 
 const Sidebar = () => {
   const wTestI = JSON.stringify(localStorage.getItem("wTestI"));
   const userId = localStorage.getItem("userId");
+  const user = JSON.parse(localStorage.getItem("user"));
   const [siteData, setSiteData] = useState(null);
   const [siteSubLinks, setSiteSubLinks] = useState([]);
   const [openedLink, setOpenedLink] = useState({ label: "", id: "" });
+  const [offcerPopOpen, setOffcerPopOpen] = useState(true);
+  const [openMenus, setOpenMenus] = useState([]);
+  const [openInnerMenus, setOpenInnerMenus] = useState([]);
+  const [subSiteData, setSubsiteData] = useState([]);
+
+  const url = window.location.href;
+
+  const handleOfficerPopOpen = () => {
+    setOffcerPopOpen((prev) => !prev);
+  };
 
   useEffect(() => {
     getAllSites();
@@ -21,11 +33,19 @@ const Sidebar = () => {
       .then((response) => {
         if (response?.data?.success) {
           const sites = response.data.data;
+          console.log(sites);
 
-          const subSites = sites.map((item) => ({
-            id: item._id,
-            label: item.clientId.companyName,
+          const filteredSites = sites.filter((id) =>
+            user.assignSiteIds.some((item) => item === id._id)
+          );
+          setSubsiteData(filteredSites);
+          console.log(subSiteData);
+
+          const subSites = filteredSites.map((item) => ({
+            title: item.siteName,
+            link: `/dashboard/site-details/${item._id}`,
           }));
+
           setSiteSubLinks(subSites);
 
           setSiteData(response.data.data.assignSiteIds);
@@ -40,17 +60,40 @@ const Sidebar = () => {
 
   const sidebarLinks = [
     {
-      label: "Edit Profile",
-      path: "/dashboard/edit-profile",
-      icon: <FaUserEdit />,
+      title: "Edit profile",
+      icon: EditUser,
+      link: "/dashboard/edit-profile",
+      submenu: [],
     },
     {
-      label: "site deatils",
-      path: "",
-      icon: <FaUserEdit />,
-      subPaths: siteSubLinks,
+      title: "View sites",
+      icon: Sites,
+      link: "#",
+      submenu: siteSubLinks,
+    },
+    {
+      title: "View Schedule",
+      icon: TimeIcon,
+      link: "view-schedule",
+      submenu: [],
     },
   ];
+
+  const handleToggle = (menuName) => {
+    setOpenMenus((prev) =>
+      prev.includes(menuName)
+        ? prev.filter((m) => m !== menuName)
+        : [...prev, menuName]
+    );
+  };
+
+  const handleInnerToggle = (menuName) => {
+    setOpenInnerMenus((prev) =>
+      prev.includes(menuName)
+        ? prev.filter((m) => m !== menuName)
+        : [...prev, menuName]
+    );
+  };
 
   return (
     <div className="site-deatils-sidebar-div">
@@ -58,44 +101,130 @@ const Sidebar = () => {
         <img src={logo} alt="Logo" />
       </div>
 
-      <div style={{ marginTop: "1rem" }}>
-        {sidebarLinks.map((link, idx) => (
-          <NavLink
-            className={({ isActive }) =>
-              `${
-                isActive
-                  ? "active-sidebar-icon active-sidebar-label"
-                  : "inactive-sidebar-icon inactive-sidebar-label"
-              }`
+      <div className="main_sidebar_menu">
+        {sidebarLinks.map((item, index) => (
+          <div
+            key={index}
+            onClick={() =>
+              item?.submenu?.length > 0 && handleToggle(item?.title)
             }
-            onClick={() => setOpenedLink({ label: link.label })}
-            key={idx}
+            className={
+              openMenus.includes(item?.title) ||
+              url?.includes(item?.link) ||
+              item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
+              item?.submenu?.some((sub) =>
+                sub?.submenu?.some((subInner) => url?.includes(subInner?.link))
+              )
+                ? "active"
+                : ""
+            }
           >
-            <Link
-              className="sidebar-main-link"
-              to={(link.path && link.path) || "#"}
-            >
-              <div className="munu-icon">{link.icon}</div>
+            <Link to={item?.link} className="outerLink">
+              <div className="outerLink-inner">
+                <div className="icon">
+                  <img src={item?.icon} alt="sidebarIcon" />
+                </div>
 
-              <div>{link.label}</div>
+                <div className="title">{item?.title}</div>
+              </div>
 
-              {link.subPaths && <IoChevronDown />}
+              {item?.submenu?.length > 0 && (
+                <span className="down_arrow">
+                  <div
+                    className={`fas ${
+                      openMenus.includes(item?.title) ||
+                      item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
+                      item?.submenu?.some((sub) =>
+                        sub?.submenu?.some((subInner) =>
+                          url?.includes(subInner?.link)
+                        )
+                      )
+                        ? "fa-chevron-up"
+                        : "fa-chevron-down"
+                    }`}
+                  />
+                </span>
+              )}
             </Link>
 
-            {openedLink && openedLink.label === link.label && (
-              <div className="subLinks-div">
-                {link.subPaths &&
-                  link.subPaths.map((subLinkId, idx) => (
-                    <Link
-                      key={idx}
-                      to={`/dashboard/site-details/${subLinkId.id}`}
-                    >
-                      {subLinkId.label}
+            {item?.submenu?.length > 0 && (
+              <div
+                className={`submenuSec ${
+                  openMenus.includes(item?.title) ||
+                  item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
+                  item?.submenu?.some((sub) =>
+                    sub?.submenu?.some((subInner) =>
+                      url?.includes(subInner?.link)
+                    )
+                  )
+                    ? "open"
+                    : ""
+                }`}
+              >
+                {item?.submenu?.map((sub, subIndex) => (
+                  <div
+                    style={{ marginBottom: "5px" }}
+                    key={subIndex}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (sub?.submenu) handleInnerToggle(sub?.title);
+                    }}
+                    className={`${
+                      openInnerMenus.includes(sub?.title) ||
+                      url?.includes(sub?.link) ||
+                      sub?.submenu?.some((subInner) =>
+                        url?.includes(subInner?.link)
+                      )
+                        ? "activeInner"
+                        : ""
+                    }`}
+                  >
+                    <Link to={sub?.link}>
+                      {sub?.title}
+                      {sub?.submenu && (
+                        <span className="down_arrow">
+                          <i
+                            className={`fas ${
+                              openInnerMenus.includes(sub?.title) ||
+                              sub?.submenu?.some((subInner) =>
+                                url?.includes(subInner?.link)
+                              )
+                                ? "fa-chevron-up"
+                                : "fa-chevron-down"
+                            }`}
+                          />
+                        </span>
+                      )}
                     </Link>
-                  ))}
+
+                    {sub?.submenu && (
+                      <ul
+                        className={`innerSubmenuSec ${
+                          openInnerMenus.includes(sub?.title) ||
+                          sub?.submenu?.some((subInner) =>
+                            url?.includes(subInner?.link)
+                          )
+                            ? "open"
+                            : ""
+                        }`}
+                      >
+                        {sub?.submenu?.map((inner, innerIndex) => (
+                          <li
+                            key={innerIndex}
+                            className={`${
+                              url?.includes(inner?.link) ? "bottomActive" : ""
+                            }`}
+                          >
+                            <Link to={inner?.link}>{inner?.title}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
-          </NavLink>
+          </div>
         ))}
       </div>
     </div>
