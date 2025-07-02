@@ -11,6 +11,7 @@ const LogoutPopUp = ({ userImg }) => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
+    localStorage.removeItem("wTestI");
     toast.success("Logged out successfully!");
     navigate("/");
   };
