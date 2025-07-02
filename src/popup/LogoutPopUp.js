@@ -5,7 +5,6 @@ import { toast } from "react-toastify";
 const LogoutPopUp = ({ userImg }) => {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user"));
-  console.log(user);
 
   const handleLogout = () => {
     localStorage.removeItem("user");

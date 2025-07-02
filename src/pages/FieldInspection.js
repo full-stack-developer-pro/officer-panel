@@ -55,8 +55,7 @@ const FieldInspection = () => {
 
   useEffect(() => {
     document.title = "Field Inspection";
-  },[] );
-
+  }, []);
 
   const handleButtonClick = () => {
     fileInputOfficerRef.current.click();
@@ -274,14 +273,14 @@ const FieldInspection = () => {
   const addFieldInspection = (e) => {
     e.preventDefault();
     setBtnloading(true);
-  
+
     // Check if browser supports geolocation
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const createdLatitude = position.coords.latitude;
           const createdLongitude = position.coords.longitude;
-  
+
           // Continue with the form submission
           if (!alert) {
             toast.error("alert is required.");
@@ -347,7 +346,7 @@ const FieldInspection = () => {
             setBtnloading(false);
             return;
           }
-  
+
           // Prepare FormData
           const formData = new FormData();
           formData.append("inspectedOfficer", selectedOfficer);
@@ -389,7 +388,7 @@ const FieldInspection = () => {
           }
           formData.append("createdLatitude", createdLatitude);
           formData.append("createdLongitude", createdLongitude);
-          
+
           formData.append("clientSiteId", storedClientData?.testI);
           formData.append("userId", userId);
           DataService.addFieldInspection(formData)
@@ -432,7 +431,9 @@ const FieldInspection = () => {
             });
         },
         (error) => {
-          toast.error("Unable to fetch location. Please enable location services.");
+          toast.error(
+            "Unable to fetch location. Please enable location services."
+          );
           setBtnloading(false);
         }
       );
@@ -441,7 +442,7 @@ const FieldInspection = () => {
       setBtnloading(false);
     }
   };
-  
+
   return (
     <>
       <TopBarMenu />
@@ -528,7 +529,7 @@ const FieldInspection = () => {
                   className="common-border pointer "
                   onClick={handleButtonClick}
                 >
-                  <i class="fas fa-plus-circle"></i> Add Photo, <br />
+                  <i className="fas fa-plus-circle"></i> Add Photo, <br />
                   video, or Audio
                 </button>
               </div>
@@ -984,7 +985,7 @@ const FieldInspection = () => {
                   className="common-border pointer "
                   onClick={handleVehicleClick}
                 >
-                  <i class="fas fa-plus-circle"></i> Add Photo, <br />
+                  <i className="fas fa-plus-circle"></i> Add Photo, <br />
                   video, or Audio
                 </button>
               </div>

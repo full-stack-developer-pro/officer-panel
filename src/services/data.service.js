@@ -3,7 +3,7 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://officer-reports-backend-6o1u.onrender.com/"
+    ? "https://officer-reports-backend-tdtn.onrender.com/"
     : "https://officer-reports-backend-6o1u.onrender.com/";
 
 axios.interceptors.request.use(function (config) {

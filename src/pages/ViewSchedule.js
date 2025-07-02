@@ -22,8 +22,6 @@ const ViewSchedule = () => {
     try {
       const response = await DataService.getScheduleById(userId);
       if (response?.data?.data) {
-        console.log(response.data.data);
-
         setScheduled(response.data.data);
       } else {
         toast.warn("No schedule data found.");
@@ -49,8 +47,6 @@ const ViewSchedule = () => {
         const start = new Date(rawStart);
         const end = new Date(rawEnd);
 
-        console.log("Event start:", start.toString());
-
         return {
           title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
           start,
@@ -62,7 +58,6 @@ const ViewSchedule = () => {
     );
 
     setEvents(formattedEvents);
-    console.log(formattedEvents);
   }, [scheduled]);
 
   const handleEventClick = (event) => {

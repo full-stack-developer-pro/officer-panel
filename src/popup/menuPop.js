@@ -35,7 +35,11 @@ const MenuPopUp = ({ setMenuPop }) => {
     { title: "Visitor Out", image: VisitorOut, Link: "/visitor-log-out" },
     { title: "Policy Manual", image: Policy, Link: "/policy-manual" },
     { title: "Request", image: Vocation, Link: "/vacation-request" },
-    { title: "Vocation Review", image: VocationReview, Link: "/vacation-request-review" },
+    {
+      title: "Vocation Review",
+      image: VocationReview,
+      Link: "/vacation-request-review",
+    },
     { title: "Sign Out", image: logOut, Link: "" },
   ];
   const logout = () => {
@@ -60,7 +64,7 @@ const MenuPopUp = ({ setMenuPop }) => {
             className="cross-icon-sec-pop"
             onClick={(e) => setMenuPop(false)}
           >
-            <i class="fas fa-times"></i>
+            <i className="fas fa-times"></i>
           </div>
           <div className="menu-pop-flex">
             {siteDetailsData.map((detail, index) => (

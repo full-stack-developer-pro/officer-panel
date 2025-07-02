@@ -5,25 +5,21 @@ import DataService from "../services/data.service";
 import EditUser from "../images/edit-user.svg";
 import TimeIcon from "../images/time.svg";
 import Sites from "../images/sites.svg";
+import { useNavigate } from "react-router-dom";
 
 const Sidebar = () => {
-  const wTestI = JSON.stringify(localStorage.getItem("wTestI"));
+  const navigate = useNavigate();
   const userId = localStorage.getItem("userId");
   const user = JSON.parse(localStorage.getItem("user"));
   const [siteData, setSiteData] = useState(null);
   const [siteSubLinks, setSiteSubLinks] = useState([]);
-  const [openedLink, setOpenedLink] = useState({ label: "", id: "" });
   const [offcerPopOpen, setOffcerPopOpen] = useState(true);
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
   const [subSiteData, setSubsiteData] = useState([]);
+  const [url, setUrl] = useState("");
 
-  const url = window.location.href;
-
-  const handleOfficerPopOpen = () => {
-    setOffcerPopOpen((prev) => !prev);
-  };
-
+  console.log(url);
   useEffect(() => {
     getAllSites();
   }, []);
@@ -33,7 +29,6 @@ const Sidebar = () => {
       .then((response) => {
         if (response?.data?.success) {
           const sites = response.data.data;
-          console.log(sites);
 
           const filteredSites = sites.filter((id) =>
             user.assignSiteIds.some((item) => item === id._id)
@@ -93,7 +88,11 @@ const Sidebar = () => {
         : [...prev, menuName]
     );
   };
-
+  useEffect(() => {
+    const wUrl = window.location.href;
+    setUrl(wUrl);
+    console.log(wUrl);
+  }, [navigate]);
   return (
     <div className="site-deatils-sidebar-div">
       <div className="logo-sec-site-page">
@@ -107,7 +106,7 @@ const Sidebar = () => {
             onClick={() =>
               item?.submenu?.length > 0 && handleToggle(item?.title)
             }
-            className={
+            className={`${
               openMenus.includes(item?.title) ||
               url?.includes(item?.link) ||
               item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
@@ -116,9 +115,9 @@ const Sidebar = () => {
               )
                 ? "active"
                 : ""
-            }
+            }`}
           >
-            <Link to={item?.link} className="outerLink">
+            <span onClick={() => navigate(item?.link)} className="outerLink">
               <div className="outerLink-inner">
                 <div className="icon">
                   <img src={item?.icon} alt="sidebarIcon" />
@@ -144,7 +143,7 @@ const Sidebar = () => {
                   />
                 </span>
               )}
-            </Link>
+            </span>
 
             {item?.submenu?.length > 0 && (
               <div

@@ -24,8 +24,6 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       <div
         onClick={() => {
           setLogoutPopUpOpen(!logoutPopUpOpen);
-          console.log("clicked");
-          console.log(logoutPopUpOpen);
         }}
         className="security-guard-logout-div"
       >
