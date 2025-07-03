@@ -113,8 +113,13 @@ const IncidentReport = () => {
       setBtnloading(false);
       return;
     }
-    if (!policeName) {
-      toast.error("Police Called is required.");
+    if (policeCalled && policeName === "") {
+      console.log(
+        "police called",
+        policeCalled + " " + "police name",
+        policeName
+      );
+      toast.error("Police Name is required.");
       setBtnloading(false);
       return;
     }
@@ -269,6 +274,7 @@ const IncidentReport = () => {
                 className="main-input-field w-25"
                 type="datetime-local"
                 value={incidentDate}
+                min={new Date().toISOString().slice(0, 16)}
                 onChange={(e) => setIncidentDate(e.target.value)}
               />
             </div>
@@ -473,7 +479,7 @@ const IncidentReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>Police Name(s) & Badge(s):</label>
+              <label>Police Name(s) & Badge(s): </label>
             </div>
             <div className="right-side-shift-sec">
               <textarea
@@ -535,7 +541,12 @@ const IncidentReport = () => {
         </div>
         <div className="observation-sec-officer Photos-Videos-sec">
           <button
-            className="common-border pointer "
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            className="common-border pointer"
             onClick={handleButtonClick}
           >
             <i className="fas fa-plus-circle"></i> Add Photo, <br />

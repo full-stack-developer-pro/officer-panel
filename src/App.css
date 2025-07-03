@@ -151,6 +151,7 @@
   min-height: 300px;
 }
 .inner-main-popup-sec {
+  width: fit-content;
   max-width: 950px;
   background: #fff;
   margin: auto;
@@ -284,6 +285,7 @@
 }
 .menu-btn {
   padding: 8px 12px;
+  margin-left: 5px;
   background: #fff;
   color: #333;
   border: 1px solid #ccc;
@@ -343,15 +345,19 @@
   object-fit: contain;
 }
 .main-sec-landing-page {
-  padding: 0px 20px;
+  padding: 0px 300px;
 }
 .Officer-details-bar {
+  text-align: center;
   background: #dc311c;
   color: white;
   padding: 5px 10px;
   border-radius: 15px;
 }
 .inner-Officer-details-sec {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 5px 100px !important;
 }
 .Officer-details-bar p {
@@ -380,10 +386,12 @@
   padding: 10px;
 }
 .inner-shift-start-sec {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   /* align-items: center; */
   margin-bottom: 10px;
+  margin-left: 330px;
 }
 .left-side-shift-sec {
   width: 20%;
@@ -432,7 +440,12 @@
 }
 .observation-sec-officer button {
   padding: 10px;
+  margin-left: 620px;
   font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 .common-border {
   border: 1px solid lightgrey;
@@ -659,7 +672,7 @@ input[type="number"]::-webkit-inner-spin-button {
   justify-content: space-between;
 }
 .inner-observation-get-sec {
-  width: 50%;
+  width: 100%;
   padding: 10px;
 }
 .right-side-observation-get button {
@@ -689,11 +702,12 @@ input[type="number"]::-webkit-inner-spin-button {
   padding: 10px;
 }
 .truck-out-inner-sec {
-  width: 80%;
+  width: 100%;
   border: 1px solid lightgrey;
   padding: 5px 10px;
   cursor: pointer;
   margin-bottom: 10px;
+  border-radius: 8px;
 }
 .truck-out-inner-sec p {
   margin: 0px;
@@ -701,17 +715,18 @@ input[type="number"]::-webkit-inner-spin-button {
 .inner-sec-pop-truck-log {
   display: flex;
   align-items: center;
+  justify-content: center;
   margin-bottom: 5px;
 }
 .inner-sec-pop-truck-log p {
   margin: 0px;
 }
 .left-side-pop-truck-log {
-  width: 30%;
+  /* width: 30%; */
   text-align: right;
 }
 .right-side-pop-truck-log {
-  width: 68%;
+  /* width: 68%; */
   margin-left: 2%;
 }
 .right-side-pop-truck-log input {

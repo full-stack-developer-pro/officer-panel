@@ -4,6 +4,7 @@ import logo from "../images/logo.png";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
 import moment from "moment";
+import Loader from "../Common/Loader";
 const PolicyManual = () => {
   // ############################ get local store data ###################################
 
@@ -12,9 +13,9 @@ const PolicyManual = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
   // ###############################################################
-  const [selectedLogId, setSelectedLogId] = useState(null);
+  const [selectedLog, setSelectedLog] = useState(null);
   const [data, setData] = useState([]);
-  const [dataById, setDataById] = useState([]);
+  // const [dataById, setDataById] = useState([]);
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
 
@@ -26,29 +27,35 @@ const PolicyManual = () => {
     document.title = "Policy Manual";
   }, []);
 
-  const handleItemClick = (id) => {
-    setSelectedLogId(id);
-    getPolicyManualId(id);
-  };
+  // const handleItemClick = (item) => {
+  //   setSelectedLog(item);
+  //   // getPolicyManualId(id);
+  // };
 
   const getPolicyManual = () => {
+    setLoading(true);
     DataService.getPolicyManual()
       .then((data) => {
         setData(data?.data?.data);
+        console.log(data.data.data);
+        setLoading(false);
       })
       .catch((error) => {
+        setLoading(false);
         console.error("Error fetching Truck In data:", error);
       });
   };
-  const getPolicyManualId = (id) => {
-    DataService.getPolicyManualById(id)
-      .then((data) => {
-        setDataById(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching Truck In data:", error);
-      });
-  };
+
+  // const getPolicyManualId = (id) => {
+  //   DataService.getPolicyManualById(id)
+  //     .then((data) => {
+  //       setDataById(data?.data?.data);
+  //       console.log(dataById);
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error fetching Truck In data:", error);
+  //     });
+  // };
 
   return (
     <>
@@ -87,41 +94,83 @@ const PolicyManual = () => {
           <p>Visitors</p>
         </div>
         <div className="truck-out-main-sec">
-          {data && data.length > 0 ? (
-            data.map((item, index) => (
+          {loading ? (
+            <Loader />
+          ) : (
+            data &&
+            data.length &&
+            data.map((item) => (
               <div
                 className="truck-out-inner-sec"
                 key={item?._id}
-                onClick={() => handleItemClick(item?._id)}
+                onClick={() => setSelectedLog(item)}
               >
                 <p>
                   <b>Category: </b>
-                  {item?.categoryName}
+                  {item?.categoryName.categoryName}
                 </p>
                 <p>
                   <b>Title: </b> {item?.title}
                 </p>
               </div>
             ))
-          ) : (
-            <p>No truck logs available.</p>
           )}
         </div>
       </div>
 
-      {selectedLogId && (
-        <div className="main-popup-sec ">
+      {selectedLog && (
+        <div className="main-popup-sec">
           <div className="inner-main-popup-sec main-pop-menu">
             <div className="top-bar-pop-up">
               <h6 className="heading-color">Details</h6>
             </div>
             <div
               className="cross-icon-sec-pop"
-              onClick={(e) => setSelectedLogId(false)}
+              onClick={(e) => setSelectedLog(null)}
             >
               <i className="fas fa-times"></i>
             </div>
             <div className="policy-padding-sec">
+              <div className="inner-sec-pop-truck-log">
+                <div className="left-side-pop-truck-log">
+                  <label>
+                    <b>Category :</b>
+                  </label>
+                </div>
+                <div className="right-side-pop-truck-log">
+                  <p>
+                    {selectedLog?.categoryName.categoryName || "Not available"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="inner-sec-pop-truck-log">
+                <div className="left-side-pop-truck-log">
+                  <label>
+                    <b>Subcategory :</b>
+                  </label>
+                </div>
+
+                <div className="right-side-pop-truck-log">
+                  <p>
+                    {selectedLog?.subCategoryName.categoryName ||
+                      "Not available"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="inner-sec-pop-truck-log">
+                <div className="left-side-pop-truck-log">
+                  <label>
+                    <b>Title :</b>
+                  </label>
+                </div>
+
+                <div className="right-side-pop-truck-log">
+                  <p>{selectedLog?.title || "Not available"}</p>
+                </div>
+              </div>
+
               <div className="inner-sec-pop-truck-log">
                 <div className="left-side-pop-truck-log">
                   <label>
@@ -130,40 +179,13 @@ const PolicyManual = () => {
                 </div>
                 <div className="right-side-pop-truck-log">
                   <p>
-                    {moment(dataById?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                    {moment(selectedLog?.createdAt).format(
+                      "DD MM YYYY, HH:MM:SS A"
+                    )}
                   </p>
                 </div>
               </div>
-              <div className="inner-sec-pop-truck-log">
-                <div className="left-side-pop-truck-log">
-                  <label>
-                    <b>Category :</b>
-                  </label>
-                </div>
-                <div className="right-side-pop-truck-log">
-                  <p>{dataById?.categoryName}</p>
-                </div>
-              </div>
-              <div className="inner-sec-pop-truck-log">
-                <div className="left-side-pop-truck-log">
-                  <label>
-                    <b>Subcategory :</b>
-                  </label>
-                </div>
-                <div className="right-side-pop-truck-log">
-                  <p>{dataById?.subCategoryName}</p>
-                </div>
-              </div>
-              <div className="inner-sec-pop-truck-log">
-                <div className="left-side-pop-truck-log">
-                  <label>
-                    <b>Title :</b>
-                  </label>
-                </div>
-                <div className="right-side-pop-truck-log">
-                  <p>{dataById?.title}</p>
-                </div>
-              </div>
+
               <div className="inner-sec-pop-truck-log">
                 <div className="left-side-pop-truck-log">
                   <label>
@@ -171,7 +193,7 @@ const PolicyManual = () => {
                   </label>
                 </div>
                 <div className="right-side-pop-truck-log">
-                  <p>{dataById?.details}</p>
+                  <p>{selectedLog?.details || "Not available"}</p>
                 </div>
               </div>
             </div>
