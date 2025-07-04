@@ -911,7 +911,7 @@ button.date-bar-btn.active {
 }
 .site-details-header {
   width: 100%;
-  position: sticky;
+  /* position: relative; */
   top: 0;
   z-index: 50;
   display: flex;
@@ -923,6 +923,83 @@ button.date-bar-btn.active {
   padding: 18px;
   border-radius: 10px;
   box-shadow: 8px 8px 12px #daeeff;
+}
+.signed-doc-pop-outer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(44, 43, 43, 0.5);
+}
+.signed-doc-pop-inner {
+  width: 40%;
+  border: 1px solid gray;
+  background-color: white;
+  box-shadow: #686666;
+  border-radius: 10px;
+  padding: 10px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.sign-doc-header {
+  display: flex;
+  /* align-items: center; */
+  justify-content: space-between;
+  /* background-color: grey; */
+}
+.sign-doc-header span {
+  cursor: pointer;
+  /* background-color: gray; */
+  width: fit-content;
+  height: fit-content;
+}
+.sign-doc-header span i {
+  font-size: 20px;
+  color: #e90402;
+}
+.sign-doc-header p {
+  /* background-color: green; */
+  font-size: 20px;
+}
+.doc-sign-preview-div {
+  /* background-color: greenyellow; */
+  border: 1px solid gray;
+  width: 100%;
+  height: 500px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  border-radius: 10px;
+
+}
+.sign-doc-bottem {
+  display: flex;
+  justify-content: space-between;
+}
+.sign-doc-signature-div {
+  border: 1px solid gray;
+  border-radius: 5px;
+  height: 80px;
+}
+.sign-doc-btn-div{
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sign-doc-btn{
+  width: 20%;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: white;
+  font-weight: 500;
+  background-color: #084e8a;
 }
 .sidebar-link {
   display: flex;
