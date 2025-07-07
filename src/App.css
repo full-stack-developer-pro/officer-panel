@@ -976,7 +976,6 @@ button.date-bar-btn.active {
   overflow-y: auto;
   margin-bottom: 10px;
   border-radius: 10px;
-
 }
 .sign-doc-bottem {
   display: flex;
@@ -987,13 +986,13 @@ button.date-bar-btn.active {
   border-radius: 5px;
   height: 80px;
 }
-.sign-doc-btn-div{
+.sign-doc-btn-div {
   margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.sign-doc-btn{
+.sign-doc-btn {
   width: 20%;
   padding: 5px 10px;
   border-radius: 5px;
@@ -1223,4 +1222,13 @@ button.date-bar-btn.active {
 }
 .main_sidebar_menu .active span .outerLink-inner .icon img {
   color: white;
+}
+.signature-outer-div {
+  display: flex;
+}
+.reaset-icon {
+  cursor: pointer;
+  width: fit-content;
+  height: fit-content;
+  margin-right: 3px;
 }

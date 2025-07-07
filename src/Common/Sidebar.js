@@ -19,7 +19,6 @@ const Sidebar = () => {
   const [subSiteData, setSubsiteData] = useState([]);
   const [url, setUrl] = useState("");
 
-  console.log(url);
   useEffect(() => {
     getAllSites();
   }, []);
@@ -91,8 +90,8 @@ const Sidebar = () => {
   useEffect(() => {
     const wUrl = window.location.href;
     setUrl(wUrl);
-    console.log(wUrl);
   }, [navigate]);
+  
   return (
     <div className="site-deatils-sidebar-div">
       <div className="logo-sec-site-page">
