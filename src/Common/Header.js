@@ -29,7 +29,6 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const [documentFile, setDocumentFile] = useState(null);
 
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
-  const [prefilledPdfUrl, setPrefilledPdfUrl] = useState(null);
   const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
 
   useEffect(() => {
@@ -127,12 +126,12 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
     pages[18].drawImage(signatureImage, {
       x: 190,
-      y: 370,
+      y: 380,
       width: 50,
       height: 20,
     });
 
-    pages[19].drawImage(signatureImage, {
+    pages[20].drawImage(signatureImage, {
       x: 90,
       y: 230,
       width: 50,
@@ -140,7 +139,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
     });
 
     pages[19].drawText(moment(new Date()).format("DD-MM-YYYY"), {
-      x: 80,
+      x: 70,
       y: 660,
       size: 12,
       font: timesRomanFont,
@@ -184,10 +183,6 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
       formData.append(`officerSign`, parentAutoGraphRef.current.toDataURL());
 
-      // for (const [key, value] of formData.entries()) {
-      //   console.log(key, value);
-      // }
-
       const res = await Dataservice.updateOfficerById(userId, formData);
 
       if (res.status === 200) {
@@ -227,9 +222,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
             <div className="doc-sign-preview-div">
               <iframe
-                // src="/sign-document.pdf#toolbar=0&navpanes=0&scrollbar=0"
-                // src={`${pdfPreviewUrl}.pdf#toolbar=0&navpanes=0&scrollbar=0`}
-                src={`${pdfPreviewUrl}`}
+                src={`${pdfPreviewUrl}#toolbar=0&navpanes=0&scrollbar=0`}
                 width="100%"
                 height="600px"
                 style={{ border: "none" }}
