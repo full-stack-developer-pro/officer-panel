@@ -6,6 +6,7 @@ import EditUser from "../images/edit-user.svg";
 import TimeIcon from "../images/time.svg";
 import Sites from "../images/sites.svg";
 import { useNavigate } from "react-router-dom";
+import TimeSheet from "../images/time-sheet.svg"
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -68,6 +69,12 @@ const Sidebar = () => {
       title: "View Schedule",
       icon: TimeIcon,
       link: "view-schedule",
+      submenu: [],
+    },
+    {
+      title: "Manage timesheet",
+      icon: TimeSheet,
+      link: "time-sheet",
       submenu: [],
     },
   ];

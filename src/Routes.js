@@ -24,6 +24,7 @@ import FieldInspection from "./pages/FieldInspection";
 import EditProfile from "./pages/EditProfile";
 import Dashboard from "./pages/Dashboard";
 import ViewSchedule from "./pages/ViewSchedule";
+import TimeSheet from "./pages/TimeSheet";
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
             <Route exact path="site-details/:id" element={<SiteDetails />} />
             <Route exact path="view-schedule" element={<ViewSchedule />} />
             <Route exact path="edit-profile" element={<EditProfile />} />
+            <Route exact path="time-sheet" element={<TimeSheet />} />
           </Route>
 
           <Route

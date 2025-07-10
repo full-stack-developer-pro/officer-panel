@@ -181,6 +181,14 @@ const createSchedule = (data) => {
   return axios.post(API_URL + "api/schedule/create", data);
 };
 
+const getAllTimeSheet = () => {
+  return axios.get(API_URL + "api/time-sheet/getAll");
+};
+
+const updateTimeSheetById = (id, data) => {
+  return axios.put(API_URL + `api/time-sheet/update/${id}`, data);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -228,6 +236,8 @@ const DataService = {
   updateOfficerById,
   getSchedule,
   createSchedule,
+  getAllTimeSheet,
+  updateTimeSheetById,
 };
 
 export default DataService;
