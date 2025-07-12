@@ -26,8 +26,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const parentAutoGraphRef = useRef(null);
   const [parentAutographData, setParentAutographData] = useState(null);
   const [docCheckBox, setDocCheckBox] = useState(false);
+  const [policyCheckbox, setPolicyCheckbox] = useState(false);
   const [documentFile, setDocumentFile] = useState(null);
-
+  const [loading, setLoading] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
   const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
 
@@ -88,6 +89,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       size: 12,
       font: timesRomanFont,
     });
+    pdfDoc.setTitle("Security Base Group, Inc.");
+    pdfDoc.setAuthor("Security Base Group, Inc.");
+    pdfDoc.setSubject("SBG Handbook");
 
     return await pdfDoc.save();
   };
@@ -117,6 +121,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
   };
 
   const addSignatureToDocument = async (pdfBytes, signatureBytes) => {
+    console.log(pdfBytes, signatureBytes);
     const pdfDoc = await PDFDocument.load(pdfBytes);
     const signatureImage = await pdfDoc.embedPng(signatureBytes);
 
@@ -159,43 +164,36 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
     e.preventDefault();
 
     if (!docCheckBox) return toast.error("Please accept terms and conditions!");
+    if (!policyCheckbox) return toast.error("Please accept policies!");
     if (!documentFile) return toast.error("Signature is required!");
-
+    setLoading(true);
     try {
       const signatureBytes = await documentFile.arrayBuffer();
-
+      const formData = new FormData();
+      formData.append("isHandbookSigned", true);
+      formData.append("officerSignDate", moment().format("DD-MM-YYYY"));
+      formData.append("officerSign", parentAutoGraphRef.current.toDataURL());
+      const res = await Dataservice.updateOfficerById(userId, formData);
+      if (res.status !== 200) {
+        throw new Error(res?.data?.message || "Failed to update signature");
+      }
+      const updatedUser = res.data.data;
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setIsOfficerSignedDoc(true);
+      toast.success(res.data.message || "Document signed successfully!");
       const modifiedPdf = await addSignatureToDocument(
         prefilledPdfBytes,
         signatureBytes
       );
-
-      const blob = new Blob([modifiedPdf], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-
-      const formData = new FormData();
-
-      formData.append("isHandbookSigned", true);
-      formData.append(
-        "officerSignDate",
-        moment(new Date()).format("DD-MM-YYYY")
+      const blobUrl = URL.createObjectURL(
+        new Blob([modifiedPdf], { type: "application/pdf" })
       );
-
-      formData.append(`officerSign`, parentAutoGraphRef.current.toDataURL());
-
-      const res = await Dataservice.updateOfficerById(userId, formData);
-
-      if (res.status === 200) {
-        const updatedUser = res?.data?.data;
-
-        localStorage.setItem("user", JSON.stringify(updatedUser));
-        setIsOfficerSignedDoc(true);
-
-        toast.success(res?.data?.message || "Document signed successfully!");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("Failed to sign document: " + error.message);
+      window.open(blobUrl, "_blank");
+      setLoading(false);
+    } catch (err) {
+      console.error("Error:", err);
+      setLoading(false);
+      toast.error(`Failed to sign document: ${err.message || err}`);
     }
   };
 
@@ -205,6 +203,41 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       setDocumentFile(null);
       setParentAutographData(null);
     }
+  };
+  const handleGeneratePdfFromStorage = async () => {
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const signatureDataURL = storedUser.officerSign;
+      if (!signatureDataURL) {
+        return toast.error("No stored signature found — please sign first.");
+      }
+      const signatureBytes = dataURLToUint8Array(signatureDataURL);
+      let unsignedPdfBytes = prefilledPdfBytes;
+      if (!unsignedPdfBytes) {
+        const pdfResp = await fetch("/sign-document.pdf");
+        if (!pdfResp.ok) throw new Error("Failed to fetch blank PDF");
+        unsignedPdfBytes = await pdfResp.arrayBuffer();
+      }
+      const signedPdfBytes = await addSignatureToDocument(
+        unsignedPdfBytes,
+        signatureBytes
+      );
+      const url = URL.createObjectURL(
+        new Blob([signedPdfBytes], { type: "application/pdf" })
+      );
+      window.open(url, "_blank");
+    } catch (err) {
+      console.error(err);
+      toast.error(`Could not generate PDF: ${err.message || err}`);
+    }
+  };
+  const dataURLToUint8Array = (dataURL) => {
+    const base64 = dataURL.split(",")[1];
+    const binary = atob(base64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
   };
 
   return (
@@ -222,24 +255,34 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
             <div className="doc-sign-preview-div">
               <iframe
-                src={`${pdfPreviewUrl}#toolbar=0&navpanes=0&scrollbar=0`}
+                src={`${pdfPreviewUrl}#&navpanes=0&scrollbar=0`}
                 width="100%"
                 height="600px"
                 style={{ border: "none" }}
+                title="pdf"
               ></iframe>
             </div>
 
             <form onSubmit={(e) => handleDocSubmit(e)}>
               <div className="sign-doc-bottem">
-                <div>
+                <div className="mt-2">
                   <Checkbox
                     checked={docCheckBox}
                     onChange={(e) => setDocCheckBox(e.target.checked)}
-                    id="accept-terms"
+                    id="accept-terms-doc"
+                    sx={{ py: 0 }}
                   />
-
-                  <label htmlFor="accept-terms">
+                  <label htmlFor="accept-terms-doc">
                     By checking you accept the <b>terms</b> & <b>conditions</b>
+                  </label>
+                  <br />
+                  <Checkbox
+                    checked={policyCheckbox}
+                    onChange={(e) => setPolicyCheckbox(e.target.checked)}
+                    id="accept-terms-policy"
+                  />
+                  <label htmlFor="accept-terms-policy">
+                    By checking you have read all the <b>policies</b>
                   </label>
                 </div>
 
@@ -269,6 +312,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
                   onClick={(e) => handleDocSubmit(e)}
                   type="submit"
                   variant="contained"
+                  disabled={loading}
                   className="sign-doc-btn"
                 >
                   Submit
@@ -287,22 +331,35 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       {/* <div className="bread-crumb-div">
         <FaHome /> <Breadcrumb />
       </div> */}
+      <div className="d-flex align-items-center justify-content-end g-3">
+      {isOfficerSignedDoc && (
+        <Button
+          onClick={handleGeneratePdfFromStorage}
+          type="submit"
+          variant="contained"
+          disabled={loading}
+          className="sign-doc-btn"
+          sx={{ width: "200px", textTransform: "capitalize" }}
+        >
+          View Signed Handbook
+        </Button>
+      )}
+        <div
+          onClick={() => {
+            setLogoutPopUpOpen(!logoutPopUpOpen);
+          }}
+          className="security-guard-logout-div ms-3"
+        >
+          <div className="logout-img-div">
+            <img style={{ zIndex: 10 }} src={userImg} alt="officer image" />
+          </div>
 
-      <div
-        onClick={() => {
-          setLogoutPopUpOpen(!logoutPopUpOpen);
-        }}
-        className="security-guard-logout-div"
-      >
-        <div className="logout-img-div">
-          <img style={{ zIndex: 10 }} src={userImg} alt="officer image" />
+          <div>securitybasegroup</div>
+
+          <IoChevronDownOutline />
+
+          {logoutPopUpOpen && <LogoutPopUp userImg={userImg} />}
         </div>
-
-        <div>securitybasegroup</div>
-
-        <IoChevronDownOutline />
-
-        {logoutPopUpOpen && <LogoutPopUp userImg={userImg} />}
       </div>
     </div>
   );
