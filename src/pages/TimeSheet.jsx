@@ -75,11 +75,13 @@ const TimeSheet = () => {
         comment: comment,
         timeDetails: [
           {
-            startDateTime: dayjs(startDateTime).format("YYYY-MM-DD HH:mm a"),
-            endDateTime: dayjs(endDateTime).format("YYYY-MM-DD HH:mm a"),
+            startDateTime: dayjs(startDateTime).format("DD-MM-YYYY HH:mm"),
+            endDateTime: dayjs(endDateTime).format("DD-MM-YYYY HH:mm"),
           },
         ],
       };
+
+      console.log(data);
 
       const res = await Dataservice.createTimeSheet(data);
 
@@ -214,6 +216,7 @@ const TimeSheet = () => {
                     <DateTimePicker
                       value={startDateTime}
                       onChange={(dateTime) => setStartDateTime(dateTime)}
+                      format="DD-MM-YYYY, hh:mm"
                       slotProps={{
                         textField: {
                           fullWidth: true,
@@ -236,6 +239,7 @@ const TimeSheet = () => {
                     <DateTimePicker
                       value={endDateTime}
                       onChange={(dateTime) => setEndDateTime(dateTime)}
+                      format="DD-MM-YYYY, hh:mm"
                       slotProps={{
                         textField: {
                           fullWidth: true,
@@ -294,9 +298,9 @@ const TimeSheet = () => {
           <tr>
             <th scope="col">Sr. no</th>
             <th scope="col">Site name</th>
-            <th scope="col">Start date - End date</th>
-            <th scope="col">Start time - End time</th>
-            <th scope="col">Action</th>
+            <th scope="col">Start date and time</th>
+            <th scope="col">End date and time</th>
+            <th scope="col">Comment</th>
           </tr>
         </thead>
 
@@ -314,21 +318,14 @@ const TimeSheet = () => {
                 <td className="tData">
                   <div className="tData">{idx + 1}</div>
                 </td>
+
                 <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
-                <td className="tData">
-                  {moment(sheet.timeDetails[0].StartDateTime).format(
-                    "DD-MM-YYYY"
-                  )}
-                  {" To "}
-                  {moment(sheet.timeDetails[0].endDateTime).format(
-                    "DD-MM-YYYY"
-                  )}
-                </td>
-                <td className="tData">
-                  {moment(sheet.timeDetails[0].StartDateTime).format("hh:mm a")}
-                  {" To "}
-                  {moment(sheet.timeDetails[0].endDateTime).format("hh:mm a")}
-                </td>
+
+                <td className="tData">{sheet.timeDetails[0].startDateTime}</td>
+
+                <td className="tData">{sheet.timeDetails[0].endDateTime}</td>
+
+                <td className="tData">{sheet.comment}</td>
               </tr>
             ))
           ) : (
