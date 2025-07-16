@@ -11,13 +11,13 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 import dayjs from "dayjs";
 
 const TimeSheet = () => {
   const [loading, setLoading] = useState(false);
   const [allTimeSheets, setAllTimeSheets] = useState([]);
-  const [detailsPopUpOpen, setDetailsPopUpOpen] = useState(false);
-  const [selectedOfficer, setSelectedOfficer] = useState(null);
   const [addSheetPopUp, setAddSheetPopUp] = useState(false);
   const [comment, setComment] = useState("");
   const [startDateTime, setStartDateTime] = useState(null);
@@ -89,7 +89,7 @@ const TimeSheet = () => {
         setLoading(false);
         setComment("");
         setEndDateTime(null);
-        setSelectedOfficer(null);
+        setStartDateTime(null);
         getAllTimeSheet();
 
         setAddSheetPopUp(false);
@@ -108,84 +108,38 @@ const TimeSheet = () => {
     }
   };
 
+  const handlePrintTimeSheets = async (data, fileName = "export.xlsx") => {
+    try {
+      console.log("print")
+      // Step 1: Convert data to worksheet
+      const worksheet = XLSX.utils.json_to_sheet(data);
+
+      // Step 2: Create workbook & append worksheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+
+      // Step 3: Convert workbook to binary array
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+
+      // Step 4: Create a blob from the buffer
+      const fileBlob = new Blob([excelBuffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+      });
+
+      // Step 5: Use file-saver to download it
+      saveAs(fileBlob, fileName); // ← 🔹 this triggers the download
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+      toast.error(error?.message || "Failed to print time sheets!");
+    }
+  };
+
   return (
     <div className="time-sheet-main">
-      {detailsPopUpOpen && (
-        <div onClick={() => setDetailsPopUpOpen(false)} className="outer-popUp">
-          <div onClick={(e) => e.stopPropagation()} className="inner-popUp">
-            <div className="popup-top">
-              <h5>Sheet details</h5>
-
-              <IoClose onClick={() => setDetailsPopUpOpen(false)} />
-            </div>
-
-            <div className="details-middle">
-              <div className="details-middle-inner">
-                <div className="border-bottom">
-                  <span className="popUp-key"> Officer name:</span>{" "}
-                  <span className="popUp-value">
-                    {selectedOfficer.userId.firstName}{" "}
-                    {selectedOfficer.userId.lastName}
-                  </span>
-                </div>
-
-                <div className="border-bottom">
-                  <span className="popUp-key">Email address: </span>
-                  <span className="popUp-value">
-                    {selectedOfficer.userId.emailAddress}
-                  </span>
-                </div>
-
-                <div className="border-bottom">
-                  <span className="popUp-key">Phone no:</span>{" "}
-                  <span className="popUp-value">
-                    {selectedOfficer.userId.phoneNumber}
-                  </span>
-                </div>
-
-                <div className="border-bottom">
-                  <span className="popUp-key">Shift name:</span>{" "}
-                  <span className="popUp-value">
-                    {selectedOfficer.clientSiteId.siteName}
-                  </span>
-                </div>
-
-                <div className="border-bottom">
-                  <span className="popUp-key">Acceptance comment:</span>{" "}
-                  <span className="popUp-value">{selectedOfficer.comment}</span>
-                </div>
-
-                <div className="border-bottom">
-                  <span className="popUp-key"> Shift date:</span>{" "}
-                  <span className="popUp-value">
-                    {moment(
-                      selectedOfficer.timeDetails[0].startDateTime
-                    ).format("DD/MM/YYY")}{" "}
-                    -{" "}
-                    {moment(selectedOfficer.timeDetails[0].endDateTime).format(
-                      "DD/MM/YYY"
-                    )}
-                  </span>
-                </div>
-
-                <div style={{ border: "none" }}>
-                  <span className="popUp-key"> Shift time:</span>{" "}
-                  <span className="popUp-value">
-                    {moment(
-                      selectedOfficer.timeDetails[0].startDateTime
-                    ).format("hh:mm a")}{" "}
-                    -{" "}
-                    {moment(selectedOfficer.timeDetails[0].endDateTime).format(
-                      "hh:mm a"
-                    )}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {addSheetPopUp && (
         <div onClick={() => setAddSheetPopUp(false)} className="outer-popUp">
           <div onClick={(e) => e.stopPropagation()} className="inner-popUp p-3">
@@ -275,6 +229,9 @@ const TimeSheet = () => {
 
         <div className="d-flex gap-2">
           <button
+            onClick={() =>
+              handlePrintTimeSheets(allTimeSheets, "all-time-sheets.xlsx")
+            }
             className="btn btn-primary"
             style={{ "background-color": "#084e8a" }}
           >
