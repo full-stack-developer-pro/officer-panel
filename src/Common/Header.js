@@ -332,18 +332,18 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         <FaHome /> <Breadcrumb />
       </div> */}
       <div className="d-flex align-items-center justify-content-end g-3">
-      {isOfficerSignedDoc && (
-        <Button
-          onClick={handleGeneratePdfFromStorage}
-          type="submit"
-          variant="contained"
-          disabled={loading}
-          className="sign-doc-btn"
-          sx={{ width: "200px", textTransform: "capitalize" }}
-        >
-          View Signed Handbook
-        </Button>
-      )}
+        {user?.isHandbookSigned && (
+          <Button
+            onClick={handleGeneratePdfFromStorage}
+            type="submit"
+            variant="contained"
+            disabled={loading}
+            className="sign-doc-btn"
+            sx={{ width: "200px", textTransform: "capitalize" }}
+          >
+            View Signed Handbook
+          </Button>
+        )}
         <div
           onClick={() => {
             setLogoutPopUpOpen(!logoutPopUpOpen);
