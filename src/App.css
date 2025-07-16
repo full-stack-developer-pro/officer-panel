@@ -1325,7 +1325,8 @@ button.date-bar-btn.active {
 }
 .inner-popUp {
   z-index: 100;
-  min-width: 500px;
+  width: fit-content;
+  max-width: 500px;
   height: auto;
   background-color: white;
   border: 1px solid #e0e0e0;
@@ -1347,11 +1348,14 @@ button.date-bar-btn.active {
   /* background-color: #686666; */
   padding: 5px;
   border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
-.details-middle-inner div {
+/* .details-middle-inner div {
   border-bottom: 1px solid #adadad;
   padding: 8px;
-}
+} */
 .popUp-key {
   color: #535353;
   font-size: 14px;
@@ -1362,6 +1366,14 @@ button.date-bar-btn.active {
 }
 .comment-div {
   display: flex;
+  flex-direction: column;
+}
+.sheet-top {
+  display: flex;
   align-items: center;
-  /* justify-content: center; */
+  justify-content: space-between;
+}
+.sheet-top {
+  padding: 5px 10px;
+  border: none;
 }

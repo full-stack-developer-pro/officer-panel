@@ -3,21 +3,27 @@ import Dataservice from "./../services/data.service";
 import { toast } from "react-toastify";
 import moment from "moment";
 import Loader from "../Common/Loader";
-import TaskAltIcon from "@mui/icons-material/TaskAlt";
-import HighlightOffIcon from "@mui/icons-material/HighlightOff";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import CloseIcon from "@mui/icons-material/Close";
+import { IoClose } from "react-icons/io5";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import { FaPlus } from "react-icons/fa6";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import dayjs from "dayjs";
 
 const TimeSheet = () => {
   const [loading, setLoading] = useState(false);
   const [allTimeSheets, setAllTimeSheets] = useState([]);
   const [detailsPopUpOpen, setDetailsPopUpOpen] = useState(false);
   const [selectedOfficer, setSelectedOfficer] = useState(null);
-  const [rejectPopUpOpen, setRejectPopUpOpen] = useState(false);
+  const [addSheetPopUp, setAddSheetPopUp] = useState(false);
   const [comment, setComment] = useState("");
-  const [sheetToUpdate, setSheetToUpdate] = useState(null);
+  const [startDateTime, setStartDateTime] = useState(null);
+  const [endDateTime, setEndDateTime] = useState(null);
+  const [clientSiteId, setClientSiteId] = useState(null);
+  const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
     document.title = "time sheet";
@@ -33,8 +39,11 @@ const TimeSheet = () => {
       if (res.status === 200) {
         setAllTimeSheets(res?.data?.data);
 
+        if (res.data.data.length > 0) {
+          setClientSiteId(res.data.data[0].clientSiteId._id);
+        }
+
         setLoading(false);
-        // toast.success(res?.data?.message || "Fetched all sheets successfully!");
       }
     } catch (error) {
       setLoading(false);
@@ -46,58 +55,56 @@ const TimeSheet = () => {
     }
   };
 
-  const handleReject = async () => {
+  const handleAddTimeSheet = async () => {
     try {
-      console.log("Rejected");
-      setDetailsPopUpOpen(false);
-
-      if (rejectPopUpOpen && comment.trim() === "") {
+      if (comment === "") {
         return toast.error("Comment is required!");
       }
+      if (startDateTime === "" || startDateTime == (undefined || null)) {
+        return toast.error("Start date and time is required!");
+      }
+      if (startDateTime === "" || endDateTime == (undefined || null)) {
+        return toast.error("End date and time is required!");
+      }
+
       setLoading(true);
 
-      console.log("comment", comment);
-      console.log(sheetToUpdate);
+      const data = {
+        userId: userId,
+        clientSiteId: clientSiteId,
+        comment: comment,
+        timeDetails: [
+          {
+            startDateTime: dayjs(startDateTime).format("YYYY-MM-DD HH:mm a"),
+            endDateTime: dayjs(endDateTime).format("YYYY-MM-DD HH:mm a"),
+          },
+        ],
+      };
 
-      const data = { comment: comment };
-      const res = await Dataservice.updateTimeSheetById(
-        sheetToUpdate._id,
-        data
-      );
-      console.log(res);
+      const res = await Dataservice.createTimeSheet(data);
 
-      if (res.status === 200) {
-        // setAcceptPopUpOpen(false);
-        setDetailsPopUpOpen(false);
-        setRejectPopUpOpen(false);
-        getAllTimeSheet();
-        toast.success(res.data.message || "Sheet updated successfully!");
+      if (res?.status === 201) {
         setLoading(false);
+        setComment("");
+        setEndDateTime(null);
+        setSelectedOfficer(null);
+        getAllTimeSheet();
+
+        setAddSheetPopUp(false);
+
+        toast.success(res?.data?.message || "Time sheet added successfully!");
       }
+      setLoading(false);
     } catch (error) {
       setLoading(false);
       console.log(error);
       toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update sheet!"
+        error?.message ||
+          error?.response?.data?.message ||
+          "Failed to add time sheet!"
       );
     }
   };
-
-  // const handleReject = () => {
-  //   try {
-  //     setLoading(true);
-  //     console.log("Rejected");
-
-  //     setLoading(false);
-  //   } catch (error) {
-  //     setLoading(false);
-  //     console.log(error);
-  //   }
-  // };
-
-  // updateTimeSheetById;
 
   return (
     <div className="time-sheet-main">
@@ -107,10 +114,7 @@ const TimeSheet = () => {
             <div className="popup-top">
               <h5>Sheet details</h5>
 
-              <CloseIcon
-                style={{ cursor: "pointer", color: "red" }}
-                onClick={() => setDetailsPopUpOpen(false)}
-              />
+              <IoClose onClick={() => setDetailsPopUpOpen(false)} />
             </div>
 
             <div className="details-middle">
@@ -180,45 +184,110 @@ const TimeSheet = () => {
         </div>
       )}
 
-      {rejectPopUpOpen && (
-        <div onClick={() => setRejectPopUpOpen(false)} className="outer-popUp">
-          <div onClick={(e) => e.stopPropagation()} className="inner-popUp">
+      {addSheetPopUp && (
+        <div onClick={() => setAddSheetPopUp(false)} className="outer-popUp">
+          <div onClick={(e) => e.stopPropagation()} className="inner-popUp p-3">
             <div className="popup-top">
-              <h5>Write a comment for rejecting sheet</h5>
+              <h5>Add a time sheet</h5>
 
-              <CloseIcon
-                style={{ cursor: "pointer", color: "red" }}
-                onClick={() => setRejectPopUpOpen(false)}
+              <IoClose
+                style={{ cursor: "pointer" }}
+                className="fs-4 text-danger"
+                onClick={() => setAddSheetPopUp(false)}
               />
             </div>
 
             <div className="details-middle">
               <div className="details-middle-inner">
-                <div
-                  style={{ border: "none", border: 0 }}
-                  className="comment-div"
+                <TextField
+                  id="accept-comment"
+                  label="Leave a comment"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  variant="outlined"
+                  size="small"
+                  style={{ width: "100%" }}
+                />
+
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={["DateTimePicker"]}>
+                    <DateTimePicker
+                      value={startDateTime}
+                      onChange={(dateTime) => setStartDateTime(dateTime)}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "small",
+                          sx: {
+                            fontSize: "0.875rem",
+                            "& .MuiInputBase-input": {
+                              padding: "8px 10px",
+                            },
+                          },
+                        },
+                      }}
+                      label="Start date and time"
+                    />
+                  </DemoContainer>
+                </LocalizationProvider>
+
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={["DateTimePicker"]}>
+                    <DateTimePicker
+                      value={endDateTime}
+                      onChange={(dateTime) => setEndDateTime(dateTime)}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "small",
+                          sx: {
+                            fontSize: "0.875rem",
+                            "& .MuiInputBase-input": {
+                              padding: "8px 10px",
+                            },
+                          },
+                        },
+                      }}
+                      label="End date and time"
+                    />
+                  </DemoContainer>
+                </LocalizationProvider>
+
+                <Button
+                  className="mt-2"
+                  onClick={handleAddTimeSheet}
+                  variant="contained"
                 >
-                  <TextField
-                    // error
-                    id="accept-comment"
-                    label="Leave a comment"
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    variant="outlined"
-                    size="small"
-                    InputProps={{ style: { height: 40 } }}
-                  />
-                  <Button onClick={handleReject} variant="contained">
-                    Submit
-                  </Button>
-                </div>
+                  Submit
+                </Button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      <h4>Time Sheet</h4>
+      <div className="sheet-top py-2 align-items-center">
+        <h4>Time Sheet</h4>
+
+        <div className="d-flex gap-2">
+          <button
+            className="btn btn-primary"
+            style={{ "background-color": "#084e8a" }}
+          >
+            Print all
+          </button>
+
+          <button
+            onClick={() => {
+              setAddSheetPopUp(true);
+            }}
+            className="btn btn-success d-flex align-items-center gap-1"
+          >
+            <FaPlus />
+            Add time sheet
+          </button>
+        </div>
+      </div>
 
       <table className="bg">
         <thead>
@@ -259,40 +328,6 @@ const TimeSheet = () => {
                   {moment(sheet.timeDetails[0].StartDateTime).format("hh:mm a")}
                   {" To "}
                   {moment(sheet.timeDetails[0].endDateTime).format("hh:mm a")}
-                </td>
-                <td className="tData action-div">
-                  <div
-                    onClick={() => {
-                      setDetailsPopUpOpen(true);
-                      setSelectedOfficer(sheet);
-                    }}
-                    className="action-icon-open"
-                  >
-                    <OpenInNewIcon /> Details
-                  </div>
-
-                  {/* {!sheet?.comment && ( */}
-                  <>
-                    <div
-                      onClick={() => {
-                        setSheetToUpdate(sheet);
-                      }}
-                      className="action-icon-accept"
-                    >
-                      <TaskAltIcon /> Accept
-                    </div>
-
-                    <div
-                      onClick={() => {
-                        setSheetToUpdate(sheet);
-                        setRejectPopUpOpen(true);
-                      }}
-                      className="action-icon-reject"
-                    >
-                      <HighlightOffIcon /> Reject
-                    </div>
-                  </>
-                  {/* )} */}
                 </td>
               </tr>
             ))
