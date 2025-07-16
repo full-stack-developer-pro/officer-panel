@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import Dataservice from "./../services/data.service";
+import Dataservice from "../services/data.service";
 import { toast } from "react-toastify";
-import moment from "moment";
 import Loader from "../Common/Loader";
 import { IoClose } from "react-icons/io5";
 import TextField from "@mui/material/TextField";
@@ -34,7 +33,7 @@ const TimeSheet = () => {
     try {
       setLoading(true);
       const res = await Dataservice.getAllTimeSheet();
-      console.log(res?.data?.data);
+      // console.log(res?.data?.data);
 
       if (res.status === 200) {
         setAllTimeSheets(res?.data?.data);
@@ -108,32 +107,46 @@ const TimeSheet = () => {
     }
   };
 
-  const handlePrintTimeSheets = async (data, fileName = "export.xlsx") => {
+  const handlePrintTimeSheets = async (
+    inComingData,
+    fileName = "export.xlsx"
+  ) => {
     try {
-      console.log("print")
-      // Step 1: Convert data to worksheet
-      const worksheet = XLSX.utils.json_to_sheet(data);
+      const dataToPrint = inComingData?.map((sheet) => ({
+        comment: sheet.comment,
+        "Site name": sheet.clientSiteId?.siteName,
+        "Start date and time": sheet.timeDetails
+          .map((time) => time.startDateTime)
+          .join(", "),
+        "End date and time": sheet.timeDetails
+          .map((time) => time.startDateTime)
+          .join(", "),
+        "Officer Name": `${sheet.userId.firstName}${" "}${
+          sheet.userId.lastName
+        }`,
+        "Phone Number": sheet.userId.phoneNumber,
+        Email: sheet.userId.emailAddress,
+      }));
 
-      // Step 2: Create workbook & append worksheet
+      // console.log("dataToPrint", dataToPrint);
+
+      const worksheet = XLSX.utils.json_to_sheet(dataToPrint);
+
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+      XLSX.utils.book_append_sheet(workbook, worksheet, "TimeSheets");
 
-      // Step 3: Convert workbook to binary array
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
 
-      // Step 4: Create a blob from the buffer
       const fileBlob = new Blob([excelBuffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
       });
 
-      // Step 5: Use file-saver to download it
-      saveAs(fileBlob, fileName); // ← 🔹 this triggers the download
+      saveAs(fileBlob, fileName);
     } catch (error) {
-      setLoading(false);
-      console.log(error);
+      console.error(error);
       toast.error(error?.message || "Failed to print time sheets!");
     }
   };
@@ -233,7 +246,7 @@ const TimeSheet = () => {
               handlePrintTimeSheets(allTimeSheets, "all-time-sheets.xlsx")
             }
             className="btn btn-primary"
-            style={{ "background-color": "#084e8a" }}
+            style={{ backgroundColor: "#084e8a" }}
           >
             Print all
           </button>
