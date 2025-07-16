@@ -181,8 +181,8 @@ const createSchedule = (data) => {
   return axios.post(API_URL + "api/schedule/create", data);
 };
 
-const getAllTimeSheet = () => {
-  return axios.get(API_URL + "api/time-sheet/getAll");
+const getAllTimeSheet = (id) => {
+  return axios.get(API_URL + `api/time-sheet/getByUser/${id}`);
 };
 
 const createTimeSheet = (data) => {

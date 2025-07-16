@@ -32,8 +32,8 @@ const TimeSheet = () => {
   const getAllTimeSheet = async () => {
     try {
       setLoading(true);
-      const res = await Dataservice.getAllTimeSheet();
-      // console.log(res?.data?.data);
+      const res = await Dataservice.getAllTimeSheet(userId);
+      console.log(res?.data?.data);
 
       if (res.status === 200) {
         setAllTimeSheets(res?.data?.data);
