@@ -13,6 +13,7 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import dayjs from "dayjs";
+import TopBarMenu from "../Common/topbar";
 
 const TimeSheet = () => {
   const [loading, setLoading] = useState(false);
@@ -21,7 +22,8 @@ const TimeSheet = () => {
   const [comment, setComment] = useState("");
   const [startDateTime, setStartDateTime] = useState(null);
   const [endDateTime, setEndDateTime] = useState(null);
-  const [clientSiteId, setClientSiteId] = useState(null);
+  const wTestI = JSON.parse(localStorage.getItem("wTestI"));
+  const [clientSiteId, setClientSiteId] = useState(wTestI.testI);
   const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
@@ -69,9 +71,9 @@ const TimeSheet = () => {
       setLoading(true);
 
       const data = {
-        userId: userId,
-        clientSiteId: clientSiteId,
-        comment: comment,
+        userId,
+        clientSiteId,
+        comment,
         timeDetails: [
           {
             startDateTime: dayjs(startDateTime).format("DD-MM-YYYY HH:mm"),
@@ -152,160 +154,169 @@ const TimeSheet = () => {
   };
 
   return (
-    <div className="time-sheet-main">
-      {addSheetPopUp && (
-        <div onClick={() => setAddSheetPopUp(false)} className="outer-popUp">
-          <div onClick={(e) => e.stopPropagation()} className="inner-popUp p-3">
-            <div className="popup-top">
-              <h5>Add a time sheet</h5>
+    <>
+      <TopBarMenu />
 
-              <IoClose
-                style={{ cursor: "pointer" }}
-                className="fs-4 text-danger"
-                onClick={() => setAddSheetPopUp(false)}
-              />
-            </div>
+      <div className="time-sheet-main">
+        {addSheetPopUp && (
+          <div onClick={() => setAddSheetPopUp(false)} className="outer-popUp">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="inner-popUp p-3"
+            >
+              <div className="popup-top">
+                <h5>Add a time sheet</h5>
 
-            <div className="details-middle">
-              <div className="details-middle-inner">
-                <TextField
-                  id="accept-comment"
-                  label="Leave a comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  variant="outlined"
-                  size="small"
-                  style={{ width: "100%" }}
+                <IoClose
+                  style={{ cursor: "pointer" }}
+                  className="fs-4 text-danger"
+                  onClick={() => setAddSheetPopUp(false)}
                 />
+              </div>
 
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DemoContainer components={["DateTimePicker"]}>
-                    <DateTimePicker
-                      value={startDateTime}
-                      onChange={(dateTime) => setStartDateTime(dateTime)}
-                      format="DD-MM-YYYY, hh:mm"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          sx: {
-                            fontSize: "0.875rem",
-                            "& .MuiInputBase-input": {
-                              padding: "8px 10px",
+              <div className="details-middle">
+                <div className="details-middle-inner">
+                  <TextField
+                    id="accept-comment"
+                    label="Leave a comment"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    variant="outlined"
+                    size="small"
+                    style={{ width: "100%" }}
+                  />
+
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DemoContainer components={["DateTimePicker"]}>
+                      <DateTimePicker
+                        value={startDateTime}
+                        onChange={(dateTime) => setStartDateTime(dateTime)}
+                        format="DD-MM-YYYY, hh:mm"
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            sx: {
+                              fontSize: "0.875rem",
+                              "& .MuiInputBase-input": {
+                                padding: "8px 10px",
+                              },
                             },
                           },
-                        },
-                      }}
-                      label="Start date and time"
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
+                        }}
+                        label="Start date and time"
+                      />
+                    </DemoContainer>
+                  </LocalizationProvider>
 
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DemoContainer components={["DateTimePicker"]}>
-                    <DateTimePicker
-                      value={endDateTime}
-                      onChange={(dateTime) => setEndDateTime(dateTime)}
-                      format="DD-MM-YYYY, hh:mm"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          sx: {
-                            fontSize: "0.875rem",
-                            "& .MuiInputBase-input": {
-                              padding: "8px 10px",
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DemoContainer components={["DateTimePicker"]}>
+                      <DateTimePicker
+                        value={endDateTime}
+                        onChange={(dateTime) => setEndDateTime(dateTime)}
+                        format="DD-MM-YYYY, hh:mm"
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            sx: {
+                              fontSize: "0.875rem",
+                              "& .MuiInputBase-input": {
+                                padding: "8px 10px",
+                              },
                             },
                           },
-                        },
-                      }}
-                      label="End date and time"
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
+                        }}
+                        label="End date and time"
+                      />
+                    </DemoContainer>
+                  </LocalizationProvider>
 
-                <Button
-                  className="mt-2"
-                  onClick={handleAddTimeSheet}
-                  variant="contained"
-                >
-                  Submit
-                </Button>
+                  <Button
+                    className="mt-2"
+                    onClick={handleAddTimeSheet}
+                    variant="contained"
+                  >
+                    Submit
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
+        )}
+
+        <div className="sheet-top py-2 align-items-center">
+          <h4>Time Sheet</h4>
+
+          <div className="d-flex gap-2">
+            <button
+              onClick={() =>
+                handlePrintTimeSheets(allTimeSheets, "all-time-sheets.xlsx")
+              }
+              className="btn btn-primary"
+              style={{ backgroundColor: "#084e8a" }}
+            >
+              Print all
+            </button>
+
+            <button
+              onClick={() => {
+                setAddSheetPopUp(true);
+              }}
+              className="btn btn-success d-flex align-items-center gap-1"
+            >
+              <FaPlus />
+              Add time sheet
+            </button>
+          </div>
         </div>
-      )}
 
-      <div className="sheet-top py-2 align-items-center">
-        <h4>Time Sheet</h4>
-
-        <div className="d-flex gap-2">
-          <button
-            onClick={() =>
-              handlePrintTimeSheets(allTimeSheets, "all-time-sheets.xlsx")
-            }
-            className="btn btn-primary"
-            style={{ backgroundColor: "#084e8a" }}
-          >
-            Print all
-          </button>
-
-          <button
-            onClick={() => {
-              setAddSheetPopUp(true);
-            }}
-            className="btn btn-success d-flex align-items-center gap-1"
-          >
-            <FaPlus />
-            Add time sheet
-          </button>
-        </div>
-      </div>
-
-      <table className="bg">
-        <thead>
-          <tr>
-            <th scope="col">Sr. no</th>
-            <th scope="col">Site name</th>
-            <th scope="col">Start date and time</th>
-            <th scope="col">End date and time</th>
-            <th scope="col">Comment</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {loading ? (
-            <tr className="">
-              <Loader />
+        <table className="bg">
+          <thead>
+            <tr>
+              <th scope="col">Sr. no</th>
+              <th scope="col">Site name</th>
+              <th scope="col">Start date and time</th>
+              <th scope="col">End date and time</th>
+              <th scope="col">Comment</th>
             </tr>
-          ) : allTimeSheets && allTimeSheets.length > 0 ? (
-            allTimeSheets.map((sheet, idx) => (
-              <tr
-                className={`${idx % 2 !== 0 ? "odd-table-bg" : ""}`}
-                key={sheet._id}
-              >
-                <td className="tData">
-                  <div className="tData">{idx + 1}</div>
-                </td>
+          </thead>
 
-                <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
-
-                <td className="tData">{sheet.timeDetails[0].startDateTime}</td>
-
-                <td className="tData">{sheet.timeDetails[0].endDateTime}</td>
-
-                <td className="tData">{sheet.comment}</td>
+          <tbody>
+            {loading ? (
+              <tr className="">
+                <Loader />
               </tr>
-            ))
-          ) : (
-            <tr style={{ textAlign: "center" }} colSpan={4}>
-              No data found
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+            ) : allTimeSheets && allTimeSheets.length > 0 ? (
+              allTimeSheets.map((sheet, idx) => (
+                <tr
+                  className={`${idx % 2 !== 0 ? "odd-table-bg" : ""}`}
+                  key={sheet._id}
+                >
+                  <td className="tData">
+                    <div className="tData">{idx + 1}</div>
+                  </td>
+
+                  <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
+
+                  <td className="tData">
+                    {sheet.timeDetails[0].startDateTime}
+                  </td>
+
+                  <td className="tData">{sheet.timeDetails[0].endDateTime}</td>
+
+                  <td className="tData">{sheet.comment}</td>
+                </tr>
+              ))
+            ) : (
+              <tr style={{ textAlign: "center" }} colSpan={4}>
+                No data found
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 };
 
