@@ -41,7 +41,6 @@ export default function App() {
             <Route exact path="site-details/:id" element={<SiteDetails />} />
             <Route exact path="view-schedule" element={<ViewSchedule />} />
             <Route exact path="edit-profile" element={<EditProfile />} />
-            <Route exact path="time-sheet" element={<TimeSheet />} />
           </Route>
 
           <Route
@@ -54,6 +53,11 @@ export default function App() {
             exact
             path="/maintenance-request"
             element={<MaintenanceRequest />}
+          />
+          <Route 
+            exact
+            path="/time-sheet"
+            element={<TimeSheet />} 
           />
           <Route
             exact

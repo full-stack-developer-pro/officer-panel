@@ -65,6 +65,7 @@ const SiteDetails = () => {
 
   const siteDetailsData = [
     { title: "Clock In / Out", image: clock },
+    { title: "Time sheets", image: clock, Link: "/time-sheet" },
     {
       title: "Daily Activity Report",
       image: daily,
