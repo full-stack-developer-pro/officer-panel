@@ -239,19 +239,21 @@ const EditProfile = () => {
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
 
-      if (documents.length > 0) {
-        documents.forEach((doc, idx) => {
-          formData.append(`documentName[${idx}]`, doc.documentName);
-          formData.append(`documentNumber[${idx}]`, doc.documentNumber);
-          formData.append(`startDate[${idx}]`, doc.startDate?.toISOString());
-          formData.append(`expiryDate[${idx}]`, doc.expiryDate?.toISOString());
+      // if (documents.length > 0) {
+      //   documents.forEach((doc, idx) => {
+      //     formData.append(`documentName[${idx}]`, doc.documentName);
+      //     formData.append(`documentNumber[${idx}]`, doc.documentNumber);
+      //     formData.append(`startDate[${idx}]`, doc.startDate?.toISOString());
+      //     formData.append(`expiryDate[${idx}]`, doc.expiryDate?.toISOString());
 
-          if (doc.documentFile) {
-            formData.append(`documentFile[${idx}]`, doc.documentFile);
-          }
-        });
-      }
+      //     if (doc.documentFile) {
+      //       formData.append(`documentFile[${idx}]`, doc.documentFile);
+      //     }
+      //   });
+      // }
       console.log("documents", documents);
+      // formData.append("keepExistingDocuments", false);
+      // formData.append("documentName", []);
 
       (selectedSites || []).forEach((siteId, index) => {
         formData.append(`assignSiteIds[${index}]`, siteId);

@@ -23,7 +23,6 @@ const TimeSheet = () => {
   const [startDateTime, setStartDateTime] = useState(null);
   const [endDateTime, setEndDateTime] = useState(null);
   const wTestI = JSON.parse(localStorage.getItem("wTestI"));
-  const [clientSiteId, setClientSiteId] = useState(wTestI.testI);
   const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
@@ -35,14 +34,10 @@ const TimeSheet = () => {
     try {
       setLoading(true);
       const res = await Dataservice.getAllTimeSheet(userId);
-      console.log(res?.data?.data);
+      // console.log(res?.data?.data);
 
       if (res.status === 200) {
         setAllTimeSheets(res?.data?.data);
-
-        if (res.data.data.length > 0) {
-          setClientSiteId(res.data.data[0].clientSiteId._id);
-        }
 
         setLoading(false);
       }
@@ -58,13 +53,13 @@ const TimeSheet = () => {
 
   const handleAddTimeSheet = async () => {
     try {
-      if (comment === "") {
+      if (!comment?.trim()) {
         return toast.error("Comment is required!");
       }
-      if (startDateTime === "" || startDateTime == (undefined || null)) {
+      if (!startDateTime) {
         return toast.error("Start date and time is required!");
       }
-      if (startDateTime === "" || endDateTime == (undefined || null)) {
+      if (!endDateTime) {
         return toast.error("End date and time is required!");
       }
 
@@ -72,17 +67,15 @@ const TimeSheet = () => {
 
       const data = {
         userId,
-        clientSiteId,
+        clientSiteId: wTestI.testI,
         comment,
         timeDetails: [
           {
-            startDateTime: dayjs(startDateTime).format("DD-MM-YYYY HH:mm"),
-            endDateTime: dayjs(endDateTime).format("DD-MM-YYYY HH:mm"),
+            startDateTime: dayjs(startDateTime).toISOString(),
+            endDateTime: dayjs(endDateTime).toISOString(),
           },
         ],
       };
-
-      console.log(data);
 
       const res = await Dataservice.createTimeSheet(data);
 
@@ -91,9 +84,9 @@ const TimeSheet = () => {
         setComment("");
         setEndDateTime(null);
         setStartDateTime(null);
-        getAllTimeSheet();
-
         setAddSheetPopUp(false);
+
+        getAllTimeSheet();
 
         toast.success(res?.data?.message || "Time sheet added successfully!");
       }
@@ -191,7 +184,7 @@ const TimeSheet = () => {
                       <DateTimePicker
                         value={startDateTime}
                         onChange={(dateTime) => setStartDateTime(dateTime)}
-                        format="DD-MM-YYYY, hh:mm"
+                        format="DD-MM-YYYY, HH:mm"
                         slotProps={{
                           textField: {
                             fullWidth: true,
@@ -214,7 +207,7 @@ const TimeSheet = () => {
                       <DateTimePicker
                         value={endDateTime}
                         onChange={(dateTime) => setEndDateTime(dateTime)}
-                        format="DD-MM-YYYY, hh:mm"
+                        format="DD-MM-YYYY, HH:mm"
                         slotProps={{
                           textField: {
                             fullWidth: true,
@@ -300,10 +293,16 @@ const TimeSheet = () => {
                   <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
 
                   <td className="tData">
-                    {sheet.timeDetails[0].startDateTime}
+                    {dayjs(sheet.timeDetails[0].startDateTime).format(
+                      "DD-MM-YYYY, HH:mm"
+                    )}
                   </td>
 
-                  <td className="tData">{sheet.timeDetails[0].endDateTime}</td>
+                  <td className="tData">
+                    {dayjs(sheet.timeDetails[0].endDateTime).format(
+                      "DD-MM-YYYY, HH:mm"
+                    )}
+                  </td>
 
                   <td className="tData">{sheet.comment}</td>
                 </tr>
