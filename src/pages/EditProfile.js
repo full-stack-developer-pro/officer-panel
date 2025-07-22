@@ -200,30 +200,6 @@ const EditProfile = () => {
         return;
       }
 
-      const hasInvalidDocument = documents.some((doc) => {
-        if (doc.isExisting && !doc.documentFile) {
-          return (
-            !doc.documentName ||
-            !doc.documentNumber ||
-            !doc.startDate ||
-            !doc.expiryDate
-          );
-        }
-        return (
-          !doc.documentName ||
-          !doc.documentNumber ||
-          !doc.startDate ||
-          !doc.expiryDate ||
-          !doc.documentFile
-        );
-      });
-
-      if (hasInvalidDocument) {
-        toast.error("Please fill all required fields for documents!");
-        setBtnLoading(false);
-        return;
-      }
-
       const formData = new FormData();
 
       formData.append("firstName", firstName);
@@ -239,21 +215,46 @@ const EditProfile = () => {
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
 
-      // if (documents.length > 0) {
-      //   documents.forEach((doc, idx) => {
-      //     formData.append(`documentName[${idx}]`, doc.documentName);
-      //     formData.append(`documentNumber[${idx}]`, doc.documentNumber);
-      //     formData.append(`startDate[${idx}]`, doc.startDate?.toISOString());
-      //     formData.append(`expiryDate[${idx}]`, doc.expiryDate?.toISOString());
+      if (documents.length > 0) {
+        const hasInvalidDocument = documents.some((doc) => {
+          if (doc.isExisting && !doc.documentFile) {
+            return (
+              !doc.documentName ||
+              !doc.documentNumber ||
+              !doc.startDate ||
+              !doc.expiryDate
+            );
+          }
+          return (
+            !doc.documentName ||
+            !doc.documentNumber ||
+            !doc.startDate ||
+            !doc.expiryDate ||
+            !doc.documentFile
+          );
+        });
 
-      //     if (doc.documentFile) {
-      //       formData.append(`documentFile[${idx}]`, doc.documentFile);
-      //     }
-      //   });
-      // }
-      console.log("documents", documents);
-      // formData.append("keepExistingDocuments", false);
-      // formData.append("documentName", []);
+        if (hasInvalidDocument) {
+          toast.error("Please fill all required fields for documents!");
+          setBtnLoading(false);
+          return;
+        }
+
+        documents.forEach((doc, idx) => {
+          formData.append(`documentName[${idx}]`, doc.documentName);
+          formData.append(`documentNumber[${idx}]`, doc.documentNumber);
+          formData.append(`startDate[${idx}]`, doc.startDate?.toISOString());
+          formData.append(`expiryDate[${idx}]`, doc.expiryDate?.toISOString());
+
+          if (doc.documentFile) {
+            formData.append(`documentFile[${idx}]`, doc.documentFile);
+          }
+        });
+      } else {
+        formData.append("documentDetails", "[]");
+      }
+
+      // console.log("documents", documents);
 
       (selectedSites || []).forEach((siteId, index) => {
         formData.append(`assignSiteIds[${index}]`, siteId);
