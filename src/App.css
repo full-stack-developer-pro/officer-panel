@@ -1120,8 +1120,8 @@ button.date-bar-btn.active {
   background: #fff;
   border-radius: 10px;
   padding: 30px;
-  min-width: 700px;
-  max-width: 700px;
+  min-width: 800px;
+  max-width: 800px;
   position: relative;
 }
 
@@ -1142,6 +1142,63 @@ button.date-bar-btn.active {
 .popupHeader {
   border-bottom: 1px solid #dfdfdf;
   padding-bottom: 5px;
+}
+.popupHeader h3 {
+  font-size: 20px;
+  text-align: center;
+  color: #000 !important;
+}
+.popClientFlex {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+.popClientInner {
+  width: 48%;
+}
+.popClientInner h4 {
+  font-size: 15px;
+  display: flex;
+  justify-content: flex-start;
+  color: #000 !important;
+}
+.popClientInner span {
+  display: inline-block;
+  font-size: 14px;
+  color: #333333;
+  border-bottom: 1px solid #616161;
+  padding-bottom: 3px;
+  flex: 1;
+  margin-left: 5px;
+}
+.popTable {
+  margin-top: 25px;
+}
+.popTable th {
+  font-size: 14px !important;
+  color: #a8a8a8;
+  vertical-align: middle !important;
+}
+.popTable td{
+  vertical-align: middle !important;
+}
+.popTable table {
+  border-color: #a8a8a8 !important;
+}
+.popTable .table thead {
+  border-top: 1px solid #a8a8a8 !important;
+}
+.popTable .table tbody tr td {
+  font-size: 13px;
+  text-align: center;
+}
+.popTable .table tbody tr td p {
+  font-size: 13px;
+  margin: 0;
+}
+.popupBody td h6{
+  font-size: 15px;
 }
 .popupFooter {
   border-top: 1px solid #dfdfdf;
