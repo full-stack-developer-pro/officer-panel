@@ -10,7 +10,7 @@ import TimeSheet from "../images/time-sheet.svg"
 
 const Sidebar = () => {
   const navigate = useNavigate();
-  const userId = localStorage.getItem("userId");
+  const userId = JSON.parse(localStorage.getItem("userId"));
   const user = JSON.parse(localStorage.getItem("user"));
   const [siteData, setSiteData] = useState(null);
   const [siteSubLinks, setSiteSubLinks] = useState([]);
@@ -54,13 +54,13 @@ const Sidebar = () => {
 
   const sidebarLinks = [
     {
-      title: "Edit profile",
+      title: "Edit Profile",
       icon: EditUser,
       link: "/dashboard/edit-profile",
       submenu: [],
     },
     {
-      title: "View sites",
+      title: "View Sites",
       icon: Sites,
       link: "#",
       submenu: siteSubLinks,
@@ -71,12 +71,12 @@ const Sidebar = () => {
       link: "view-schedule",
       submenu: [],
     },
-    {
-      title: "Manage timesheet",
-      icon: TimeSheet,
-      link: "time-sheet",
-      submenu: [],
-    },
+    // {
+    //   title: "Manage timesheet",
+    //   icon: TimeSheet,
+    //   link: "time-sheet",
+    //   submenu: [],
+    // },
   ];
 
   const handleToggle = (menuName) => {
@@ -143,8 +143,8 @@ const Sidebar = () => {
                           url?.includes(subInner?.link)
                         )
                       )
-                        ? "fa-chevron-up"
-                        : "fa-chevron-down"
+                        ? "fa-chevron-down"
+                        : "fa-chevron-up"
                     }`}
                   />
                 </span>
@@ -193,8 +193,8 @@ const Sidebar = () => {
                               sub?.submenu?.some((subInner) =>
                                 url?.includes(subInner?.link)
                               )
-                                ? "fa-chevron-up"
-                                : "fa-chevron-down"
+                                ? "fa-chevron-down"
+                                : "fa-chevron-up"
                             }`}
                           />
                         </span>

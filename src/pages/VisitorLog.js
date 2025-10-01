@@ -244,7 +244,7 @@ const VisitorLog = () => {
               </select>
             </div>
           </div>
-        </div>
+        
         <div className="inner-shift-start-sec">
           <div className="left-side-shift-sec main-label-field">
             <label>If Other, What Type:</label>
@@ -419,6 +419,7 @@ const VisitorLog = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </>
   );

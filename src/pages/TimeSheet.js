@@ -263,57 +263,58 @@ const TimeSheet = () => {
             </button>
           </div>
         </div>
-
-        <table className="bg">
-          <thead>
-            <tr>
-              <th scope="col">Sr. no</th>
-              <th scope="col">Site name</th>
-              <th scope="col">Start date and time</th>
-              <th scope="col">End date and time</th>
-              <th scope="col">Comment</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {loading ? (
-              <tr className="">
-                <Loader />
+        <div className="bgTableScroller">
+          <table className="bg">
+            <thead>
+              <tr>
+                <th scope="col">Sr. no</th>
+                <th scope="col">Site name</th>
+                <th scope="col">Start date and time</th>
+                <th scope="col">End date and time</th>
+                <th scope="col">Comment</th>
               </tr>
-            ) : allTimeSheets && allTimeSheets.length > 0 ? (
-              allTimeSheets.map((sheet, idx) => (
-                <tr
-                  className={`${idx % 2 !== 0 ? "odd-table-bg" : ""}`}
-                  key={sheet._id}
-                >
-                  <td className="tData">
-                    <div className="tData">{idx + 1}</div>
-                  </td>
+            </thead>
 
-                  <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
-
-                  <td className="tData">
-                    {dayjs(sheet.timeDetails[0].startDateTime).format(
-                      "DD-MM-YYYY, HH:mm"
-                    )}
-                  </td>
-
-                  <td className="tData">
-                    {dayjs(sheet.timeDetails[0].endDateTime).format(
-                      "DD-MM-YYYY, HH:mm"
-                    )}
-                  </td>
-
-                  <td className="tData">{sheet.comment}</td>
+            <tbody>
+              {loading ? (
+                <tr className="">
+                  <Loader />
                 </tr>
-              ))
-            ) : (
-              <tr style={{ textAlign: "center" }} colSpan={4}>
-                No data found
-              </tr>
-            )}
-          </tbody>
-        </table>
+              ) : allTimeSheets && allTimeSheets.length > 0 ? (
+                allTimeSheets.map((sheet, idx) => (
+                  <tr
+                    className={`${idx % 2 !== 0 ? "odd-table-bg" : ""}`}
+                    key={sheet._id}
+                  >
+                    <td className="tData">
+                      <div className="tData">{idx + 1}</div>
+                    </td>
+
+                    <td className="tData"> {sheet?.clientSiteId?.siteName}</td>
+
+                    <td className="tData">
+                      {dayjs(sheet.timeDetails[0].startDateTime).format(
+                        "DD-MM-YYYY, HH:mm"
+                      )}
+                    </td>
+
+                    <td className="tData">
+                      {dayjs(sheet.timeDetails[0].endDateTime).format(
+                        "DD-MM-YYYY, HH:mm"
+                      )}
+                    </td>
+
+                    <td className="tData">{sheet.comment}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr style={{ textAlign: "center" }} colSpan={4}>
+                  No data found
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );

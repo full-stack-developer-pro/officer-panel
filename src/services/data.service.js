@@ -32,7 +32,7 @@ const getSites = () => {
   return axios.get(API_URL + "api/site/getAll");
 };
 const getSitesById = (id) => {
-  return axios.get(API_URL + "api/site/get/" + id);
+  return axios.get(API_URL + "api/site/get/"+id);
 };
 const getObservationType = () => {
   return axios.get(`${API_URL}api/type/getAll?category=Observation`);
