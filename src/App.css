@@ -1180,7 +1180,7 @@ button.date-bar-btn.active {
   color: #a8a8a8;
   vertical-align: middle !important;
 }
-.popTable td{
+.popTable td {
   vertical-align: middle !important;
 }
 .popTable table {
@@ -1197,7 +1197,7 @@ button.date-bar-btn.active {
   font-size: 13px;
   margin: 0;
 }
-.popupBody td h6{
+.popupBody td h6 {
   font-size: 15px;
 }
 .popupFooter {
@@ -1433,4 +1433,229 @@ button.date-bar-btn.active {
 .sheet-top {
   padding: 5px 10px;
   border: none;
+}
+@media screen and (max-width: 767px) {
+  .main-sec-login {
+    padding: 10px 20px;
+  }
+  .left-section {
+    width: 100%;
+  }
+  .logo-sec-login {
+    width: 100%;
+    text-align: center;
+    margin-top: 30px;
+  }
+  .heading-login {
+    text-align: center;
+  }
+  .label-field-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 15px;
+  }
+  .label-field-login label {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 7px;
+    margin-right: 0;
+  }
+  .label-field-login input {
+    width: 100%;
+  }
+  .site-details-outer {
+    flex-direction: column;
+  }
+  .sidebar-container {
+    width: 100%;
+  }
+  .site-details-outer {
+    height: auto;
+  }
+  .site-details-header .d-flex {
+    gap: 15px;
+  }
+  .site-details-header .d-flex button{
+    padding: 7px 15px !important;
+    font-size: 13px !important;
+  }
+  .security-guard-logout-div img{
+    height: 30px;
+  }
+  .site-details-header {
+    justify-content: center;
+  }
+  .munu-icon {
+    display: none;
+  }
+  .site-details-header .d-flex .security-guard-logout-div {
+    position: relative;
+    overflow: visible;
+    margin-left: 0 !important;
+  }
+  .logout-popup {
+    top: 40px;
+    z-index: 999;
+    left: -150px;
+    width: 230px;
+  }
+  .middle-sec-home {
+    overflow-x: scroll;
+  }
+  .rbc-calendar {
+    min-width: 1400px;
+  }
+  .rbc-toolbar {
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .rbc-event-label {
+    font-size: 14px;
+  }
+  .rbc-event-content {
+    font-size: 14px;
+  }
+  .popupInner {
+    max-width: 90%;
+    min-width: 90%;
+    max-height: 80vh;
+    overflow-y: scroll;
+  }
+  .popupInner i.fa-times {
+    top: 0;
+    right: 0;
+  }
+  .popClientInner {
+    width: 100%;
+  }
+  .popTable {
+    max-width: 100%;
+    overflow-x: scroll;
+  }
+  .inner-sec-site-details-list h3 {
+    font-size: 17px;
+    margin-bottom: 0px;
+  }
+  .inner-sec-site-details-list img {
+    width: 30px;
+    height: 30px;
+  }
+  .inner-main-popup-sec {
+    width: 90%;
+    max-width: 90%;
+  }
+  .clock-pop-img img {
+    width: 70px;
+    height: 70px;
+  }
+  .w-75.attendence-time-table {
+    width: 100% !important;
+  }
+  .w-75.attendence-time-table * {
+    font-size: 13px;
+  }
+  .main-sec-landing-page {
+    padding: 0px 10px;
+  }
+  .flex-sec {
+    flex-direction: column-reverse;
+  }
+  .logo-top-bar {
+    height: 60px;
+    width: 120px;
+    object-fit: contain;
+    margin-bottom: 10px;
+  }
+  .inner-shift-start-sec {
+    margin-left: 0px;
+    flex-direction: column;
+  }
+  .right-side-shift-sec input:not([type="radio"]) {
+    width: 100%;
+  }
+
+  .left-side-shift-sec {
+    width: 100%;
+    text-align: left;
+  }
+  .right-side-shift-sec {
+    width: 100%;
+  }
+  .right-side-shift-sec textarea {
+    width: 100%;
+  }
+  .main-label-field label {
+    line-height: 18px;
+    font-size: 12px;
+  }
+  .main-label-field label span {
+    font-size: 12px;
+  }
+  .observation-sec-officer button {
+    margin-left: 0px;
+  }
+  .bottom-form-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 0;
+  }
+  .bottom-form-btn button {
+    padding: 8px 16px;
+    font-size: 14px;
+    margin-right: 0px;
+  }
+  .main-pop-menu {
+    width: 90% !important;
+  }
+  .menu-popup-content {
+    width: 48%;
+  }
+  .menu-popup-content p {
+    margin-bottom: 0px;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .right-side-shift-sec select {
+    width: 100% !important;
+  }
+  .main-select-field {
+    width: 100%;
+  }
+  .remove-file-btn {
+    left: 255px;
+    top: 0;
+  }
+  .security-guard-logout-div{
+    font-size: 14px;
+  }
+  .right-side-shift-sec input[type="datetime-local"] {
+    width: 100% !important;
+  }
+  .slect-width-input-lp {
+    width: 50% !important;
+  }
+  .main-input-field.w-25 {
+    width: 100% !important;
+  }
+  .bottom-form-btn {
+    margin-top: 15px !important;
+  }
+  .sheet-top.py-2 {
+    flex-direction: column;
+    padding-top: 0 !important;
+  }
+  .sheet-top h4 {
+    margin-bottom: 10px;
+  }
+  .bgTableScroller {
+    max-width: 100%;
+    overflow-y: scroll;
+  }
+  .time-sheet-main table.bg {
+    min-width: 800px;
+  }
 }

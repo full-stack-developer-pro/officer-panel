@@ -351,10 +351,10 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
           className="security-guard-logout-div ms-3"
         >
           <div className="logout-img-div">
-            <img style={{ zIndex: 10 }} src={userImg} alt="officer image" />
+            <img style={{ zIndex: 10 }} src={userImg} alt="officerimage" />
           </div>
 
-          <div>securitybasegroup</div>
+          <div>{user?.firstName || "Officer"}</div>
 
           <IoChevronDownOutline />
 
