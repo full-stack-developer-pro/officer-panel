@@ -32,7 +32,7 @@ const getSites = () => {
   return axios.get(API_URL + "api/site/getAll");
 };
 const getSitesById = (id) => {
-  return axios.get(API_URL + "api/site/get/"+id);
+  return axios.get(API_URL + "api/site/get/" + id);
 };
 const getObservationType = () => {
   return axios.get(`${API_URL}api/type/getAll?category=Observation`);
@@ -188,7 +188,9 @@ const getAllTimeSheet = (id) => {
 const createTimeSheet = (data) => {
   return axios.post(API_URL + `api/time-sheet/create`, data);
 };
-
+const startTour = (data) => {
+  return axios.post(API_URL + "api/tour-stop-scan/check-in", data);
+};
 const DataService = {
   getSites,
   getSitesById,
@@ -238,6 +240,7 @@ const DataService = {
   createSchedule,
   getAllTimeSheet,
   createTimeSheet,
+  startTour,
 };
 
 export default DataService;

@@ -6,7 +6,7 @@ import EditUser from "../images/edit-user.svg";
 import TimeIcon from "../images/time.svg";
 import Sites from "../images/sites.svg";
 import { useNavigate } from "react-router-dom";
-import TimeSheet from "../images/time-sheet.svg"
+import TimeSheet from "../images/time-sheet.svg";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -25,26 +25,16 @@ const Sidebar = () => {
   }, []);
 
   const getAllSites = () => {
-    DataService.getSites(userId)
+    DataService.getOfficersById(userId)
       .then((response) => {
-        if (response?.data?.success) {
-          const sites = response.data.data;
-
-          const filteredSites = sites.filter((id) =>
-            user.assignSiteIds.some((item) => item === id._id)
-          );
-          setSubsiteData(filteredSites);
-
-          const subSites = filteredSites.map((item) => ({
-            title: item.siteName,
+        if (response?.data?.data?.assignSiteIds) {
+          const sites = response.data.data.assignSiteIds;
+          setSubsiteData(sites);
+          const subSites = sites.map((item) => ({
+            title: `${item.clientId?.companyName} - ${item.siteName}`,
             link: `/dashboard/site-details/${item._id}`,
           }));
-
           setSiteSubLinks(subSites);
-
-          setSiteData(response.data.data.assignSiteIds);
-        } else {
-          console.error(response.data.message);
         }
       })
       .catch((error) => {
@@ -98,7 +88,7 @@ const Sidebar = () => {
     const wUrl = window.location.href;
     setUrl(wUrl);
   }, [navigate]);
-  
+
   return (
     <div className="site-deatils-sidebar-div">
       <div className="logo-sec-site-page">
@@ -123,7 +113,17 @@ const Sidebar = () => {
                 : ""
             }`}
           >
-            <span onClick={() => navigate(item?.link)} className="outerLink">
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                if (item?.submenu?.length > 0) {
+                  handleToggle(item?.title);
+                } else {
+                  navigate(item?.link);
+                }
+              }}
+              className="outerLink"
+            >
               <div className="outerLink-inner">
                 <div className="icon">
                   <img src={item?.icon} alt="sidebarIcon" />
