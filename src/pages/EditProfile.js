@@ -51,7 +51,7 @@ const EditProfile = () => {
   const [postalCode, setPostalCode] = useState(user?.postalCode);
   const [allSites, setAllSites] = useState([]);
   const [selectedSites, setSelectedSites] = useState(null);
-  const [country, setCountry] = useState(user?.country);
+  const [country, setCountry] = useState(user?.country || null);
   const [allCountry, setAllCountry] = useState(null);
 
   const [isSuper, setIsSuper] = useState(user?.isSupervisor);

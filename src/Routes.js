@@ -25,6 +25,7 @@ import EditProfile from "./pages/EditProfile";
 import Dashboard from "./pages/Dashboard";
 import ViewSchedule from "./pages/ViewSchedule";
 import TimeSheet from "./pages/TimeSheet";
+import TourTrackerWeb from "./pages/TourTrackerWeb";
 
 export default function App() {
   return (
@@ -47,6 +48,11 @@ export default function App() {
             exact
             path="/dailyactivity-report"
             element={<DailyActivityReport />}
+          />
+          <Route
+            exact
+            path="/tour-tracker"
+            element={<TourTrackerWeb />}
           />
           <Route exact path="/incident-report" element={<IncidentReport />} />
           <Route
