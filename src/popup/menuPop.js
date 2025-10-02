@@ -21,7 +21,8 @@ import logOut from "../images/logout.png";
 const MenuPopUp = ({ setMenuPop }) => {
   const siteDetailsData = [
     { title: "Daily", image: daily, Link: "/dailyactivity-report" },
-    { title: "Incident", image: Incident, Link: "/incident-report" },
+    { title: "Tour Tracker", image: Parking, Link: "/tour-tracker" },
+     { title: "Incident", image: Incident, Link: "/incident-report" },
     { title: "Maintenance", image: Maintenance, Link: "/maintenance-request" },
     { title: " Checklist", image: Checklist, Link: "/incident-checklist" },
     { title: "Write POL", image: PassWrite, Link: "/pass-on-log" },
