@@ -22,7 +22,7 @@ const MenuPopUp = ({ setMenuPop }) => {
   const siteDetailsData = [
     { title: "Daily", image: daily, Link: "/dailyactivity-report" },
     { title: "Tour Tracker", image: Parking, Link: "/tour-tracker" },
-     { title: "Incident", image: Incident, Link: "/incident-report" },
+    { title: "Incident", image: Incident, Link: "/incident-report" },
     { title: "Maintenance", image: Maintenance, Link: "/maintenance-request" },
     { title: " Checklist", image: Checklist, Link: "/incident-checklist" },
     { title: "Write POL", image: PassWrite, Link: "/pass-on-log" },
@@ -47,6 +47,8 @@ const MenuPopUp = ({ setMenuPop }) => {
     localStorage.removeItem("user");
     localStorage.removeItem("userId");
     localStorage.removeItem("token");
+    localStorage.removeItem("wTestI");
+    localStorage.removeItem("shfthn78");
     window.location.href = "/";
   };
   const handleOptionClick = (title) => {

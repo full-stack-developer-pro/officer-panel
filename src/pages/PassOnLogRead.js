@@ -111,7 +111,7 @@ const PassOnLogRead = () => {
               </div>
             ))
           ) : (
-            <p>No truck logs available.</p>
+            <p>No logs available.</p>
           )}
         </div>
       </div>

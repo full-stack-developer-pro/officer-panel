@@ -20,7 +20,7 @@ const VacationRequestReview = () => {
 
   useEffect(() => {
     document.title = "Vacation Request Review";
-  },[] );
+  }, []);
 
   const getVacationById = () => {
     DataService.getVacationById(userId)
@@ -93,7 +93,7 @@ const VacationRequestReview = () => {
               </div>
             ))
           ) : (
-            <p>No truck logs available.</p>
+            <p>No logs available.</p>
           )}
         </div>
       </div>

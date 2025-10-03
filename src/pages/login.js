@@ -25,6 +25,8 @@ const Login = () => {
       localStorage.removeItem("user");
       localStorage.removeItem("userId");
       localStorage.removeItem("token");
+      localStorage.removeItem("wTestI");
+      localStorage.removeItem("shfthn78");
     }
   }, []);
 
@@ -50,7 +52,7 @@ const Login = () => {
     AuthService.login(userName, password).then(
       () => {
         // setOfficerPopUp(true);
-        navigate("/dashboard/edit-profile")
+        navigate("/dashboard/edit-profile");
         setLoading(false);
       },
       (error) => {

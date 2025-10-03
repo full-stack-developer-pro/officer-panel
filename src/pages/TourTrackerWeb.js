@@ -6,26 +6,27 @@ import { toast } from "react-toastify";
 import { Html5Qrcode } from "html5-qrcode";
 
 const TourTrackerWeb = () => {
-  // ################ Local Storage Data ################
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const selectedSite = JSON.parse(localStorage.getItem("selectedSite")) || {};
 
-  // ################ State ################
   const [networkType, setNetworkType] = useState(
     navigator.onLine ? "Online" : "Offline"
   );
   const [showScanner, setShowScanner] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [lastScan, setLastScan] = useState("");
+  const [lastScan, setLastScan] = useState(
+    () => JSON.parse(localStorage.getItem("lastScan")) || null
+  );
+  const [showPreviousScans, setShowPreviousScans] = useState(false);
+  const [previousScans, setPreviousScans] = useState([]);
+  const [preLoader, setPreLoader] = useState(false);
 
-  // ################ Effects ################
   useEffect(() => {
     document.title = "Tour Tracker";
   }, []);
 
-  // Track network
   useEffect(() => {
     const updateNetwork = () =>
       setNetworkType(navigator.onLine ? "Online" : "Offline");
@@ -37,58 +38,70 @@ const TourTrackerWeb = () => {
     };
   }, []);
 
-  // ################ Handlers ################
-  const handleBarCodeScanned = (data) => {
+  const handleBarCodeScanned = async (data) => {
     const isValidID = /^[a-f0-9]{24}$/.test(data);
 
-    if (isValidID) {
-      setShowScanner(false);
-      setLastScan(data);
-      handleSubmitTour(data);
-    } else {
+    if (!isValidID) {
       setShowScanner(false);
       toast.error("Invalid QR Code. Please scan a valid one.");
+      return;
+    }
+
+    setShowScanner(false);
+    setLastScan(null); // clear previous before fetching new
+    setLoading(true);
+
+    try {
+      // 1. Get single tour details
+      const singleTourRes = await DataService.getSingleTour(data);
+      if (singleTourRes?.data) {
+        setLastScan(singleTourRes.data);
+        localStorage.setItem("lastScan", JSON.stringify(singleTourRes.data));
+      }
+
+      // 2. Start tour check-in
+      const clientSiteId = storedClientData?.testI;
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const payload = {
+            clientSiteId,
+            tourStopId: data,
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            userId,
+          };
+          try {
+            await DataService.startTour(payload);
+            toast.success(
+              `Tour Stop Check-in Successfully for ${
+                selectedSite?.siteName || "site"
+              }`
+            );
+          } catch (error) {
+            toast.error(
+              error?.response?.data?.message || "Unable to Process Request!"
+            );
+          } finally {
+            setLoading(false);
+          }
+        },
+        (err) => {
+          console.error("Location error:", err);
+          toast.error("Unable to fetch location. Please enable GPS.");
+          setLoading(false);
+        }
+      );
+
+      // 3. Fetch previous scans after successful scan
+      fetchPreviousScans();
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Error fetching tour details!"
+      );
+      setLoading(false);
     }
   };
 
-  const handleSubmitTour = async (tourStopId) => {
-    setLoading(true);
-    const clientSiteId = storedClientData?.testI;
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const payload = {
-          clientSiteId,
-          tourStopId,
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          userId: userId,
-        };
-
-        try {
-          await DataService.startTour(payload);
-          toast.success(
-            `Tour Stop Check-in Successfully for ${
-              selectedSite?.siteName || "site"
-            }`
-          );
-        } catch (error) {
-          toast.error(
-            error?.response?.data?.message || "Unable to Process Request!"
-          );
-        } finally {
-          setLoading(false);
-        }
-      },
-      (err) => {
-        console.error("Location error:", err);
-        toast.error("Unable to fetch location. Please enable GPS.");
-        setLoading(false);
-      }
-    );
-  };
-
-  // Open Scanner
   const startScanner = () => {
     setShowScanner(true);
     setTimeout(() => {
@@ -113,17 +126,30 @@ const TourTrackerWeb = () => {
     }, 200);
   };
 
+  const fetchPreviousScans = async () => {
+    setPreLoader(true);
+    try {
+      const res = await DataService.getPreviousScans(storedClientData?.testI);
+      setPreviousScans(res?.data?.data || []);
+      setShowPreviousScans(true);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Unable to fetch previous scans!"
+      );
+    } finally {
+      setPreLoader(false);
+    }
+  };
+
   return (
     <>
       <TopBarMenu />
       <div className="main-sec-landing-page">
-        {/* Top Bar */}
         <div className="common-top-bar flex-sec">
-          <h2 className="heading-color-landing ">Tour Tracker</h2>
+          <h2 className="heading-color-landing">Tour Tracker</h2>
           <img className="logo-top-bar" src={logo} alt="logo" />
         </div>
 
-        {/* Officer & Site Info */}
         <div className="Officer-details-bar">
           <p>Officer and Site</p>
         </div>
@@ -139,18 +165,17 @@ const TourTrackerWeb = () => {
                 </tr>
                 <tr>
                   <td className="td-text">Client :</td>
-                  <td className="td-text2">{storedClientData?.tCN} </td>
+                  <td className="td-text2">{storedClientData?.tCN}</td>
                 </tr>
                 <tr>
                   <td className="td-text">Site :</td>
-                  <td className="td-text2">{storedClientData?.tstN} </td>
+                  <td className="td-text2">{storedClientData?.tstN}</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        {/* Tour Section */}
         <div className="Officer-details-bar">
           <p>Tour Actions</p>
         </div>
@@ -174,16 +199,26 @@ const TourTrackerWeb = () => {
               <label>Last Scanned:</label>
             </div>
             <div className="right-side-shift-sec">
-              <input
-                className="main-input-field w-25"
-                type="text"
-                value={lastScan || "No scan yet"}
-                disabled
-              />
+              {lastScan ? (
+                <div className="last-scan-details">
+                  <strong>Tour Stop:</strong> {lastScan.tourStopName} <br />
+                  <strong>Message:</strong> {lastScan.officerMessage} <br />
+                  <strong>Instructions:</strong>{" "}
+                  {lastScan.placementInstructions} <br />
+                  <strong>Time:</strong>{" "}
+                  {new Date(lastScan.createdAt).toLocaleString()}
+                </div>
+              ) : (
+                <input
+                  className="main-input-field w-25"
+                  type="text"
+                  value={"No scan yet"}
+                  disabled
+                />
+              )}
             </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="inner-shift-start-sec">
             <div className="bottom-form-btn">
               <button
@@ -198,13 +233,16 @@ const TourTrackerWeb = () => {
                 )}
               </button>
 
-              <button className="form-btn-submit pointer">
-                Previous Scans
+              <button
+                className="form-btn-submit pointer"
+                onClick={fetchPreviousScans}
+                disabled={preLoader}
+              >
+                {preLoader ? "Loading..." : "Previous Scans"}
               </button>
             </div>
           </div>
 
-          {/* Scanner Popup */}
           {showScanner && (
             <div style={{ marginTop: "20px" }}>
               <div id="qr-reader" style={{ width: "100%" }}></div>
@@ -217,6 +255,60 @@ const TourTrackerWeb = () => {
             </div>
           )}
         </div>
+
+        {/* Previous Scans Modal */}
+        {showPreviousScans && (
+          <div className="main-sec-popup">
+            <div className="inner-sec-popup">
+              <div className="top-bar-sec-pop-up top-bar-flex">
+                <div className="d-flex align-items-center justify-content-between pe-2 mb-1">
+                  <h4>Previous Scans</h4>
+                  <i
+                    className="fas fa-times pointer"
+                    onClick={() => setShowPreviousScans(false)}
+                  ></i>
+                </div>
+              </div>
+
+              <div style={{ maxWidth: "100%", overflowX: "auto" }}>
+                <table className="table table-bordered table-margin psTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Officer</th>
+                      <th>Site</th>
+                      <th>Tour Stop</th>
+                      <th>Distance (m)</th>
+                      <th>Rating</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {previousScans.length > 0 ? (
+                      previousScans.map((item, idx) => (
+                        <tr key={item._id}>
+                          <td>{idx + 1}</td>
+                          <td>
+                            {item.userId?.firstName} {item.userId?.lastName}
+                          </td>
+                          <td>{item.clientSiteId?.siteName}</td>
+                          <td>{item.tourStopId?.tourStopName}</td>
+                          <td>{Math.round(item.locationDistance)}</td>
+                          <td>{item.locationRating}</td>
+                          <td>{new Date(item.createdAt).toLocaleString()}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No previous scans found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

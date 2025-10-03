@@ -21,7 +21,10 @@ axios.interceptors.response.use(
   function (error) {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem("user");
+      localStorage.removeItem("userId");
       localStorage.removeItem("token");
+      localStorage.removeItem("wTestI");
+      localStorage.removeItem("shfthn78");
       window.location.href = "/";
     }
     return Promise.reject(error);
@@ -191,6 +194,12 @@ const createTimeSheet = (data) => {
 const startTour = (data) => {
   return axios.post(API_URL + "api/tour-stop-scan/check-in", data);
 };
+const getPreviousScans = (id) => {
+  return axios.get(API_URL + "api/tour-stop-scan/getByUser/" + id);
+};
+const getSingleTour = (id) => {
+  return axios.get(API_URL + "api/siteTourStop/get/" + id);
+};
 const DataService = {
   getSites,
   getSitesById,
@@ -241,6 +250,8 @@ const DataService = {
   getAllTimeSheet,
   createTimeSheet,
   startTour,
+  getPreviousScans,
+  getSingleTour
 };
 
 export default DataService;
