@@ -48,19 +48,13 @@ const TourTrackerWeb = () => {
     }
 
     setShowScanner(false);
-    setLastScan(null); // clear previous before fetching new
+    setLastScan(null); // clear previous
     setLoading(true);
 
     try {
-      // 1. Get single tour details
-      const singleTourRes = await DataService.getSingleTour(data);
-      if (singleTourRes?.data?.data) {
-        setLastScan(singleTourRes.data?.data);
-        localStorage.setItem("lastScan", JSON.stringify(singleTourRes.data?.data));
-      }
-
-      // 2. Start tour check-in
       const clientSiteId = storedClientData?.testI;
+
+      // 1️⃣ Start tour check-in
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const payload = {
@@ -77,6 +71,30 @@ const TourTrackerWeb = () => {
                 selectedSite?.siteName || "site"
               }`
             );
+
+            // 2️⃣ Fetch previous scans to get last scanned date
+            const prevRes = await DataService.getPreviousScans(clientSiteId);
+            const scans = prevRes?.data?.data || [];
+            setPreviousScans(scans);
+
+            let lastScannedDate = null;
+            if (scans.length > 0) {
+              lastScannedDate = scans[0].createdAt; // latest scan
+            }
+
+            // 3️⃣ Fetch single tour details for other info
+            const singleTourRes = await DataService.getSingleTour(data);
+            if (singleTourRes?.data?.data) {
+              const tourData = singleTourRes.data.data;
+              setLastScan({
+                ...tourData,
+                lastScannedAt: lastScannedDate, // only date from previous scan
+              });
+              localStorage.setItem(
+                "lastScan",
+                JSON.stringify({ ...tourData, lastScannedAt: lastScannedDate })
+              );
+            }
           } catch (error) {
             toast.error(
               error?.response?.data?.message || "Unable to Process Request!"
@@ -91,9 +109,6 @@ const TourTrackerWeb = () => {
           setLoading(false);
         }
       );
-
-      // 3. Fetch previous scans after successful scan
-      fetchPreviousScans();
     } catch (error) {
       toast.error(
         error?.response?.data?.message || "Error fetching tour details!"
@@ -202,11 +217,15 @@ const TourTrackerWeb = () => {
               {lastScan ? (
                 <div className="last-scan-details">
                   <strong>Tour Stop:</strong> {lastScan.tourStopName} <br />
-                  <strong>Message:</strong> {lastScan.officerMessage} <br />
+                  <strong>Message:</strong> {lastScan.officerMessage || "N/A"}{" "}
+                  <br />
                   <strong>Instructions:</strong>{" "}
-                  {lastScan.placementInstructions} <br />
-                  <strong>Time:</strong>{" "}
-                  {new Date(lastScan.createdAt).toLocaleString()}
+                  {lastScan.placementInstructions || "N/A"} <br />
+                  <strong>Type:</strong> {lastScan.typeName} <br />
+                  <strong>Scanned At:</strong>{" "}
+                  {lastScan.lastScannedAt
+                    ? new Date(lastScan.lastScannedAt).toLocaleString()
+                    : "N/A"}
                 </div>
               ) : (
                 <input
