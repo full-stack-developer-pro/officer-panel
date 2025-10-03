@@ -54,9 +54,9 @@ const TourTrackerWeb = () => {
     try {
       // 1. Get single tour details
       const singleTourRes = await DataService.getSingleTour(data);
-      if (singleTourRes?.data) {
-        setLastScan(singleTourRes.data);
-        localStorage.setItem("lastScan", JSON.stringify(singleTourRes.data));
+      if (singleTourRes?.data?.data) {
+        setLastScan(singleTourRes.data?.data);
+        localStorage.setItem("lastScan", JSON.stringify(singleTourRes.data?.data));
       }
 
       // 2. Start tour check-in
