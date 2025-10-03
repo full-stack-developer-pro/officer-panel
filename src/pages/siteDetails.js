@@ -152,6 +152,8 @@ const SiteDetails = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("userId");
     localStorage.removeItem("token");
+    localStorage.removeItem("wTestI");
+    localStorage.removeItem("shfthn78");
     window.location.href = "/";
   };
 
