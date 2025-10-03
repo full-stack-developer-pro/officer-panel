@@ -49,6 +49,7 @@ const MenuPopUp = ({ setMenuPop }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("wTestI");
     localStorage.removeItem("shfthn78");
+    localStorage.removeItem("lastScan");
     window.location.href = "/";
   };
   const handleOptionClick = (title) => {
