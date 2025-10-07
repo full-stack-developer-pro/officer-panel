@@ -11,9 +11,7 @@ import moment from "moment";
 
 const ClockPopUp = ({ popupClose }) => {
   const [data, setData] = useState([]);
-  const [selectedObservationType, setSelectedObservationType] = useState("");
-  const [comments, setComments] = useState("");
-  const [clockPopUp, setClockPopUp] = useState(true);
+  const [locationInterval, setLocationInterval] = useState(null);
   const [showIMg, setShowIMg] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,7 +28,6 @@ const ClockPopUp = ({ popupClose }) => {
     setShowIMg(!showIMg);
   };
 
-  // Get the user's current location and pass it to the API
   const getForAttendence = (e) => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -51,7 +48,6 @@ const ClockPopUp = ({ popupClose }) => {
               );
             })
             .catch((error) => {
-              // Show error message in a toast
               if (
                 error.response &&
                 error.response.data &&
@@ -89,6 +85,8 @@ const ClockPopUp = ({ popupClose }) => {
           timezone: timezone,
           latitude,
           longitude,
+          // latitude: 30.7116055,
+          // longitude: 76.6939719,
           deviceType: "Desktop",
         };
         DataService.startShift(data)
@@ -171,6 +169,8 @@ const ClockPopUp = ({ popupClose }) => {
           timezone: timezone,
           outLatitude: latitude,
           outLongitude: longitude,
+          // outLatitude: 30.7116055,
+          // outLongitude: 76.6939719,
         };
         DataService.endShift(data)
           .then(() => {
@@ -299,6 +299,53 @@ const ClockPopUp = ({ popupClose }) => {
         console.error("Failed to fetch client details", error);
       });
   };
+
+  const checkUserLocation = () => {
+    if (!storedClientData?.testI || !userId) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const data = {
+          userId: userId,
+          siteId: storedClientData?.testI,
+          latitude,
+          longitude,
+          // latitude: 30.7116055,
+          // longitude: 76.6939719,
+        };
+
+        DataService.checkLocation(data)
+          .then(() => {
+            console.log("✅ Location check successful");
+          })
+          .catch((error) => {
+            console.error("❌ Location check failed:", error);
+          });
+      },
+      (error) => {
+        console.error("Geolocation error:", error);
+      }
+    );
+  };
+  useEffect(() => {
+    if (locationInterval) {
+      clearInterval(locationInterval);
+      setLocationInterval(null);
+    }
+    if (shiftEnd) {
+      checkUserLocation();
+      const interval = setInterval(() => {
+        checkUserLocation();
+      }, 10 * 60 * 1000);
+      setLocationInterval(interval);
+    }
+    return () => {
+      if (locationInterval) {
+        clearInterval(locationInterval);
+        setLocationInterval(null);
+      }
+    };
+  }, [shiftEnd]);
 
   return (
     <>
@@ -449,12 +496,14 @@ const ClockPopUp = ({ popupClose }) => {
                     {clockOutData.map((item) => (
                       <tr key={item?.id}>
                         <td>
-                          {moment(item?.inDateLocal)
-                            .format("DD/MM/YYYY, HH:mm")}
+                          {moment(item?.inDateLocal).format(
+                            "DD/MM/YYYY, HH:mm"
+                          )}
                         </td>
                         <td>
-                          {moment(item?.outDateLocal)
-                            .format("DD/MM/YYYY, HH:mm")}
+                          {moment(item?.outDateLocal).format(
+                            "DD/MM/YYYY, HH:mm"
+                          )}
                         </td>
                         <td>{item?.minutesBetween}</td>
                       </tr>
@@ -477,5 +526,4 @@ const ClockPopUp = ({ popupClose }) => {
     </>
   );
 };
-
 export default ClockPopUp;
