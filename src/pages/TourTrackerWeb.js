@@ -10,15 +10,10 @@ const TourTrackerWeb = () => {
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const selectedSite = JSON.parse(localStorage.getItem("selectedSite")) || {};
-
-  const [networkType, setNetworkType] = useState(
-    navigator.onLine ? "Online" : "Offline"
-  );
+  const [networkType, setNetworkType] = useState(navigator.onLine ? "Online" : "Offline");
   const [showScanner, setShowScanner] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [lastScan, setLastScan] = useState(
-    () => JSON.parse(localStorage.getItem("lastScan")) || null
-  );
+  const [lastScan, setLastScan] = useState(() => JSON.parse(localStorage.getItem("lastScan")) || null);
   const [showPreviousScans, setShowPreviousScans] = useState(false);
   const [previousScans, setPreviousScans] = useState([]);
   const [preLoader, setPreLoader] = useState(false);
@@ -48,13 +43,11 @@ const TourTrackerWeb = () => {
     }
 
     setShowScanner(false);
-    setLastScan(null); // clear previous
+    setLastScan(null);
     setLoading(true);
 
     try {
       const clientSiteId = storedClientData?.testI;
-
-      // 1️⃣ Start tour check-in
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const payload = {
@@ -72,23 +65,20 @@ const TourTrackerWeb = () => {
               }`
             );
 
-            // 2️⃣ Fetch previous scans to get last scanned date
             const prevRes = await DataService.getPreviousScans(clientSiteId);
             const scans = prevRes?.data?.data || [];
             setPreviousScans(scans);
 
             let lastScannedDate = null;
             if (scans.length > 0) {
-              lastScannedDate = scans[0].createdAt; // latest scan
+              lastScannedDate = scans[0].createdAt;
             }
-
-            // 3️⃣ Fetch single tour details for other info
             const singleTourRes = await DataService.getSingleTour(data);
             if (singleTourRes?.data?.data) {
               const tourData = singleTourRes.data.data;
               setLastScan({
                 ...tourData,
-                lastScannedAt: lastScannedDate, // only date from previous scan
+                lastScannedAt: lastScannedDate,
               });
               localStorage.setItem(
                 "lastScan",
@@ -274,8 +264,6 @@ const TourTrackerWeb = () => {
             </div>
           )}
         </div>
-
-        {/* Previous Scans Modal */}
         {showPreviousScans && (
           <div className="main-sec-popup">
             <div className="inner-sec-popup">
