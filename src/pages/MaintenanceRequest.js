@@ -10,7 +10,7 @@ const MaintenanceRequest = () => {
   const [maintenanceTypeData, setMaintenanceTypeData] = useState([]);
   const [btnloading, setBtnloading] = useState(false);
   const [loading, setLoading] = useState(false);
-
+  const [sendEmail, setSendEmail] = useState(true);
   // ############################ get local store data ###################################
 
   const userId = JSON.parse(localStorage.getItem("userId"));
@@ -23,7 +23,7 @@ const MaintenanceRequest = () => {
   const [whatType, setWhatType] = useState("");
   const [details, setDetails] = useState("");
   const [notified, setNotified] = useState("");
-  const [emailClient, setEmailClient] = useState("");
+  const [emailClient, setEmailClient] = useState(true);
   const [fileData, setFileData] = useState([]);
 
   const handleSelectEmailClient = (event) => {
@@ -35,7 +35,7 @@ const MaintenanceRequest = () => {
   };
   useEffect(() => {
     document.title = "Maintenance Request";
-  },[] );
+  }, []);
 
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
@@ -74,27 +74,28 @@ const MaintenanceRequest = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!maintenanceType) {
-      toast.error("Maintenance Type is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!details) {
-      toast.error("Details is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!emailClient) {
-      toast.error("Email Client is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!maintenanceType) {
+    //   toast.error("Maintenance Type is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!details) {
+    //   toast.error("Details is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!emailClient) {
+    //   toast.error("Email Client is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
 
     const formData = new FormData();
     formData.append("maintenanceTypeId", maintenanceType);
     formData.append("typeIfOther", whatType);
     formData.append("details", details);
     formData.append("notification", notified);
+    formData.append("emailSendToClient", sendEmail);
     formData.append("emailClient", emailClient);
 
     if (fileData.length > 0) {
@@ -170,9 +171,22 @@ const MaintenanceRequest = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Maintenance Type: <span className="required-icon"> * </span>
-              </label>
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Maintenance Type:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
@@ -211,9 +225,7 @@ const MaintenanceRequest = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Details: <span className="required-icon"> * </span>
-              </label>
+              <label>Details:</label>
             </div>
             <div className="right-side-shift-sec">
               <textarea
@@ -238,24 +250,6 @@ const MaintenanceRequest = () => {
                 value={notified}
                 onChange={(e) => setNotified(e.target.value)}
               />
-            </div>
-          </div>
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>
-                Email Client: <span className="required-icon"> * </span>
-              </label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field pointer mb-2 w-25"
-                value={emailClient}
-                onChange={handleSelectEmailClient}
-              >
-                <option value="">Select</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
             </div>
           </div>
         </div>

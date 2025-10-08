@@ -17,6 +17,7 @@ const ParkingViolation = () => {
   // ###############################################################
 
   const [parkingViolation, setParkingViolation] = useState([]);
+  const [sendEmail, setSendEmail] = useState(true);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [vehicleMake, setVehicleMake] = useState("");
@@ -36,7 +37,7 @@ const ParkingViolation = () => {
 
   useEffect(() => {
     document.title = "Parking Violation";
-  },[] );
+  }, []);
 
   const handleSelectVehicleTowed = (event) => {
     setVehicleTowed(event.target.value);
@@ -83,36 +84,36 @@ const ParkingViolation = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!vehicleMake) {
-      toast.error("Vehicle Make is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!model) {
-      toast.error("Model is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!lP) {
-      toast.error("LP# is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!selectedParking) {
-      toast.error("Violation Type is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!location) {
-      toast.error("Location is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!vehicleTowed) {
-      toast.error("Was Vehicle Towed is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!vehicleMake) {
+    //   toast.error("Vehicle Make is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!model) {
+    //   toast.error("Model is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!lP) {
+    //   toast.error("LP# is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!selectedParking) {
+    //   toast.error("Violation Type is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!location) {
+    //   toast.error("Location is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!vehicleTowed) {
+    //   toast.error("Was Vehicle Towed is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
 
     const formData = new FormData();
     formData.append("violatorFirstName", firstName);
@@ -121,6 +122,7 @@ const ParkingViolation = () => {
     formData.append("vehicleModel", model);
     formData.append("licensePlateNumber", lP);
     formData.append("vin", vIN);
+    formData.append("emailSendToClient", sendEmail);
     formData.append("vehicleColor", vehicleColor);
     formData.append("parkingViolationTypeId", selectedParking);
     formData.append("typeIfOther", whatType);
@@ -220,6 +222,21 @@ const ParkingViolation = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
               <label>Violator First Name:</label>
             </div>
             <div className="right-side-shift-sec">
@@ -247,7 +264,7 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Vehicle Make:<span className="required-icon"> * </span>
+                Vehicle Make:
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -262,7 +279,7 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Model: <span className="required-icon"> * </span>
+                Model: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -277,7 +294,7 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                LP#: <span className="required-icon"> * </span>
+                LP#: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -318,7 +335,7 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Violation Type: <span className="required-icon"> * </span>
+                Violation Type: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -372,7 +389,7 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Location:<span className="required-icon"> * </span>
+                Location:
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -401,12 +418,12 @@ const ParkingViolation = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Was Vehicle Towed?:<span className="required-icon"> * </span>
+                Was Vehicle Towed?:
               </label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2"
                 value={vehicleTowed}
                 onChange={handleSelectVehicleTowed}
               >

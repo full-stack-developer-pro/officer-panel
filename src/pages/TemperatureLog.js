@@ -10,6 +10,7 @@ const TemperatureLog = () => {
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const [fileData, setFileData] = useState([]);
+  const [sendEmail, setSendEmail] = useState(true);
 
   // ###############################################################
 
@@ -30,7 +31,7 @@ const TemperatureLog = () => {
 
   useEffect(() => {
     document.title = "Temperature Log";
-  },[] );
+  }, []);
 
   const getEquipmentType = () => {
     DataService.getEquipmentType()
@@ -46,23 +47,24 @@ const TemperatureLog = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!selectedEquipment) {
-      toast.error("Equipment Type is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!equipmentID) {
-      toast.error("Equipment ID is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!temperature) {
-      toast.error("Temperature is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!selectedEquipment) {
+    //   toast.error("Equipment Type is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!equipmentID) {
+    //   toast.error("Equipment ID is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!temperature) {
+    //   toast.error("Temperature is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
     const data = {
       equipmentTypeId: selectedEquipment,
+      emailSendToClient: sendEmail,
       typeIfOther: whatType,
       equipmentId: equipmentID,
       temperature: temperature,
@@ -140,13 +142,28 @@ const TemperatureLog = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
               <label>
-                Equipment Type: <span className="required-icon"> * </span>
+                Equipment Type:
               </label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2"
                 value={selectedEquipment}
                 onChange={(e) => setSelectedEquipment(e.target.value)}
                 required
@@ -182,7 +199,7 @@ const TemperatureLog = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Equipment ID:<span className="required-icon"> * </span>
+                Equipment ID
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -197,12 +214,12 @@ const TemperatureLog = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Temperature: <span className="required-icon"> * </span>
+                Temperature:
               </label>
             </div>
             <div className="right-side-shift-sec show-arrows">
               <input
-                className="main-input-field w-25"
+                className="main-input-field"
                 type="number"
                 value={temperature}
                 onChange={(e) => setTemperature(e.target.value)}
@@ -215,7 +232,7 @@ const TemperatureLog = () => {
             </div>
             <div className="right-side-shift-sec show-arrows">
               <input
-                className="main-input-field w-25"
+                className="main-input-field"
                 type="number"
                 value={humidity}
                 onChange={(e) => setHumidity(e.target.value)}

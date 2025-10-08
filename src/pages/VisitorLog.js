@@ -14,6 +14,7 @@ const VisitorLog = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const [fileData, setFileData] = useState([]);
   const [visitorIdData, setVisitorIdData] = useState([]);
+  const [sendEmail, setSendEmail] = useState(true);
 
   // ###############################################################
 
@@ -32,7 +33,7 @@ const VisitorLog = () => {
 
   useEffect(() => {
     document.title = "Visitor Log";
-  },[] );
+  }, []);
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
@@ -78,21 +79,21 @@ const VisitorLog = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!visitorName) {
-      toast.error("Visitor Name is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!destination) {
-      toast.error("Destination is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!selectedVisitorId) {
-      toast.error("Type of ID is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!visitorName) {
+    //   toast.error("Visitor Name is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!destination) {
+    //   toast.error("Destination is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!selectedVisitorId) {
+    //   toast.error("Type of ID is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
 
     const formData = new FormData();
     formData.append("visitorName", visitorName);
@@ -100,6 +101,7 @@ const VisitorLog = () => {
     formData.append("visitorIdTypeId", selectedVisitorId);
     formData.append("typeIfOther", whatType);
     formData.append("badgeNumber", badge);
+    formData.append("emailSendToClient", sendEmail);
     formData.append("LPNumber", lP);
     formData.append("temperature", temperature);
     formData.append("faceCovering", faceCovering);
@@ -188,13 +190,26 @@ const VisitorLog = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Visitor Name: <span className="required-icon"> * </span>
-              </label>
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Visitor Name:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
-                className="main-input-field  w-25"
+                className="main-input-field  "
                 type="text"
                 value={visitorName}
                 onChange={(e) => setVisitorName(e.target.value)}
@@ -203,13 +218,11 @@ const VisitorLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Destination: <span className="required-icon"> * </span>
-              </label>
+              <label>Destination:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
-                className="main-input-field  w-25"
+                className="main-input-field  "
                 type="text"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
@@ -218,13 +231,11 @@ const VisitorLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Type of ID: <span className="required-icon"> * </span>
-              </label>
+              <label>Type of ID:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2 "
                 value={selectedVisitorId}
                 onChange={(e) => setSelectedVisitorId(e.target.value)}
                 required
@@ -244,182 +255,185 @@ const VisitorLog = () => {
               </select>
             </div>
           </div>
-        
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>If Other, What Type:</label>
+
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>If Other, What Type:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <input
+                className="main-input-field  "
+                type="text"
+                value={whatType}
+                onChange={(e) => setWhatType(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="right-side-shift-sec">
-            <input
-              className="main-input-field  w-25"
-              type="text"
-              value={whatType}
-              onChange={(e) => setWhatType(e.target.value)}
-            />
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Badge #:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <input
+                className="main-input-field  "
+                type="text"
+                value={badge}
+                onChange={(e) => setBadge(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>Badge #:</label>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>LP #:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <input
+                className="main-input-field  "
+                type="text"
+                value={lP}
+                onChange={(e) => setLP(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="right-side-shift-sec">
-            <input
-              className="main-input-field  w-25"
-              type="text"
-              value={badge}
-              onChange={(e) => setBadge(e.target.value)}
-            />
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field ">
+              <label>Temperature:</label>
+            </div>
+            <div className="right-side-shift-sec show-arrows ">
+              <input
+                className="main-input-field "
+                type="number"
+                value={temperature}
+                onChange={(e) => setTemperature(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>LP #:</label>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Face Covering:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field pointer mb-2 "
+                value={faceCovering}
+                onChange={handleSelectVehicleTowed}
+              >
+                <option value="">Select</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </div>
           </div>
-          <div className="right-side-shift-sec">
-            <input
-              className="main-input-field  w-25"
-              type="text"
-              value={lP}
-              onChange={(e) => setLP(e.target.value)}
-            />
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Company:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <input
+                className="main-input-field  "
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field ">
-            <label>Temperature:</label>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Entry Notes:</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <textarea
+                className="main-textarea-field"
+                value={entryNotes}
+                onChange={(e) => setEntryNotes(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="right-side-shift-sec show-arrows ">
-            <input
-              className="main-input-field w-25"
-              type="number"
-              value={temperature}
-              onChange={(e) => setTemperature(e.target.value)}
-            />
+
+          <div className="Officer-details-bar">
+            <p>Photos, Videos, Audio</p>
           </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>Face Covering:</label>
-          </div>
-          <div className="right-side-shift-sec">
-            <select
-              className="main-select-field pointer mb-2 w-25"
-              value={faceCovering}
-              onChange={handleSelectVehicleTowed}
+          <div className="observation-sec-officer Photos-Videos-sec">
+            <button
+              className="common-border pointer"
+              onClick={handleButtonClick}
             >
-              <option value="">Select</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
+              <i className="fas fa-plus-circle"></i> Add Photo, <br />
+              video, or Audio
+            </button>
           </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>Company:</label>
-          </div>
-          <div className="right-side-shift-sec">
-            <input
-              className="main-input-field  w-25"
-              type="text"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-            />
-          </div>
-        </div>
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field">
-            <label>Entry Notes:</label>
-          </div>
-          <div className="right-side-shift-sec">
-            <textarea
-              className="main-textarea-field"
-              value={entryNotes}
-              onChange={(e) => setEntryNotes(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="Officer-details-bar">
-          <p>Photos, Videos, Audio</p>
-        </div>
-        <div className="observation-sec-officer Photos-Videos-sec">
-          <button className="common-border pointer" onClick={handleButtonClick}>
-            <i className="fas fa-plus-circle"></i> Add Photo, <br />
-            video, or Audio
-          </button>
-        </div>
-        <input
-          type="file"
-          ref={fileInputRef}
-          style={{ display: "none" }}
-          multiple
-          onChangeCapture={onFileChangeCapture}
-        />
-        {fileData.length > 0 && (
-          <div className="selected-file-sec">
-            {fileData.map((data, index) => (
-              <div key={index} className="inner-sec-select-files">
-                {data.file.type.startsWith("image/") && (
-                  <>
-                    <img src={data.url} alt="Selected" />
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                {data.file.type.startsWith("video/") && (
-                  <>
-                    <video controls width="500" src={data.url}>
-                      Your browser does not support the video tag.
-                    </video>
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                {data.file.type.startsWith("audio/") && (
-                  <>
-                    <audio controls>
-                      <source src={data.url} type={data.file.type} />
-                      Your browser does not support the audio element.
-                    </audio>
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                <div className="remove-file-btn">
-                  <button
-                    onClick={() => handleRemove(index)}
-                    className="remove-button common-border"
-                  >
-                    Remove
-                  </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            style={{ display: "none" }}
+            multiple
+            onChangeCapture={onFileChangeCapture}
+          />
+          {fileData.length > 0 && (
+            <div className="selected-file-sec">
+              {fileData.map((data, index) => (
+                <div key={index} className="inner-sec-select-files">
+                  {data.file.type.startsWith("image/") && (
+                    <>
+                      <img src={data.url} alt="Selected" />
+                      <hr className="under-line-sec" />
+                    </>
+                  )}
+                  {data.file.type.startsWith("video/") && (
+                    <>
+                      <video controls width="500" src={data.url}>
+                        Your browser does not support the video tag.
+                      </video>
+                      <hr className="under-line-sec" />
+                    </>
+                  )}
+                  {data.file.type.startsWith("audio/") && (
+                    <>
+                      <audio controls>
+                        <source src={data.url} type={data.file.type} />
+                        Your browser does not support the audio element.
+                      </audio>
+                      <hr className="under-line-sec" />
+                    </>
+                  )}
+                  <div className="remove-file-btn">
+                    <button
+                      onClick={() => handleRemove(index)}
+                      className="remove-button common-border"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
 
-        <div className="inner-shift-start-sec">
-          <div className="left-side-shift-sec main-label-field"></div>
-          <div className="right-side-shift-sec">
-            <div className="bottom-form-btn">
-              <button
-                className="form-btn-submit pointer"
-                onClick={addVisitorLog}
-                disabled={btnloading}
-              >
-                {btnloading ? (
-                  <span className="spinner-border spinner-border-sm"></span>
-                ) : (
-                  "Submit"
-                )}
-              </button>
-              <button
-                className="form-btn-submit pointer"
-                onClick={handleClearAll}
-              >
-                Clear Form
-              </button>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field"></div>
+            <div className="right-side-shift-sec">
+              <div className="bottom-form-btn">
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={addVisitorLog}
+                  disabled={btnloading}
+                >
+                  {btnloading ? (
+                    <span className="spinner-border spinner-border-sm"></span>
+                  ) : (
+                    "Submit"
+                  )}
+                </button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={handleClearAll}
+                >
+                  Clear Form
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
       </div>
     </>
   );
