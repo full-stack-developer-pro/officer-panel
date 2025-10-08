@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
-import AddObservation from "../popup/addObservation";
 import DataService from "../services/data.service";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -12,45 +11,40 @@ const DailyActivityReport = () => {
   const [editObserPop, setEditObserPop] = useState(false);
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
-  const [obserVationData, setObserVationData] = useState([]);
-  const [obserVationDataById, setObserVationDataById] = useState([]);
+  const [sendEmail, setSendEmail] = useState(true);
+  const [obserVationData, setObserVationData] = useState([]); // Local list of observations
   const [obserVationTypeData, setObserVationTypeData] = useState([]);
   const [selectedObservationType, setSelectedObservationType] = useState("");
   const [comments, setComments] = useState("");
+  const [editingIndex, setEditingIndex] = useState(null);
+
   const [shift, setShift] = useState("");
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [postItems, setPostItems] = useState("");
   const [officerName, setOfficerName] = useState("");
   const [officerLastName, setOfficerLastName] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
-  const [obserId, setObserId] = useState(null);
   const [fileData, setFileData] = useState([]);
-
-  // ############################ get local store data ###################################
 
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
-  // ###############################################################
+  useEffect(() => {
+    document.title = "Daily Activity Report";
+    getObservationsTypes();
+  }, []);
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
 
-  useEffect(() => {
-    document.title = "Daily Activity Report";
-  }, []);
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
-
-    const updatedFileData = selectedFiles.map((file) => {
+    selectedFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = (event) => {
-        setFileData((prevData) => [
-          ...prevData,
-          { file, url: event.target.result },
-        ]);
+        setFileData((prev) => [...prev, { file, url: event.target.result }]);
       };
       reader.readAsDataURL(file);
     });
@@ -60,11 +54,7 @@ const DailyActivityReport = () => {
     setFileData((prevData) => prevData.filter((_, i) => i !== index));
   };
 
-  useEffect(() => {
-    getObservations();
-    getObservationsType();
-  }, []);
-  const getObservationsType = () => {
+  const getObservationsTypes = () => {
     DataService.getObservationType()
       .then((data) => {
         setObserVationTypeData(data?.data?.data);
@@ -74,127 +64,91 @@ const DailyActivityReport = () => {
       });
   };
 
-  const getObservations = () => {
-    DataService.getAllObserVation()
-      .then((data) => {
-        setObserVationData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching observation types:", error);
-      });
-  };
+  // Add or update local observation
+  const handleSaveObservation = () => {
+    if (!selectedObservationType || !comments) {
+      alert("Please fill all required fields");
+      return;
+    }
 
-  const deleteObservation = (id) => {
-    setLoading(true);
-    DataService.deleteObserVation(id).then(
-      () => {
-        // toast.success("Observation List deleted successfully!");
-        getObservations();
-        setLoading(false);
-      },
-      (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
-        setLoading(false);
-        toast.error(resMessage, {});
-      }
-    );
-  };
-
-  const handleEditObserSubmit = (e) => {
-    e.preventDefault();
-    const data = {
+    const newObservation = {
       observationTypeId: selectedObservationType,
-      comments: comments,
+      comments,
+      createdAt: new Date(),
+      tempId: Date.now(),
     };
-    DataService.updateObserVationForm(obserId, data)
-      .then((response) => {
-        console.log("Observation Edit successfully:", response.data);
-        setEditObserPop(false);
-        getObservations();
-      })
-      .catch((error) => {
-        console.error("Error Edit observation:", error);
-      });
+
+    if (editingIndex !== null) {
+      setObserVationData((prev) =>
+        prev.map((obs, i) => (i === editingIndex ? newObservation : obs))
+      );
+      setEditingIndex(null);
+    } else {
+      setObserVationData((prev) => [...prev, newObservation]);
+    }
+
+    setSelectedObservationType("");
+    setComments("");
+    setObservationPop(false);
+    setEditObserPop(false);
   };
 
-  const getObservationsById = (id) => {
-    DataService.getAllObserVationById(id)
-      .then((data) => {
-        setObserVationDataById(data?.data?.data);
-        setSelectedObservationType(data?.data?.data?.observationTypeId || "");
-        setComments(data?.data?.data?.comments || "");
-      })
-      .catch((error) => {
-        console.error("Error fetching observation types:", error);
-      });
-  };
-  const handleEditFuc = (id) => {
-    setObserId(id);
-    getObservationsById(id);
+  const handleEditFuc = (index) => {
+    const obs = obserVationData[index];
+    setSelectedObservationType(obs.observationTypeId);
+    setComments(obs.comments);
+    setEditingIndex(index);
     setEditObserPop(true);
+  };
+
+  const deleteObservation = (index) => {
+    setObserVationData((prev) => prev.filter((_, i) => i !== index));
   };
 
   const addDailyActivity = (e) => {
     e.preventDefault();
     setBtnloading(true);
-    if (!shift) {
-      toast.error("Post/Shift  is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!postItems) {
-      toast.error("Post Items Received is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!officerName) {
-      toast.error("Relieving Officer First Name is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!officerLastName) {
-      toast.error("Relieving Officer Last Name is required.");
-      setBtnloading(false);
-      return;
-    }
+
+    // if (!shift || !postItems || !officerName || !officerLastName) {
+    //   toast.error("Please fill all required fields");
+    //   setBtnloading(false);
+    //   return;
+    // }
+
     const formData = new FormData();
     formData.append("postShift", shift);
     formData.append("specialInstructions", specialInstructions);
     formData.append("postItemsReceived", postItems);
-    if (obserVationData && obserVationData.length > 0) {
-      obserVationData.forEach((item, index) => {
-        formData.append(`observations[${index}]`, item._id);
-      });
-    }
-    if (fileData.length > 0) {
-      fileData.forEach(({ file }) => {
-        formData.append("attachments", file);
-      });
-    }
+    formData.append("emailSendToClient", sendEmail);
+    obserVationData.forEach((item, index) => {
+      formData.append(
+        `observations[${index}][observationTypeId]`,
+        item.observationTypeId
+      );
+      formData.append(`observations[${index}][comment]`, item.comments);
+    });
+
+    fileData.forEach(({ file }) => formData.append("attachments", file));
     formData.append("relievingOfficerFirstName", officerName);
     formData.append("relievingOfficerLastName", officerLastName);
     formData.append("additionalNotes", additionalNotes);
     formData.append("clientSiteId", storedClientData?.testI);
     formData.append("userId", userId);
+
     DataService.addDailyActivity(formData)
-      .then((response) => {
+      .then(() => {
+        toast.success("Submitted successfully!");
         setShift("");
         setSpecialInstructions("");
         setPostItems("");
-        // setObserVationData([]);
-        setFileData([]);
         setOfficerName("");
         setOfficerLastName("");
         setAdditionalNotes("");
-        toast.success("Submitted successfully!");
-        getObservations();
+        setFileData([]);
+        setObserVationData([]);
         setBtnloading(false);
       })
-      .catch((error) => {
-        console.error("Error Edit observation:", error);
+      .catch(() => {
         toast.error("Submission failed. Please try again.");
         setBtnloading(false);
       });
@@ -208,57 +162,62 @@ const DailyActivityReport = () => {
     setOfficerName("");
     setOfficerLastName("");
     setAdditionalNotes("");
+    setObserVationData([]);
   };
+
   return (
     <>
       <TopBarMenu />
       <div className="main-sec-landing-page">
+        {/* Top Bar */}
         <div className="common-top-bar flex-sec">
-          <h2 className="heading-color-landing ">Daily Activity Report</h2>
+          <h2 className="heading-color-landing">Daily Activity Report</h2>
           <img className="logo-top-bar" src={logo} alt="logo" />
         </div>
+
+        {/* Officer & Site Info */}
         <div className="Officer-details-bar">
           <p>Officer and Site</p>
         </div>
         <div className="Officer-details-sec">
-          <div className="inner-Officer-details-sec">
-            <table className="officer-detail-table">
-              <tbody>
-                <tr>
-                  <td className="td-text">Officer :</td>
-                  <td className="td-text2">
-                    {storedUserData?.firstName} {storedUserData?.lastName}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="td-text">Client :</td>
-                  <td className="td-text2">{storedClientData?.tCN} </td>
-                </tr>
-                <tr>
-                  <td className="td-text">Site :</td>
-                  <td className="td-text2">{storedClientData?.tstN} </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <table className="officer-detail-table">
+            <tbody>
+              <tr>
+                <td className="td-text">Officer :</td>
+                <td className="td-text2">
+                  {storedUserData?.firstName} {storedUserData?.lastName}
+                </td>
+              </tr>
+              <tr>
+                <td className="td-text">Client :</td>
+                <td className="td-text2">{storedClientData?.tCN}</td>
+              </tr>
+              <tr>
+                <td className="td-text">Site :</td>
+                <td className="td-text2">{storedClientData?.tstN}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+
+        {/* Shift Start Notes */}
         <div className="Officer-details-bar">
           <p>Shift Start Notes</p>
         </div>
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Post/Shift:<span className="required-icon"> * </span>
-              </label>
+              <label>Send Report Email to Client?</label>
             </div>
             <div className="right-side-shift-sec">
-              <input
-                className="main-input-field"
-                type="text"
-                value={shift}
-                onChange={(e) => setShift(e.target.value)}
-              />
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
             </div>
           </div>
           <div className="inner-shift-start-sec">
@@ -275,9 +234,7 @@ const DailyActivityReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Post Items Received:<span className="required-icon"> * </span>
-              </label>
+              <label>Post Items Received:</label>
             </div>
             <div className="right-side-shift-sec">
               <textarea
@@ -288,68 +245,75 @@ const DailyActivityReport = () => {
             </div>
           </div>
         </div>
+
+        {/* Observations */}
         <div className="Officer-details-bar">
           <p>Observations</p>
           <p>
-            For every observations, click the "Add Observation" button below.
+            For every observation, click the "Add Observation" button below.
           </p>
         </div>
         <div className="observation-get-sec">
-          {obserVationData && obserVationData.length > 0 ? (
+          {obserVationData.length > 0 ? (
             obserVationData.map((item, index) => (
               <div key={index} className="inner-observation-get-sec">
                 <div className="sub-inner-observation-get-sec">
                   <div className="left-side-observation-get">
-                    <h6>{item?.observationTypeId?.typeName || "No Title"}</h6>
+                    <h6>
+                      {obserVationTypeData.find(
+                        (t) => t._id === item.observationTypeId
+                      )?.typeName || "No Title"}
+                    </h6>
                     <h5>
-                      {item.createdAt
-                        ? moment(item.createdAt).format("DD/MM/YYYY HH:mm A")
-                        : "No Date"}
+                      {moment(item.createdAt).format("DD/MM/YYYY HH:mm A")}
                     </h5>
                   </div>
                   <div className="right-side-observation-get">
-                    <button onClick={() => deleteObservation(item?._id)}>
+                    <button onClick={() => deleteObservation(index)}>
                       <i className="fas fa-times"></i> Remove
                     </button>
-                    <button onClick={() => handleEditFuc(item?._id)}>
+                    <button onClick={() => handleEditFuc(index)}>
                       <i className="fas fa-pencil-alt"></i> Edit
                     </button>
                   </div>
                 </div>
-                <p>{item?.comments || "No Description"}</p>
+                <p>{item.comments}</p>
               </div>
             ))
           ) : (
-            <p>No observations found</p>
+            <p className="text-center mt-2 mb-1">No observations added yet</p>
           )}
         </div>
         <div className="observation-sec-officer">
           <button
-            className="common-border pointer"
-            onClick={(e) => setObservationPop(true)}
+            className="common-border pointer m-auto"
+            onClick={() => setObservationPop(true)}
           >
             <i className="fas fa-plus-circle"></i> Add Observation
           </button>
         </div>
+
+        {/* Files Section */}
         <div className="Officer-details-bar">
           <p>Photos, Videos, Audio</p>
         </div>
         <div className="observation-sec-officer Photos-Videos-sec">
           <button
-            className="common-border pointer "
+            className="common-border pointer m-auto"
             onClick={handleButtonClick}
           >
-            <i className="fas fa-plus-circle"></i> Add Photo, <br />
-            video, or Audio
+            <i className="fas fa-plus-circle"></i> Add Photo, <br /> video, or
+            Audio
           </button>
         </div>
         <input
-          type="file"
           ref={fileInputRef}
-          style={{ display: "none" }}
+          type="file"
           multiple
+          style={{ display: "none" }}
           onChangeCapture={onFileChangeCapture}
         />
+
         {fileData.length > 0 && (
           <div className="selected-file-sec">
             {fileData.map((data, index) => (
@@ -362,9 +326,7 @@ const DailyActivityReport = () => {
                 )}
                 {data.file.type.startsWith("video/") && (
                   <>
-                    <video controls width="500" src={data.url}>
-                      Your browser does not support the video tag.
-                    </video>
+                    <video controls width="500" src={data.url}></video>
                     <hr className="under-line-sec" />
                   </>
                 )}
@@ -372,7 +334,6 @@ const DailyActivityReport = () => {
                   <>
                     <audio controls>
                       <source src={data.url} type={data.file.type} />
-                      Your browser does not support the audio element.
                     </audio>
                     <hr className="under-line-sec" />
                   </>
@@ -389,21 +350,19 @@ const DailyActivityReport = () => {
             ))}
           </div>
         )}
+
+        {/* Officer Info & Notes */}
         <div className="Officer-details-bar">
           <p>Relieving Officer Information</p>
         </div>
         <div className="Relieving-Officer-info-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Relieving Officer First Name:
-                <span className="required-icon"> * </span>
-              </label>
+              <label>Relieving Officer First Name:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
                 className="main-input-field"
-                type="text"
                 value={officerName}
                 onChange={(e) => setOfficerName(e.target.value)}
               />
@@ -411,15 +370,11 @@ const DailyActivityReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Relieving Officer Last Name:
-                <span className="required-icon"> * </span>
-              </label>
+              <label>Relieving Officer Last Name:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
                 className="main-input-field"
-                type="text"
                 value={officerLastName}
                 onChange={(e) => setOfficerLastName(e.target.value)}
               />
@@ -463,13 +418,9 @@ const DailyActivityReport = () => {
           </div>
         </div>
       </div>
-      {observationPop && (
-        <AddObservation
-          setObservationPop={setObservationPop}
-          getObservations={getObservations}
-        />
-      )}
-      {editObserPop && (
+
+      {/* Add / Edit Observation Popup */}
+      {(observationPop || editObserPop) && (
         <div className="main-popup-sec">
           <div className="inner-main-popup-sec">
             <div className="top-bar-pop-up">
@@ -477,24 +428,26 @@ const DailyActivityReport = () => {
             </div>
             <div
               className="cross-icon-sec-pop"
-              onClick={() => setEditObserPop(false)}
+              onClick={() => {
+                setObservationPop(false);
+                setEditObserPop(false);
+              }}
             >
               <i className="fas fa-times"></i>
             </div>
             <div className="pop-up-content">
-              <form onSubmit={handleEditObserSubmit}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveObservation();
+                }}
+              >
                 <div className="Observation-pop-sec">
                   <div className="inner-Observation-pop-sec d-flex ">
                     <div className="left-side-observation">
                       <div className="main-label-field text-end">
-                        <label className="mb-2">
-                          Type of Observation:
-                          <span className="required-icon"> * </span>
-                        </label>
-                        <label className="mb-2">
-                          Comments:
-                          <span className="required-icon"> * </span>
-                        </label>
+                        <label className="mb-2">Type of Observation:</label>
+                        <label className="mb-2">Comments:</label>
                       </div>
                     </div>
                     <div className="right-side-observation">
@@ -510,19 +463,14 @@ const DailyActivityReport = () => {
                           <option value="" disabled>
                             Select observation type
                           </option>
-                          {obserVationTypeData &&
-                          obserVationTypeData.length > 0 ? (
-                            obserVationTypeData.map((observation) => (
-                              <option
-                                key={observation._id}
-                                value={observation._id}
-                              >
-                                {observation.typeName}
-                              </option>
-                            ))
-                          ) : (
-                            <option disabled>No options available</option>
-                          )}
+                          {obserVationTypeData.map((observation) => (
+                            <option
+                              key={observation._id}
+                              value={observation._id}
+                            >
+                              {observation.typeName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div>
@@ -543,7 +491,10 @@ const DailyActivityReport = () => {
                         <button
                           type="button"
                           className="common-border btn-padding"
-                          onClick={() => setEditObserPop(false)}
+                          onClick={() => {
+                            setObservationPop(false);
+                            setEditObserPop(false);
+                          }}
                         >
                           Cancel
                         </button>

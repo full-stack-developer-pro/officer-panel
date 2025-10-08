@@ -20,6 +20,7 @@ const IncidentReport = () => {
 
   const [incidentReport, setIncidentReport] = useState("");
   const [incidentDate, setIncidentDate] = useState("");
+  const [sendEmail, setSendEmail] = useState(true);
   const [selectedIncidentType, setSelectedIncidentType] = useState("");
   const [whatType, setWhatType] = useState("");
   const [victimName, setVictimName] = useState("");
@@ -93,41 +94,41 @@ const IncidentReport = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!incidentDate) {
-      toast.error("Date and Time of Incident is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!selectedIncidentType) {
-      toast.error("Incident Type is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!incidentLocation) {
-      toast.error("Incident Location is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!incidentSummary) {
-      toast.error("Incident Summary is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (policeCalled && policeName === "") {
-      console.log(
-        "police called",
-        policeCalled + " " + "police name",
-        policeName
-      );
-      toast.error("Police Name is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!whatWhen) {
-      toast.error("Who, What, When, etc is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!incidentDate) {
+    //   toast.error("Date and Time of Incident is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!selectedIncidentType) {
+    //   toast.error("Incident Type is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!incidentLocation) {
+    //   toast.error("Incident Location is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!incidentSummary) {
+    //   toast.error("Incident Summary is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (policeCalled && policeName === "") {
+    //   console.log(
+    //     "police called",
+    //     policeCalled + " " + "police name",
+    //     policeName
+    //   );
+    //   toast.error("Police Name is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!whatWhen) {
+    //   toast.error("Who, What, When, etc is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
 
     const formData = new FormData();
     formData.append("incidentReportNumber", incidentReport);
@@ -139,6 +140,7 @@ const IncidentReport = () => {
     formData.append("suspectNames", suspectName);
     formData.append("suspectContactInfo", suspectNumber);
     formData.append("witnessNames", witnessName);
+    formData.append("emailSendToClient", sendEmail);
     formData.append("witnessContactInfo", witnessNumber);
     formData.append("incidentLocation", incidentLocation);
     formData.append("incidentSummary", incidentSummary);
@@ -251,6 +253,21 @@ const IncidentReport = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
               <label>Incident Report #:</label>
             </div>
             <div className="right-side-shift-sec">
@@ -264,14 +281,11 @@ const IncidentReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Date and Time of Incident:
-                <span className="required-icon"> * </span>
-              </label>
+              <label>Date and Time of Incident:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
-                className="main-input-field w-25"
+                className="main-input-field"
                 type="datetime-local"
                 value={incidentDate}
                 min={new Date().toISOString().slice(0, 16)}
@@ -281,13 +295,11 @@ const IncidentReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Incident Type:<span className="required-icon"> * </span>
-              </label>
+              <label>Incident Type:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2"
                 value={selectedIncidentType}
                 onChange={handleSelectincidentTypes}
               >
@@ -399,9 +411,7 @@ const IncidentReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Incident Location:<span className="required-icon"> * </span>
-              </label>
+              <label>Incident Location:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -414,9 +424,7 @@ const IncidentReport = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Incident Summary:<span className="required-icon"> * </span>
-              </label>
+              <label>Incident Summary:</label>
             </div>
             <div className="right-side-shift-sec">
               <textarea
@@ -430,7 +438,7 @@ const IncidentReport = () => {
           {/* <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Post Items Received:<span className="required-icon"> * </span>
+                Post Items Received:
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -448,13 +456,11 @@ const IncidentReport = () => {
         <div className="observation-sec-officer">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Police Called: <span className="required-icon"> * </span>
-              </label>
+              <label>Police Called:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2"
                 value={policeCalled}
                 onChange={handleSelectPolice}
               >
@@ -522,9 +528,7 @@ const IncidentReport = () => {
         <div className="Details-sec-bar">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Who, What, When, etc:<span className="required-icon"> * </span>
-              </label>
+              <label>Who, What, When, etc:</label>
             </div>
             <div className="right-side-shift-sec">
               <textarea

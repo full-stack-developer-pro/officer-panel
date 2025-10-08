@@ -18,6 +18,7 @@ const TruckLog = () => {
 
   const [company, setCompany] = useState("");
   const [driver, setDriver] = useState("");
+  const [sendEmail, setSendEmail] = useState(true);
   const [tractor, setTractor] = useState("");
   const [lP, setLP] = useState("");
   const [vIN, setVIN] = useState("");
@@ -33,8 +34,7 @@ const TruckLog = () => {
   };
   useEffect(() => {
     document.title = "Truck Log";
-  },[] );
-
+  }, []);
 
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
@@ -58,26 +58,27 @@ const TruckLog = () => {
   const addTruckLog = (e) => {
     e.preventDefault();
     setBtnloading(true);
-    if (!company) {
-      toast.error("Company is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!driver) {
-      toast.error("Driver is required.");
-      setBtnloading(false);
-      return;
-    }
-    if (!tractor) {
-      toast.error("Tractor is required.");
-      setBtnloading(false);
-      return;
-    }
+    // if (!company) {
+    //   toast.error("Company is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!driver) {
+    //   toast.error("Driver is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
+    // if (!tractor) {
+    //   toast.error("Tractor is required.");
+    //   setBtnloading(false);
+    //   return;
+    // }
     const formData = new FormData();
     formData.append("company", company);
     formData.append("inDriver", driver);
     formData.append("tractorNumber", tractor);
     formData.append("LPNumber", lP);
+    formData.append("emailSendToClient", sendEmail);
     formData.append("VIN", vIN);
     formData.append("inTrailerNumber", trailerIn);
     formData.append("inSealNumber", seal);
@@ -147,9 +148,22 @@ const TruckLog = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Company: <span className="required-icon"> * </span>
-              </label>
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Company:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -162,9 +176,7 @@ const TruckLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Driver: <span className="required-icon"> * </span>
-              </label>
+              <label>Driver:</label>
             </div>
             <div className="right-side-shift-sec">
               {/* <input className="main-input-field w-25" type="datetime-local" /> */}
@@ -178,9 +190,7 @@ const TruckLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Tractor #:<span className="required-icon"> * </span>
-              </label>
+              <label>Tractor #:</label>
             </div>
             <div className="right-side-shift-sec">
               <input

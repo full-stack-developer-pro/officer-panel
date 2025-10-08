@@ -23,6 +23,7 @@ const FieldInspection = () => {
   const [otherOfficer, setOtherOfficer] = useState("");
   const [incidentSummary, setIncidentSummary] = useState("");
   const [policeCalled, setPoliceCalled] = useState("");
+  const [sendEmail, setSendEmail] = useState(true);
   const [fileData, setFileData] = useState([]);
   const [fileVehicleData, setFileVehicleData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -282,76 +283,77 @@ const FieldInspection = () => {
           const createdLongitude = position.coords.longitude;
 
           // Continue with the form submission
-          if (!alert) {
-            toast.error("alert is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!distracted) {
-            toast.error("Distracted is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!uniform) {
-            toast.error("Proper Uniform is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!groomed) {
-            toast.error("Properly Groomed is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!validLicenses) {
-            toast.error("All Valid Licenses is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!dAR) {
-            toast.error("Is DAR completed Properly is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!postOrders) {
-            toast.error("Does Officer know the Post Orders is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!administrative) {
-            toast.error(
-              "Does the officer have payroll or administrative questions is required."
-            );
-            setBtnloading(false);
-            return;
-          }
-          if (!condition) {
-            toast.error("Is company vehicle in good condition is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!service) {
-            toast.error("Does the vehicle require service is required.");
-            setBtnloading(false);
-            return;
-          }
-          if (!documents) {
-            toast.error(
-              "Vehicle Documents Present (Insurance, Gas, Registration is required."
-            );
-            setBtnloading(false);
-            return;
-          }
-          if (!client) {
-            toast.error("Did you meet with the client is required.");
-            setBtnloading(false);
-            return;
-          }
+          // if (!alert) {
+          //   toast.error("alert is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!distracted) {
+          //   toast.error("Distracted is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!uniform) {
+          //   toast.error("Proper Uniform is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!groomed) {
+          //   toast.error("Properly Groomed is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!validLicenses) {
+          //   toast.error("All Valid Licenses is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!dAR) {
+          //   toast.error("Is DAR completed Properly is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!postOrders) {
+          //   toast.error("Does Officer know the Post Orders is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!administrative) {
+          //   toast.error(
+          //     "Does the officer have payroll or administrative questions is required."
+          //   );
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!condition) {
+          //   toast.error("Is company vehicle in good condition is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!service) {
+          //   toast.error("Does the vehicle require service is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!documents) {
+          //   toast.error(
+          //     "Vehicle Documents Present (Insurance, Gas, Registration is required."
+          //   );
+          //   setBtnloading(false);
+          //   return;
+          // }
+          // if (!client) {
+          //   toast.error("Did you meet with the client is required.");
+          //   setBtnloading(false);
+          //   return;
+          // }
 
           // Prepare FormData
           const formData = new FormData();
           formData.append("inspectedOfficer", selectedOfficer);
           formData.append("inspectedOfficerOther", otherOfficer);
           formData.append("alert", alert);
+          formData.append("emailSendToClient", sendEmail);
           formData.append("alertDetail", alertDescribe);
           formData.append("distracted", distracted);
           formData.append("distractedDetail", distractedDescribe);
@@ -478,15 +480,30 @@ const FieldInspection = () => {
           <p>Field Inspection</p>
         </div>
         <div className="Shift-start-sec">
+         <div className="inner-shift-start-sec">
+            <div className="left-side-shift-sec main-label-field">
+              <label>Send Report Email to Client?</label>
+            </div>
+            <div className="right-side-shift-sec">
+              <select
+                className="main-select-field"
+                value={sendEmail ? "yes" : "no"}
+                onChange={(e) => setSendEmail(e.target.value === "yes")}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Inspected Officer:<span className="required-icon"> * </span>
+                Inspected Officer:
               </label>
             </div>
             <div className="right-side-shift-sec">
               <select
-                className="main-select-field pointer mb-2 w-25"
+                className="main-select-field pointer mb-2"
                 value={selectedOfficer}
                 onChange={handleSelectincidentTypes}
               >
@@ -584,7 +601,7 @@ const FieldInspection = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                alert: <span className="required-icon"> * </span>
+                Alert: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -625,7 +642,7 @@ const FieldInspection = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Distracted: <span className="required-icon"> * </span>
+                Distracted: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -666,7 +683,7 @@ const FieldInspection = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Proper Uniform: <span className="required-icon"> * </span>
+                Proper Uniform: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -707,7 +724,7 @@ const FieldInspection = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                Properly Groomed: <span className="required-icon"> * </span>
+                Properly Groomed: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -748,7 +765,7 @@ const FieldInspection = () => {
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>
-                All Valid Licenses: <span className="required-icon"> * </span>
+                All Valid Licenses: 
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -790,7 +807,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Is DAR completed Properly?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -842,7 +859,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Does Officer know the Post Orders?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -884,7 +901,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Does the officer have payroll or administrative questions?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -926,7 +943,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Is company vehicle in good condition?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -1041,7 +1058,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Does the vehicle require service?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -1093,7 +1110,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Vehicle Documents Present (Insurance, Gas, Registration, etc)?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -1135,7 +1152,7 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Did you meet with the client?:{" "}
-                <span className="required-icon"> * </span>
+                
               </label>
             </div>
             <div className="right-side-shift-sec">
