@@ -14,7 +14,6 @@ const VisitorLog = () => {
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const [fileData, setFileData] = useState([]);
   const [visitorIdData, setVisitorIdData] = useState([]);
-  const [sendEmail, setSendEmail] = useState(true);
 
   // ###############################################################
 
@@ -101,7 +100,6 @@ const VisitorLog = () => {
     formData.append("visitorIdTypeId", selectedVisitorId);
     formData.append("typeIfOther", whatType);
     formData.append("badgeNumber", badge);
-    formData.append("emailSendToClient", sendEmail);
     formData.append("LPNumber", lP);
     formData.append("temperature", temperature);
     formData.append("faceCovering", faceCovering);
@@ -188,21 +186,6 @@ const VisitorLog = () => {
           <p>Visitor Information</p>
         </div>
         <div className="Shift-start-sec">
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>Visitor Name:</label>

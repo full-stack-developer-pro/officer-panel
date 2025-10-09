@@ -11,7 +11,6 @@ const DailyActivityReport = () => {
   const [editObserPop, setEditObserPop] = useState(false);
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
-  const [sendEmail, setSendEmail] = useState(true);
   const [obserVationData, setObserVationData] = useState([]); // Local list of observations
   const [obserVationTypeData, setObserVationTypeData] = useState([]);
   const [selectedObservationType, setSelectedObservationType] = useState("");
@@ -119,7 +118,6 @@ const DailyActivityReport = () => {
     formData.append("postShift", shift);
     formData.append("specialInstructions", specialInstructions);
     formData.append("postItemsReceived", postItems);
-    formData.append("emailSendToClient", sendEmail);
     obserVationData.forEach((item, index) => {
       formData.append(
         `observations[${index}][observationTypeId]`,
@@ -205,21 +203,6 @@ const DailyActivityReport = () => {
           <p>Shift Start Notes</p>
         </div>
         <div className="Shift-start-sec">
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>Special Instructions:</label>

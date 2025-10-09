@@ -10,7 +10,6 @@ const TemperatureLog = () => {
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
   const [fileData, setFileData] = useState([]);
-  const [sendEmail, setSendEmail] = useState(true);
 
   // ###############################################################
 
@@ -64,7 +63,6 @@ const TemperatureLog = () => {
     // }
     const data = {
       equipmentTypeId: selectedEquipment,
-      emailSendToClient: sendEmail,
       typeIfOther: whatType,
       equipmentId: equipmentID,
       temperature: temperature,
@@ -142,24 +140,7 @@ const TemperatureLog = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>
-                Equipment Type:
-              </label>
+              <label>Equipment Type:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
@@ -198,9 +179,7 @@ const TemperatureLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Equipment ID
-              </label>
+              <label>Equipment ID</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -213,9 +192,7 @@ const TemperatureLog = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Temperature:
-              </label>
+              <label>Temperature:</label>
             </div>
             <div className="right-side-shift-sec show-arrows">
               <input

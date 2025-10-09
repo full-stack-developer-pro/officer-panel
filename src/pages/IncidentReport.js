@@ -20,7 +20,6 @@ const IncidentReport = () => {
 
   const [incidentReport, setIncidentReport] = useState("");
   const [incidentDate, setIncidentDate] = useState("");
-  const [sendEmail, setSendEmail] = useState(true);
   const [selectedIncidentType, setSelectedIncidentType] = useState("");
   const [whatType, setWhatType] = useState("");
   const [victimName, setVictimName] = useState("");
@@ -140,7 +139,6 @@ const IncidentReport = () => {
     formData.append("suspectNames", suspectName);
     formData.append("suspectContactInfo", suspectNumber);
     formData.append("witnessNames", witnessName);
-    formData.append("emailSendToClient", sendEmail);
     formData.append("witnessContactInfo", witnessNumber);
     formData.append("incidentLocation", incidentLocation);
     formData.append("incidentSummary", incidentSummary);
@@ -251,21 +249,6 @@ const IncidentReport = () => {
           <p>Overview</p>
         </div>
         <div className="Shift-start-sec">
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>Incident Report #:</label>
