@@ -23,7 +23,6 @@ const FieldInspection = () => {
   const [otherOfficer, setOtherOfficer] = useState("");
   const [incidentSummary, setIncidentSummary] = useState("");
   const [policeCalled, setPoliceCalled] = useState("");
-  const [sendEmail, setSendEmail] = useState(true);
   const [fileData, setFileData] = useState([]);
   const [fileVehicleData, setFileVehicleData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -353,7 +352,6 @@ const FieldInspection = () => {
           formData.append("inspectedOfficer", selectedOfficer);
           formData.append("inspectedOfficerOther", otherOfficer);
           formData.append("alert", alert);
-          formData.append("emailSendToClient", sendEmail);
           formData.append("alertDetail", alertDescribe);
           formData.append("distracted", distracted);
           formData.append("distractedDetail", distractedDescribe);
@@ -480,26 +478,9 @@ const FieldInspection = () => {
           <p>Field Inspection</p>
         </div>
         <div className="Shift-start-sec">
-         <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Inspected Officer:
-              </label>
+              <label>Inspected Officer:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
@@ -600,9 +581,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Alert: 
-              </label>
+              <label>Alert:</label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -641,9 +620,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Distracted: 
-              </label>
+              <label>Distracted:</label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -682,9 +659,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Proper Uniform: 
-              </label>
+              <label>Proper Uniform:</label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -723,9 +698,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Properly Groomed: 
-              </label>
+              <label>Properly Groomed:</label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -764,9 +737,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                All Valid Licenses: 
-              </label>
+              <label>All Valid Licenses:</label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -805,10 +776,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Is DAR completed Properly?:{" "}
-                
-              </label>
+              <label>Is DAR completed Properly?: </label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -857,10 +825,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Does Officer know the Post Orders?:{" "}
-                
-              </label>
+              <label>Does Officer know the Post Orders?: </label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -901,7 +866,6 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Does the officer have payroll or administrative questions?:{" "}
-                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -941,10 +905,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Is company vehicle in good condition?:{" "}
-                
-              </label>
+              <label>Is company vehicle in good condition?: </label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -1056,10 +1017,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Does the vehicle require service?:{" "}
-                
-              </label>
+              <label>Does the vehicle require service?: </label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">
@@ -1110,7 +1068,6 @@ const FieldInspection = () => {
             <div className="left-side-shift-sec main-label-field">
               <label>
                 Vehicle Documents Present (Insurance, Gas, Registration, etc)?:{" "}
-                
               </label>
             </div>
             <div className="right-side-shift-sec">
@@ -1150,10 +1107,7 @@ const FieldInspection = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Did you meet with the client?:{" "}
-                
-              </label>
+              <label>Did you meet with the client?: </label>
             </div>
             <div className="right-side-shift-sec">
               <label className="radio-field-sec">

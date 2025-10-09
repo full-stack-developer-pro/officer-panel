@@ -10,7 +10,6 @@ const MaintenanceRequest = () => {
   const [maintenanceTypeData, setMaintenanceTypeData] = useState([]);
   const [btnloading, setBtnloading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [sendEmail, setSendEmail] = useState(true);
   // ############################ get local store data ###################################
 
   const userId = JSON.parse(localStorage.getItem("userId"));
@@ -95,7 +94,6 @@ const MaintenanceRequest = () => {
     formData.append("typeIfOther", whatType);
     formData.append("details", details);
     formData.append("notification", notified);
-    formData.append("emailSendToClient", sendEmail);
     formData.append("emailClient", emailClient);
 
     if (fileData.length > 0) {
@@ -169,21 +167,6 @@ const MaintenanceRequest = () => {
           <p>Maintenance Request</p>
         </div>
         <div className="Shift-start-sec">
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
               <label>Maintenance Type:</label>

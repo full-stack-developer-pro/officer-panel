@@ -17,7 +17,6 @@ const ParkingViolation = () => {
   // ###############################################################
 
   const [parkingViolation, setParkingViolation] = useState([]);
-  const [sendEmail, setSendEmail] = useState(true);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [vehicleMake, setVehicleMake] = useState("");
@@ -122,7 +121,6 @@ const ParkingViolation = () => {
     formData.append("vehicleModel", model);
     formData.append("licensePlateNumber", lP);
     formData.append("vin", vIN);
-    formData.append("emailSendToClient", sendEmail);
     formData.append("vehicleColor", vehicleColor);
     formData.append("parkingViolationTypeId", selectedParking);
     formData.append("typeIfOther", whatType);
@@ -222,21 +220,6 @@ const ParkingViolation = () => {
         <div className="Shift-start-sec">
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>Send Report Email to Client?</label>
-            </div>
-            <div className="right-side-shift-sec">
-              <select
-                className="main-select-field"
-                value={sendEmail ? "yes" : "no"}
-                onChange={(e) => setSendEmail(e.target.value === "yes")}
-              >
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
-          <div className="inner-shift-start-sec">
-            <div className="left-side-shift-sec main-label-field">
               <label>Violator First Name:</label>
             </div>
             <div className="right-side-shift-sec">
@@ -263,9 +246,7 @@ const ParkingViolation = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Vehicle Make:
-              </label>
+              <label>Vehicle Make:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -278,9 +259,7 @@ const ParkingViolation = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Model: 
-              </label>
+              <label>Model:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -293,9 +272,7 @@ const ParkingViolation = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                LP#: 
-              </label>
+              <label>LP#:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -334,9 +311,7 @@ const ParkingViolation = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Violation Type: 
-              </label>
+              <label>Violation Type:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
@@ -388,9 +363,7 @@ const ParkingViolation = () => {
           </div>
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Location:
-              </label>
+              <label>Location:</label>
             </div>
             <div className="right-side-shift-sec">
               <input
@@ -417,9 +390,7 @@ const ParkingViolation = () => {
 
           <div className="inner-shift-start-sec">
             <div className="left-side-shift-sec main-label-field">
-              <label>
-                Was Vehicle Towed?:
-              </label>
+              <label>Was Vehicle Towed?:</label>
             </div>
             <div className="right-side-shift-sec">
               <select
