@@ -61,6 +61,12 @@ const Sidebar = () => {
       link: "view-schedule",
       submenu: [],
     },
+    {
+      title: "Manage TimeSheets",
+      icon: TimeIcon,
+      link: "time-sheet",
+      submenu: [],
+    },
     // {
     //   title: "Manage timesheet",
     //   icon: TimeSheet,
