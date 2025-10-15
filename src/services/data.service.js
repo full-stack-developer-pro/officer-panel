@@ -204,6 +204,11 @@ const getSingleTour = (id) => {
 const checkLocation = (data) => {
   return axios.post(API_URL + "api/clockInOut/check-location", data);
 };
+const getTimeSheet = (startDate, endDate, userId) => {
+  return axios.get(
+    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
+  );
+};
 const DataService = {
   getSites,
   getSitesById,
@@ -257,6 +262,7 @@ const DataService = {
   getPreviousScans,
   getSingleTour,
   checkLocation,
+  getTimeSheet,
 };
 
 export default DataService;

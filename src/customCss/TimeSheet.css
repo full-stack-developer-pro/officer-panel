@@ -1,0 +1,312 @@
+@import url("https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+/* General Reset & Fonts */
+body {
+  font-family: "PT Serif", serif;
+  margin: 0;
+}
+a {
+  word-break: break-word;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Popup */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.popup-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+#popupCanvas {
+  background: #fafafa;
+  border: 1px solid #dfdfdf;
+  margin-bottom: 12px;
+  border-radius: 5px;
+}
+
+input {
+  outline: none;
+}
+
+/* Timesheet Table */
+.timesheet-container .table thead th {
+  font-size: 13px !important;
+  padding: 7px 4px !important;
+  text-align: center;
+  background: #f7f7f7 !important;
+  font-weight: 700 !important;
+}
+
+/* Page Sections */
+.pageSec {
+  width: 100%;
+  height: fit-content;
+  border: 1px solid black;
+  margin: 0 auto 20px auto;
+  padding: 50px;
+  position: relative;
+  background: #fff;
+}
+.timesheet-container {
+  padding: 15px 30px;
+}
+
+/* Header */
+.pageHeadFlex {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.pageHeadFlexL {
+  width: 15%;
+}
+.pageHeadFlexL img {
+  width: 100%;
+}
+.pageHeadFlexR {
+  width: 85%;
+  text-align: center;
+  padding-left: 30px;
+}
+.pageHeadFlexR h2 {
+  font-weight: 700;
+  font-size: 24px;
+  text-transform: uppercase;
+}
+.pageHeadFlexR h4 {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 0px;
+}
+
+/* Inputs */
+.l_input {
+  font-weight: 600;
+  font-size: 12px;
+}
+.b_input {
+  outline: none;
+  border: none;
+  border-bottom: 1px solid #000;
+  flex: 1;
+}
+
+/* Timesheet Table */
+.tOuter {
+  margin-top: 15px;
+  overflow-x: auto;
+}
+.timeTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  table-layout: fixed;
+}
+.timeTable td,
+.timeTable th {
+  border: 1px solid black;
+  padding: 3px 4px 0px 4px;
+  background-color: #fff;
+  font-size: 12px;
+}
+.timeTable th {
+  background-color: #fafafa;
+}
+.t_input {
+  outline: none;
+  border: none;
+  width: 100%;
+}
+.timeTable th:nth-child(1),
+.timeTable td:nth-child(1) {
+  width: 27%;
+}
+.timeTable th:nth-child(2),
+.timeTable td:nth-child(2) {
+  width: 16%;
+}
+.timeTable th:nth-child(3),
+.timeTable td:nth-child(3) {
+  width: 12%;
+}
+.timeTable th:nth-child(4),
+.timeTable td:nth-child(4) {
+  width: 13%;
+}
+.timeTable th:nth-child(5),
+.timeTable td:nth-child(5) {
+  width: 12%;
+}
+.timeTable th:nth-child(3),
+.timeTable th:nth-child(4),
+.timeTable th:nth-child(5) {
+  text-align: center;
+}
+
+/* Long Text */
+.longText {
+  font-size: 13px;
+  margin: 15px 0px;
+}
+
+/* Signatures */
+.signature-wrapper {
+  display: inline-block;
+  position: relative;
+  margin-bottom: 0px;
+}
+.tsignature-wrapper {
+  display: inline-block;
+  position: relative;
+  margin-bottom: -10px;
+}
+.signature-pad {
+  border: 1px solid #000;
+  background: #fff;
+  cursor: url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16,
+    auto;
+}
+.clear-signature {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  font-size: 10px;
+  outline: none;
+  border: none;
+  color: #fff;
+  background: rgb(194, 61, 38);
+}
+.tclear-signature {
+  top: -2px;
+  right: -10px;
+  font-size: 10px;
+  width: 15px;
+  height: 15px;
+  line-height: 12px;
+  text-align: center;
+  border-radius: 50%;
+}
+.signature-label {
+  margin-top: 0px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* Loader */
+#loaderOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #ccc;
+  border-top: 5px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive & Mobile */
+@media screen and (max-width: 767px) {
+  .pageHeadFlex {
+    flex-direction: column;
+  }
+  .timeTable {
+    min-width: 700px;
+  }
+  .signature-wrapper.d-flex {
+    flex-direction: column;
+  }
+  .tOuter {
+    overflow-x: scroll;
+  }
+  .pageSec {
+    padding: 40px 20px;
+    overflow: scroll;
+  }
+  .pageHeadFlexR{
+    width: 100%;
+    padding-left: 0px;
+  }
+  .pageHeadFlexL{
+    width: 50%;
+    margin-bottom: 10px;
+  }
+  .pageHeadFlexR h2{
+    font-size: 20px;
+  }
+  .pageHeadFlexR h4{
+    font-size: 14px;
+  }
+  .b_input.mb-0{
+    width: 40% !important;
+    margin-bottom: 5px !important;
+  }
+}
+
+/* Print Mode for html2pdf */
+.print-mode body {
+  width: 100%;
+  overflow: visible !important;
+}
+.print-mode #printArea {
+  width: 100%;
+  max-width: 794px; /* standard A4 width in px */
+  margin: 0 auto !important;
+  padding: 0 20px !important; /* add right/left spacing */
+  zoom: 1 !important;
+  overflow: visible !important;
+}
+.print-mode * {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+}
+body.print-mode .pageSec {
+  border: none;
+  padding: 10px 50px;
+  margin-bottom: 20px;
+}
+body.print-mode .signature-pad {
+  border: 0px solid #000;
+}
+body.print-mode .no-print,
+body.print-mode .btn-primary,
+body.print-mode .clear-signature {
+  display: none !important;
+}

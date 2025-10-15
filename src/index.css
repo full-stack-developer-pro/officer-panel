@@ -82,6 +82,8 @@ a {
   align-items: center;
   justify-content: center;
   z-index: 99999;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
 }
 .preLoader {
   background: #e9e9e9;
@@ -210,4 +212,19 @@ a {
   -webkit-animation-delay: 0.845s;
   -moz-animation-delay: 0.845s;
 }
-
+@keyframes f_fadeG {
+  0% {
+    background-color: black;
+  }
+  100% {
+    background-color: white;
+  }
+}
+@-webkit-keyframes f_fadeG {
+  0% {
+    background-color: black;
+  }
+  100% {
+    background-color: white;
+  }
+}
