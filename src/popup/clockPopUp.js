@@ -166,7 +166,7 @@ const ClockPopUp = ({ popupClose }) => {
           userId: userId,
           clientSiteId: storedClientData?.testI,
           clockOutType: num,
-          timezone: timezone,
+          // timezone: timezone,
           outLatitude: latitude,
           outLongitude: longitude,
           // outLatitude: 30.7116055,
@@ -488,7 +488,7 @@ const ClockPopUp = ({ popupClose }) => {
                   <tr>
                     <th scope="col">In</th>
                     <th scope="col">Out</th>
-                    <th scope="col">Time</th>
+                    <th scope="col">Time(m)</th>
                   </tr>
                 </thead>
                 {clockOutData && clockOutData.length > 0 ? (
