@@ -928,7 +928,7 @@ button.date-bar-btn.active {
   box-shadow: 8px 8px 12px #daeeff;
 }
 .signed-doc-pop-outer {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
@@ -938,44 +938,55 @@ button.date-bar-btn.active {
   align-items: center;
   justify-content: center;
   background-color: rgba(44, 43, 43, 0.5);
+  padding: 20px 30px;
 }
 .signed-doc-pop-inner {
-  width: 60%;
+  max-width: 1250px;
+  width: 100%;
   border: 1px solid gray;
   background-color: white;
-  box-shadow: #686666;
   border-radius: 10px;
   padding: 10px;
-  height: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  position: relative;
+}
+.signed_scroller {
+  max-height: 80vh;
+  overflow-y: scroll;
+  padding-right: 15px;
 }
 .sign-doc-header {
-  display: flex;
-  /* align-items: center; */
-  justify-content: space-between;
-  /* background-color: grey; */
+  text-align: center;
+  margin-top: 10px;
 }
-.sign-doc-header span {
+span.signedPopCloser {
+  background: #fff;
+  border-radius: 50%;
+  border: 1px solid #dfdfdf;
   cursor: pointer;
-  /* background-color: gray; */
-  width: fit-content;
-  height: fit-content;
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.sign-doc-header span i {
+span.signedPopCloser i {
   font-size: 20px;
   color: #e90402;
 }
 .sign-doc-header p {
-  /* background-color: green; */
   font-size: 20px;
 }
 .doc-sign-preview-div {
   /* background-color: greenyellow; */
   border: 1px solid gray;
   width: 100%;
-  height: 500px;
+  min-height: 400px;
   overflow-y: auto;
   margin-bottom: 10px;
   border-radius: 10px;
@@ -1035,9 +1046,7 @@ button.date-bar-btn.active {
   font-size: 17px !important;
   color: #084e8a;
 }
-::-webkit-scrollbar {
-  display: none;
-}
+
 .bread-crumb-div {
   display: flex;
   align-items: center;
@@ -1448,13 +1457,25 @@ button.date-bar-btn.active {
   border-radius: 15px;
   border: 1px solid #dfdfdf;
 }
+.sign-doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
 @media screen and (max-width: 767px) {
+  .sign-doc-bottem {
+    flex-direction: column;
+  }
   .timeSheetOuterSec {
-  height: fit-content;
-}
-.timesheet-container{
-  padding: 0px !important;
-}
+    height: fit-content;
+  }
+  .timesheet-container {
+    padding: 0px !important;
+  }
   .main-sec-login {
     padding: 10px 20px;
   }
