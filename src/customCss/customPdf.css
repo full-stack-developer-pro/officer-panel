@@ -41,11 +41,17 @@
 .pdfPageOuter ol {
   padding-left: 20px;
 }
+.pdfPageOuter ul {
+  padding-left: 20px;
+}
 .pdfPageOuter ol li {
   font-size: 12px;
   border-bottom: 1px solid #000;
   padding-bottom: 5px;
   padding-top: 5px;
+}
+.pdfPageOuter ul li {
+  font-size: 12px;
 }
 .pdfPageOuter ol li ul li {
   border-bottom: 0px;
@@ -179,6 +185,24 @@
 }
 .pdfS2InputFlex input {
   background: #fff;
+}
+.pdfW4HeadFlex {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.pdfW4HeadL {
+  width: 20%;
+  border-right: 1px solid #000;
+}
+.pdfW4HeadM {
+  width: 60%;
+  text-align: center;
+  padding: 0px 10px;
+}
+.pdfW4HeadR {
+  width: 20%;
+  border-left: 1px solid #000;
 }
 
 @media screen and (max-width: 767px) {

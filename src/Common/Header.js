@@ -14,6 +14,7 @@ import fontkit from "@pdf-lib/fontkit";
 import userImg from "../images/avatar.png";
 import "../customCss/customPdf.css";
 import seal from "../images/seal.png";
+import I9Form from "./I9Form";
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -363,41 +364,34 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
                 </>
               )}
               {activeTab === "w4" && (
-                <div className="doc-sign-preview-div">
-                  {/* PLACE YOUR W-4 HTML/CSS "PDF page" HERE */}
-                  <div className="doc-section-placeholder">
-                    <h4>W-4 Form</h4>
-                    <p>
-                      This is the W-4 section. Replace this block with your W-4
-                      HTML/CSS layout (inputs, tables, etc.).
-                    </p>
-                  </div>
-                </div>
-              )}
-              {activeTab === "i9" && (
                 <>
-                  <div className="pdfPageOuter">
-                    <div className="pdfPageHeadFlex">
-                      <div className="pdfPageHeadL">
-                        <img src={seal} alt="seal" />
+                  <div className="pdfPageOuter w4p1">
+                    <div className="pdfW4HeadFlex">
+                      <div className="pdfW4HeadL">
+                        <h2>
+                          <span>Form </span>W-4
+                        </h2>
+                        <p className="mt-3">
+                          Department of the Treasury Internal Revenue Service
+                        </p>
                       </div>
-                      <div className="pdfPageHeadM">
-                        <h3 className="mb-1">
-                          {" "}
-                          Employment Eligibility Verification
-                        </h3>
-                        <h5 className="mb-0">
-                          Department of Homeland Security
-                        </h5>
-                        <h6 className="mb-0 fw-normal">
-                          U.S. Citizenship and Immigration Services
-                        </h6>
+                      <div className="pdfW4HeadM">
+                        <h4>Employee’s Withholding Certificate</h4>
+                        <p>
+                          <strong>
+                            Complete Form W-4 so that your employer can withhold
+                            the correct federal income tax from your pay. Give
+                            Form W-4 to your employer.
+                            <br />
+                            Your withholding is subject to review by the IRS.
+                          </strong>
+                        </p>
                       </div>
-                      <div className="pdfPageHeadR">
-                        <h5 className="mb-0">USCIS</h5>
-                        <h5 className="mb-0">Form I-9</h5>
-                        <p>OMB No.1615-0047</p>
-                        <p>Expires 05/31/2027</p>
+                      <div className="pdfW4HeadR">
+                        <p className="border-bottom border-black pb-1 mb-3">
+                          OMB No. 1545-0074
+                        </p>
+                        <h2>2025</h2>
                       </div>
                     </div>
                     <div className="pdfSpacer"></div>
@@ -1026,258 +1020,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
                       <p>Page 1 of 4 </p>
                     </div>
                   </div>
-                  <div className="pdfPageOuter">
-                    <div className="pdfSpacer"></div>
-                    <div className="pdfSmallSpacer mt-1"></div>
-                    <h4 className="text-center">
-                      LISTS OF ACCEPTABLE DOCUMENTS
-                    </h4>
-                    <p className="text-center">
-                      All documents containing an expiration date must be
-                      unexpired.{" "}
-                    </p>
-                    <p className="text-center">
-                      * Documents extended by the issuing authority are
-                      considered unexpired.
-                    </p>
-                    <p className="text-center">
-                      {" "}
-                      Employees may present one selection from List A or a
-                    </p>
-                    <p className="text-center">
-                      {" "}
-                      combination of one selection from List B and one selection
-                      from List C
-                    </p>
-                    <p className="text-center">
-                      <strong>
-                        Examples of many of these documents appear in the
-                        Handbook for Employers (M-274).{" "}
-                      </strong>
-                    </p>
-                    <table className="table table-bordered border-black mt-2">
-                      <thead>
-                        <tr>
-                          <th>
-                            <p className="text-center">
-                              <strong>
-                                LIST A<br />
-                                Documents that Establish Both Identity and
-                                Employment Authorization
-                              </strong>
-                            </p>
-                          </th>
-                          <th>
-                            <p className="text-center">
-                              <strong>OR</strong>
-                            </p>
-                          </th>
-                          <th>
-                            <p className="text-center">
-                              <strong>
-                                LIST B<br />
-                                Documents that Establish Identity
-                              </strong>
-                            </p>
-                          </th>
-                          <th>
-                            <p className="text-center">
-                              <strong>AND</strong>
-                            </p>
-                          </th>
-                          <th>
-                            <p className="text-center">
-                              <strong>
-                                LIST C<br />
-                                Documents that Establish Employment
-                                Authorization
-                              </strong>
-                            </p>
-                          </th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        <tr>
-                          <td>
-                            <ol>
-                              <li>U.S. Passport or U.S. Passport Card</li>
-                              <li>
-                                Permanent Resident Card or Alien Registration
-                                Receipt Card (Form I-551)
-                              </li>
-                              <li>
-                                Foreign passport that contains a temporary I-551
-                                stamp or temporary I-551 printed notation on a
-                                machine-readable immigrant visa
-                              </li>
-                              <li>
-                                Employment Authorization Document that contains
-                                a photograph (Form I-766)
-                              </li>
-
-                              <li>
-                                For an individual temporarily authorized to work
-                                for a specific employer because of his or her
-                                status or parole:
-                                <br />
-                                <p>a. Foreign passport; and</p>
-                                <p>
-                                  b. Form I-94 or Form I-94A that has the
-                                  following:
-                                  <ul>
-                                    <li>The same name as the passport; and</li>
-                                    <li>
-                                      An endorsement of the individual's status
-                                      or parole as long as that period of
-                                      endorsement has not yet expired and the
-                                      proposed employment is not in conflict
-                                      with any restrictions or limitations
-                                      identified on the form.
-                                    </li>
-                                  </ul>
-                                </p>
-                              </li>
-
-                              <li>
-                                Passport from the Federated States of Micronesia
-                                (FSM) or the Republic of the Marshall Islands
-                                (RMI) with Form I-94 or Form I-94A indicating
-                                nonimmigrant admission under the Compact of Free
-                                Association Between the United States and the
-                                FSM or RMI
-                              </li>
-                            </ol>
-                          </td>
-
-                          <td></td>
-
-                          <td>
-                            <ol>
-                              <li>
-                                Driver’s license or ID card issued by a State or
-                                outlying possession of the U.S. with a
-                                photograph or identifying information (name,
-                                date of birth, sex, height, eye color, address)
-                              </li>
-                              <li>
-                                ID card issued by federal, state, or local
-                                government agencies with a photograph or
-                                identifying information (name, DOB, sex, height,
-                                eye color, address)
-                              </li>
-                              <li>School ID card with a photograph</li>
-                              <li>Voter’s registration card</li>
-                              <li>U.S. Military card or draft record</li>
-                              <li>Military dependent’s ID card</li>
-                              <li>U.S. Coast Guard Merchant Mariner Card</li>
-                              <li>Native American tribal document</li>
-                              <li>
-                                Driver’s license issued by a Canadian government
-                                authority
-                              </li>
-                            </ol>
-
-                            <p className="fw-bold mt-3">
-                              For persons under age 18 who are unable to present
-                              a document listed above:
-                            </p>
-
-                            <ol start="10">
-                              <li>School record or report card</li>
-                              <li>Clinic, doctor, or hospital record</li>
-                              <li>Day-care or nursery school record</li>
-                            </ol>
-                          </td>
-
-                          <td></td>
-
-                          <td>
-                            <ol>
-                              <li>
-                                A Social Security Account Number card, unless
-                                the card includes one of the following
-                                restrictions:
-                                <ul style={{ listStyle: "circle" }}>
-                                  <li>NOT VALID FOR EMPLOYMENT</li>
-                                  <li>
-                                    VALID FOR WORK ONLY WITH INS AUTHORIZATION
-                                  </li>
-                                  <li>
-                                    VALID FOR WORK ONLY WITH DHS AUTHORIZATION
-                                  </li>
-                                </ul>
-                              </li>
-
-                              <li>
-                                Certification of report of birth issued by the
-                                Department of State (Forms DS-1350, FS-545,
-                                FS-240)
-                              </li>
-
-                              <li>
-                                Original or certified copy of birth certificate
-                                issued by a State, county, municipal authority,
-                                or outlying possession of the U.S. bearing an
-                                official seal
-                              </li>
-
-                              <li>Native American tribal document</li>
-
-                              <li>U.S. Citizen ID Card (Form I-197)</li>
-
-                              <li>
-                                Identification Card for Use of Resident Citizen
-                                in the United States (Form I-179)
-                              </li>
-
-                              <li>
-                                Employment authorization document issued by the
-                                Department of Homeland Security
-                                <br />
-                                For examples, see{" "}
-                                <a
-                                  href="https://www.uscis.gov/i-9-central/form-i-9-resources/handbook-for-employers-m-274/70-evidence-of-employment-authorization-for-certain-categories"
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Section 7
-                                </a>
-                                and{" "}
-                                <a
-                                  href="https://www.uscis.gov/i-9-central/form-i-9-resources/handbook-for-employers-m-274/130-acceptable-documents-for-verifying-employment-authorization-and-identity/133-list-c-documents-that-establish-employment-authorization"
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Section 13
-                                </a>{" "}
-                                of the M-274 on{" "}
-                                <a
-                                  href="https://www.uscis.gov/i-9-central"
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  uscis.gov/i-9-central
-                                </a>
-                                .
-                                <br />
-                                The Form I-766, Employment Authorization
-                                Document, is a List A, Item Number 4. document,
-                                not a List C document.
-                              </li>
-                            </ol>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-
-                    <div className="d-flex gap-3 justify-content-between mt-1">
-                      <p>Form I-9 Edition 01/20/25</p>
-                      <p>Page 2 of 4 </p>
-                    </div>
-                  </div>
                 </>
               )}
+              {activeTab === "i9" && <I9Form />}
               {activeTab === "record" && (
                 <div className="doc-sign-preview-div">
                   {/* PLACE YOUR EMPLOYEE RECORD BOOK HTML/CSS "PDF page" HERE */}
