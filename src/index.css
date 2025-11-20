@@ -228,3 +228,6 @@ a {
     background-color: white;
   }
 }
+.pdfPageOuter p.fs-10 {
+  font-size: 10px !important;
+}
