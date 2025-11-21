@@ -6,7 +6,6 @@ const EmployeeRecord = () => {
   const signaturePadsRef = useRef([]);
 
   useEffect(() => {
-    // Initialize signature pads
     signaturePadsRef.current.forEach((canvas) => {
       if (!canvas) return;
 
@@ -37,18 +36,15 @@ const EmployeeRecord = () => {
         e.offsetY ||
         (e.touches?.[0].clientY - canvas.getBoundingClientRect().top);
 
-      // Mouse events
       canvas.addEventListener('mousedown', startDrawing);
       canvas.addEventListener('mousemove', draw);
       canvas.addEventListener('mouseup', stopDrawing);
       canvas.addEventListener('mouseout', stopDrawing);
 
-      // Touch events
       canvas.addEventListener('touchstart', startDrawing);
       canvas.addEventListener('touchmove', draw);
       canvas.addEventListener('touchend', stopDrawing);
 
-      // Clear button
       const clearBtn = canvas.parentElement?.querySelector('.clear-signature');
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
@@ -228,7 +224,7 @@ const EmployeeRecord = () => {
           }
 
           .incident-table th {
-            background-color: #a4c2f4;
+            background-color: #dfddddff;
           }
 
           .incident-header {
@@ -714,47 +710,46 @@ const EmployeeRecord = () => {
             </div>
           </div>
           <p className="pageFoot">6</p>
-        </div>
 
-        {/* Page 7 */}
-        <div className="pageSec p7">
-          <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h5 className="text-center mb-3">Restitution agreement</h5>
-          <p className="l_input">
-            I, <input className="b_input mb-0" id="restName" /> agree to pay restitution for any charges or fees (i.e. telephone charges, lost or damaged uniform items and/or failure to return uniforms issued) incurred during my employment with Security Base Group, Inc.<br />
-            If the charges or fees are discovered after my departure from the company (either by voluntary resignation or termination), Security Base Group, Inc. is to notify me by mail at my last known address of the charges or fees. If I fail to respond to the correspondence within two (2) weeks, Security Base Group, Inc. shall have the right to pursue all legal recourse. If Security Base Group, Inc. is forced to pursue collection of restitution by legal means, I will be subject to payment of all appropriate court costs and attorneys' fees as a result thereof and surrender the right to reclaim any deposits from Security Base Group, Inc.
-          </p>
-          <p className="l_input">
-            I, <input className="b_input mb-0" id="restNameTwo" /> , have read and understand the restitution policy.
-          </p>
-          <div className="row">
-            <div className="col-sm-6">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Employee Signature</div>
+          <div className="p7">
+            <h2 className="pageHead">Security Base Group, Inc.</h2>
+            <h5 className="text-center mb-3">Restitution agreement</h5>
+            <p className="l_input">
+              I, <input className="b_input mb-0" id="restName" /> agree to pay restitution for any charges or fees (i.e. telephone charges, lost or damaged uniform items and/or failure to return uniforms issued) incurred during my employment with Security Base Group, Inc.<br />
+              If the charges or fees are discovered after my departure from the company (either by voluntary resignation or termination), Security Base Group, Inc. is to notify me by mail at my last known address of the charges or fees. If I fail to respond to the correspondence within two (2) weeks, Security Base Group, Inc. shall have the right to pursue all legal recourse. If Security Base Group, Inc. is forced to pursue collection of restitution by legal means, I will be subject to payment of all appropriate court costs and attorneys' fees as a result thereof and surrender the right to reclaim any deposits from Security Base Group, Inc.
+            </p>
+            <p className="l_input">
+              I, <input className="b_input mb-0" id="restNameTwo" /> , have read and understand the restitution policy.
+            </p>
+            <div className="row">
+              <div className="col-sm-6">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Employee Signature</div>
+                </div>
+              </div>
+              <div className="col-sm-6">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Witness Signature</div>
+                </div>
               </div>
             </div>
-            <div className="col-sm-6">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Witness Signature</div>
+            <div className="row">
+              <div className="col-sm-6">
+                <p className="l_input"><input className="b_input mb-0" id="employeeDateRes" /><br />Date</p>
+              </div>
+              <div className="col-sm-6">
+                <p className="l_input"><input className="b_input mb-0" id="witnessDateRes" /><br />Date</p>
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-sm-6">
-              <p className="l_input"><input className="b_input mb-0" id="employeeDateRes" /><br />Date</p>
-            </div>
-            <div className="col-sm-6">
-              <p className="l_input"><input className="b_input mb-0" id="witnessDateRes" /><br />Date</p>
-            </div>
-          </div>
-          <p className="pageFoot">7</p>
         </div>
 
-     // Page 8
+
+
         <div className="pageSec p8">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3">AT-WILL EMPLOYMENT</h5>
@@ -795,10 +790,9 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateAtWill" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">8</p>
+          <p className="pageFoot">7</p>
         </div>
 
-// Page 9
         <div className="pageSec p9">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">EMERGENCY CONTACT FORM</h5>
@@ -883,16 +877,15 @@ const EmployeeRecord = () => {
             </div>
           </div>
           <p>Note: It is the employee's responsibility to make sure that information regarding any disability or medical condition that would influence medical treatment given to you in an emergency is communicated to care-givers. Because you may not be able to do so personally, you should consider an alternative mechanism such as wearing a medical identification bracelet.</p>
-          <p className="pageFoot">9</p>
+          <p className="pageFoot">8</p>
         </div>
 
-// Page 10
         <div className="pageSec p10">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">DRUG TESTING NOTIFICATION</h5>
           <p>Security Base Group , Inc. mandates drug tests as a condition for hire. Applicants are advised that this drug test will be administered at our facility after the interview.</p>
           <p>Security Base Group, Inc. may use the <b>"ORAL METHOD"</b> to screen candidates. This is a very simple process that uses an applicator to sponge saliva from the mouth. The test is completed within 15 minutes.</p>
-          <p>In the event your screening test is positive, applicants are given the option to go to a certified lab clinic to be retested. The lab will conduct a urine sample test. The retest will be at the applicant's expense, currently $_______and applicants are required to go to the clinic the same day.</p>
+          <p>In the event your screening test is positive, applicants are given the option to go to a certified lab clinic to be retested. The lab will conduct a urine sample test. The retest will be at the applicant's expense, currently $ <input type="text" className='b_input' id='drugTestCost' /> and applicants are required to go to the clinic the same day.</p>
           <p>Applicants also have the option not to go to the clinic and are free to leave this orientation session. However, applicants will not be hired or processed without a certified drug test.</p>
           <p>Our company also requires drug testing For-Cause. Any employee suspected of being under the influence of alcohol or drugs are subject to an oral or a urine test administered with no advance notice, on-site.</p>
           <h5 className="mb-3 fw-bold"><u>ACKNOWLEDGMENT</u></h5>
@@ -923,15 +916,14 @@ const EmployeeRecord = () => {
             <div className="col-sm-3"><p>Results:</p></div>
             <div className="col-sm-3">
               <input type="radio" name="result" id="resultPositive" value="positive" />
-              <label htmlFor="resultPositive">Positive</label> <br />
+              <label className='ms-1' htmlFor="resultPositive">Positive</label> <br />
               <input type="radio" name="result" id="resultNegative" value="negative" />
-              <label htmlFor="resultNegative">Negative</label> <br />
+              <label className='ms-1' htmlFor="resultNegative">Negative</label> <br />
             </div>
           </div>
-          <p className="pageFoot">10</p>
+          <p className="pageFoot">9</p>
         </div>
 
-// Page 11
         <div className="pageSec p11">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">DRUG FREE WORKPLACE POLICY</h5>
@@ -969,10 +961,9 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="drugFreeDateTwo" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">11</p>
+          <p className="pageFoot">10</p>
         </div>
 
-// Page 12
         <div className="pageSec p12">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">TELEPHONE USE POLICY</h5>
@@ -992,30 +983,29 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="telephoneDate" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">12</p>
-        </div>
 
-// Page 13
-        <div className="pageSec p13">
-          <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h5 className="text-center mb-3 fw-bold">AGREEMENT TO REPORT INJURIES</h5>
-          <p className="l_input">I <input className="b_input mb-0" id="reportInjuryName" />hereby acknowledge that I will <b>immediately</b> report any and all injuries suffered on the job to a <b>Security Base Group, Inc. Supervisor.</b></p>
-          <div className="row">
-            <div className="col-sm-12">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Signature</div>
+          <div className="p13">
+            <h5 className="text-center mb-3 fw-bold">AGREEMENT TO REPORT INJURIES</h5>
+            <p className="l_input">I <input className="b_input mb-0" id="reportInjuryName" />hereby acknowledge that I will <b>immediately</b> report any and all injuries suffered on the job to a <b>Security Base Group, Inc. Supervisor.</b></p>
+            <div className="row">
+              <div className="col-sm-12">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Signature</div>
+                </div>
+              </div>
+              <div className="col-sm-12">
+                <p className="l_input"><input className="b_input mb-0" id="reportInjuryDate" /><br />Date</p>
               </div>
             </div>
-            <div className="col-sm-12">
-              <p className="l_input"><input className="b_input mb-0" id="reportInjuryDate" /><br />Date</p>
-            </div>
           </div>
-          <p className="pageFoot">13</p>
+          <p className="pageFoot">11</p>
+
         </div>
 
-// Page 14
+
+
         <div className="pageSec p14">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">HARASSMENT AND DISCRIMINATION POLICY</h5>
@@ -1027,10 +1017,9 @@ const EmployeeRecord = () => {
           <p><b>Verbal harassment:</b> e.g. derogatory or vulgar comments or jokes regarding race, sex, religion, ethical heritage, age, physical appearance, threats of physical harm, distribution of written or graphic material having such effects.</p>
           <p><b>Physical harassment:</b> e.g. hitting, pushing, touching, looking, staring, grazing, leaning or other physical contact, threats or such action, blocking or impeding movement.</p>
           <p><b>Sexual harassment:</b> e.g. unwelcome or unsolicited sexual advances, demands for sexual favors, touching, verbal or physical conduct of a sexual nature, display of offensive material; leering, or making sexual gestures.</p>
-          <p className="pageFoot">14</p>
+          <p className="pageFoot">12</p>
         </div>
 
-// Page 15
         <div className="pageSec p15">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="mt-3 fw-bold">PROCEDURE</h5>
@@ -1058,10 +1047,9 @@ const EmployeeRecord = () => {
               </div>
             </div>
           </div>
-          <p className="pageFoot">15</p>
+          <p className="pageFoot">13</p>
         </div>
 
-// Page 16
         <div className="pageSec p16">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="fw-bold text-center mb-3">PROBATIONARY EMPLOYMENT</h5>
@@ -1080,13 +1068,62 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="probDate" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">16</p>
+          <p className="pageFoot">14</p>
         </div>
 
-// Page 17
         <div className="pageSec p17">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="fw-bold text-center mb-3">PRE-EMPLOYMENT MEDICAL HISTORY</h5>
+
+
+          <div className="row g-0 mb-4">
+            <div className="col-sm-6">
+              <p className='l_input'>
+                NAME
+                <br />
+
+                <input type="text" className="b_input mb-0" />
+              </p>
+            </div>
+
+            <div className="col-sm-3">
+              <p className='l_input'>
+
+                SOCIAL SECURITY #
+                <br />
+                <input type="text" className="b_input mb-0" />
+              </p>
+            </div>
+
+            <div className="col-sm-3">
+              <p className='l_input'>
+                DATE
+                <br />
+                <input type="text" className="b_input mb-0" />
+              </p>
+            </div>
+          </div>
+
+          <div className="row g-0 mb-4">
+            <div className="col-sm-8">
+              <p className='l_input'>
+                YOUR JOB TITLE
+                <br />
+                <input type="text" className="b_input mb-0" />
+              </p>
+            </div>
+
+            <div className="col-sm-4">
+              <p className='l_input'>
+                WORK LOCATION
+                <br />
+                <input type="text" className="b_input mb-0" />
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center mb-4 fs-10">Have you ever had any of the following? (Check “YES” or “NO” for every item.)</div>
+
           <div className="row">
             <div className="col-sm-6">
 
@@ -1595,10 +1632,9 @@ const EmployeeRecord = () => {
           <textarea className="w-100" id="preExplain" rows="4" cols="50"></textarea>
           <p>Have you postponed or declined an operation by a medical doctor? If so, please explain:</p>
           <textarea className="w-100" id="prePostponed" rows="4" cols="50"></textarea>
-          <p className="pageFoot">17</p>
+          <p className="pageFoot">15</p>
         </div>
 
-// Page 18
         <div className="pageSec p18">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>What medications, if any, are you currently taking?</p>
@@ -1612,18 +1648,17 @@ const EmployeeRecord = () => {
           <p>Have you ever filed a worker's compensation claim? If so, please explain:</p>
           <textarea className="w-100" id="preCompensation" rows="4" cols="50"></textarea>
           <p>In the event of an emergency, do you believe that you would be able to carry a 50lb fire extinguisher up two flights of stairs?</p>
-          <div>
-            <input type="radio" name="preFireExtinguisher" id="preFireExtinguisherYes" value="yes" />
-
-            <input type="radio" name="preFireExtinguisher" id="preFireExtinguisherNo" value="no" />
+          <div className="d-flex align-items-center">
+            <input type="radio" name="preFireExtinguisher" id="preFireExtinguisherYes" value="yes" /><label className='ms-1' htmlFor="preFireExtinguisherYes">Yes</label>
+            {" "}/{" "}
+            <input type="radio" name="preFireExtinguisher" id="preFireExtinguisherNo" value="no" /><label className='ms-1' htmlFor="preFireExtinguisherNo">No</label>
 
           </div>
           <p>Do you have any conditions which would prevent you from continuously walking, standing or sitting for long periods of time?</p>
           <textarea className="w-100" id="preWalking" rows="4" cols="50"></textarea>
-          <p className="pageFoot">18</p>
+          <p className="pageFoot">16</p>
         </div>
 
-// Page 19
         <div className="pageSec p19">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Have you ever received a pension or other payment from the government or a private source for physical and/or mental disability? If so, please explain:</p>
@@ -1643,17 +1678,16 @@ const EmployeeRecord = () => {
             <div className="signature-label">Employee Signature</div>
           </div>
           <p className="l_input"><input className="b_input mb-0" id="preEmployeeDate" /><br />Date</p>
-          <p className="pageFoot">19</p>
+          <p className="pageFoot">17</p>
         </div>
 
-// Page 20
         <div className="pageSec p20">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center fw-bold mb-3">PAYROLL POLICY</h5>
           <p>All employees must submit their time sheet hours on the 1st and 16th day of each month in order to receive payment on time. It is the employees' responsibility to ensure that Security Base Group Inc. receives time sheets in a timely fashion and that they are appropriately completed. Employees may email their time sheets to the Payroll Department at: <a href="mailto: Teamsupport@securitybasegroup.com">Teamsupport@securitybasegroup.com</a></p>
           <p>Pay periods run from 00:00 hours at the 1st of the month to 23:59 hours on the 15th of the month. The second pay period runs from 00:00 hours at the 16th of the month to 23:59 hours on the last day of the month.</p>
           <p>Payroll checks are mailed on the 7<sup>th</sup> and the 22<sup>nd</sup> day of each month. Depending on your geographic location, please allow at least three to five (3-5) business days for receipt of your payroll checks to accommodate our postal service. If payday falls on a Saturday or Sunday, then the check will be mailed on the subsequent Monday.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="payrollName" /> , have read and understand the payroll policy.</p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="payrollName" /> , have read and understand the payroll policy.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -1678,31 +1712,30 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDatePayroll" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">20</p>
-        </div>
 
-// Page 21
-        <div className="pageSec p21">
-          <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h5 className="text-center fw-bold mb-3">ON-CALL AGREEMENT</h5>
-          <p>In case of an emergency, security guards may be called on to respond to their worksite. Employees may be asked to come in to work at any time on short notice.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="onCallName" /> , hereby acknowledge that in addition to my regularly scheduled hours, I will be on-call for additional work as needed by Security Base Group, Inc.</p>
-          <div className="row">
-            <div className="col-sm-12">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Signature</div>
+          <div className="p21">
+            <h5 className="text-center fw-bold mb-3">ON-CALL AGREEMENT</h5>
+            <p>In case of an emergency, security guards may be called on to respond to their worksite. Employees may be asked to come in to work at any time on short notice.</p>
+            <p className="l_input my-4">I, <input className="b_input mb-0" id="onCallName" /> , hereby acknowledge that in addition to my regularly scheduled hours, I will be on-call for additional work as needed by Security Base Group, Inc.</p>
+            <div className="row">
+              <div className="col-sm-12">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Signature</div>
+                </div>
+              </div>
+              <div className="col-sm-12">
+                <p className="l_input"><input className="b_input mb-0" id="onCallDate" /><br />Date</p>
               </div>
             </div>
-            <div className="col-sm-12">
-              <p className="l_input"><input className="b_input mb-0" id="onCallDate" /><br />Date</p>
-            </div>
           </div>
-          <p className="pageFoot">21</p>
+
+          <p className="pageFoot">18</p>
         </div>
 
-// Page 22
+
+
         <div className="pageSec p22">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center fw-bold mb-3">DISCIPLINARY POLICY</h5>
@@ -1713,10 +1746,9 @@ const EmployeeRecord = () => {
           <p><b>5. <u>EMERGENCIES</u></b> – Defined as unavoidable, unplanned, last-minute situations requiring your immediate attention and absence from your post. Emergencies are to be handled personally by a Security Base Group Inc. Supervisor on a priority basis upon notification of the emergency situation. <br /><b><u>Ensuing Disciplinary Action</u></b> – All emergencies will be handled on a case-by-case basis. Every effort will be made to assist an employee during a legitimate emergency situation.</p>
           <p><b>6. </b>As a necessary part of managing Security Base Group, Inc.'s business, guidelines for employees' conduct are established to maintain a high standard of performance.</p>
           <p>The rules set forth below are intended to provide employees with fair notice of what is expected of them. It is not possible, however, to provide an exhaustive list of all types of impermissible conduct and performances. Therefore, employees should be aware that conduct not specifically listed below, but which adversely affects or is otherwise detrimental to the interests of Security Base Group, Inc., other employees, or its clients, may also result in disciplinary action.</p>
-          <p className="pageFoot">22</p>
+          <p className="pageFoot">19</p>
         </div>
 
-// Page 23
         <div className="pageSec p23">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Employees may be subjected to disciplinary action, including termination, for poor job performance, including but not limited to:</p>
@@ -1745,10 +1777,9 @@ const EmployeeRecord = () => {
             <li><p className="mb-0">Giving false testimony. <b>Initial </b><input className="b_input mb-0" id="p23Initial21" /></p></li>
             <li><p className="mb-0">Failure to report as scheduled without notifying your Supervisor. <b>Initial </b><input className="b_input mb-0" id="p23Initial22" /></p></li>
           </ul>
-          <p className="pageFoot">23</p>
+          <p className="pageFoot">20</p>
         </div>
 
-// Page 24
         <div className="pageSec p24">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center">SECURITY OFFICER DISCIPLINARY PROCEDURES</h4>
@@ -1778,7 +1809,7 @@ const EmployeeRecord = () => {
             </tbody>
           </table>
           <div className="row"><div className="col-sm-6"><p><b>INFRACTION</b></p></div><div className="col-sm-6"><p><b>DISCIPLINE</b></p></div></div>
-          <h5 className="text-center fw-bold mb-3"><u>LEVEL TWO OFFENSES</u></h5>
+          <h5 className="text-center fw-bold my-4"><u>LEVEL TWO OFFENSES</u></h5>
           <table className="table table-bordered preTableTwo mb-0">
             <tbody>
               <tr><td>USE OF UNAUTHORIZED WRITTEN, AUDIO OR VISUAL MATERIAL ON POST</td><td>1<sup>st</sup> Offense</td><td>Verbal Counseling</td></tr>
@@ -1793,14 +1824,13 @@ const EmployeeRecord = () => {
             <div className="col-sm-2"><p><b>NOTE:</b></p></div>
             <div className="col-sm-10"><p>Offenses committed within the same category (level) are counted together for purposes of determining level of discipline (i.e.: if you have already committed a 1st offense for Improper call-off and are then a No call/no show, that is your second offense within Level Two and the corresponding discipline will be for a second offense).</p></div>
           </div>
-          <p className="pageFoot">24</p>
+          <p className="pageFoot">21</p>
         </div>
 
-// Page 25
         <div className="pageSec p25">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Offenses not mentioned shall be dealt with on a case-by-case basis.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="disciplinaryName" /> , have read and understand the disciplinary policy.</p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="disciplinaryName" /> , have read and understand the disciplinary policy.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -1825,37 +1855,37 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateDisciplinary" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">25</p>
+
+          <div className="p26">
+            <h4 className="text-center fw-bold">CONFIDENTIALITY AGREEMENT</h4>
+            <p className="l_input">This Agreement is entered into this <input className="b_input mb-0" id="confDayName" /> day of <input className="b_input mb-0" id="confDate" /> , 20 <input className="b_input mb-0" id="confYear" /> , by and between Security Base Group, INC. ("Employer") and <input className="b_input mb-0" id="confEmployeeName" /> ("Employee"), with reference to the following:</p>
+            <p className='my-2'>Employee has applied for employment with Employer;</p>
+            <p className='my-2'>Employee agrees and understands that Employer has certain confidential information regarding its operations that Employer wishes to keep confidential;</p>
+            <p className='my-2'>Employee agrees, as a condition of employment, to keep confidential all such confidential information that is made available to Employee during his/her employment with Employer.</p>
+            <p className='my-2'>NOW THEREFORE, Employer and Employee agree as follows:</p>
+            <p className='my-2'><b>Please Initial Next to each Item </b></p>
+            <p className='my-2'><b>1<em> Restrictions on Use of Trade Secrets and Proprietary Information</em> Initial</b> <input className="b_input mb-0" id="p26Initital1" /></p>
+            <p className='my-2'>1.1 During the term of employment under this agreement, Employee will have access to and become acquainted with various proprietary information of Employer, including: Employer policies and procedures, developments, software programs, technical data, customer and supplier lists, compilations of information, records, specifications, and other matters constituting trade secrets as defined under California Civil Code Section 3426.1, all of which are owned by Employer and regularly used in the operation of Employer's business. Employee may also have access to the confidential information of third parties that has been provided to Employer subject to a Confidential Disclosure Agreement. The information described in this section constitutes "Proprietary Information". <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.1" /></p>
+            <p className='my-2'>1.2 All Proprietary Information and all files, records, documents, client and customer information, equipment, computer files, computer records, computer programs, and similar items relating to the business of Employer, whether they are prepared by Employee or come into Employee's possession in any way and whether or not they contain or constitute trade secrets owned by Employer, are and shall remain the exclusive property of Employer and shall not be removed from the premises of Employer, or</p>
+          </div>
+
+          <p className="pageFoot">22</p>
         </div>
 
-// Page 26
-        <div className="pageSec p26">
-          <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h4 className="text-center fw-bold">CONFIDENTIALITY AGREEMENT</h4>
-          <p className="l_input">This Agreement is entered into this <input className="b_input mb-0" id="confDayName" /> day of <input className="b_input mb-0" id="confDate" /> , 20 <input className="b_input mb-0" id="confYear" /> , by and between Security Base Group, INC. ("Employer") and <input className="b_input mb-0" id="confEmployeeName" /> ("Employee"), with reference to the following:</p>
-          <p>Employee has applied for employment with Employer;</p>
-          <p>Employee agrees and understands that Employer has certain confidential information regarding its operations that Employer wishes to keep confidential;</p>
-          <p>Employee agrees, as a condition of employment, to keep confidential all such confidential information that is made available to Employee during his/her employment with Employer.</p>
-          <p>NOW THEREFORE, Employer and Employee agree as follows:</p>
-          <p><b>Please Initial Next to each Item </b></p>
-          <p><b>1<em> Restrictions on Use of Trade Secrets and Proprietary Information</em> Initial</b> <input className="b_input mb-0" id="p26Initital1" /></p>
-          <p>1.1 During the term of employment under this agreement, Employee will have access to and become acquainted with various proprietary information of Employer, including: Employer policies and procedures, developments, software programs, technical data, customer and supplier lists, compilations of information, records, specifications, and other matters constituting trade secrets as defined under California Civil Code Section 3426.1, all of which are owned by Employer and regularly used in the operation of Employer's business. Employee may also have access to the confidential information of third parties that has been provided to Employer subject to a Confidential Disclosure Agreement. The information described in this section constitutes "Proprietary Information". <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.1" /></p>
-          <p>1.2 All Proprietary Information and all files, records, documents, client and customer information, equipment, computer files, computer records, computer programs, and similar items relating to the business of Employer, whether they are prepared by Employee or come into Employee's possession in any way and whether or not they contain or constitute trade secrets owned by Employer, are and shall remain the exclusive property of Employer and shall not be removed from the premises of Employer, or reproduced or distributed in any manner, under any circumstances whatsoever without the prior written consent of Employer. <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.2" /></p>
-          <p>1.3 Employee promises and agrees that he or she shall not misuse, misappropriate, or disclose any Proprietary Information or trade secrets described herein, directly or indirectly, or use them in any way, either during the term of this agreement or at any time thereafter, except as required in the course of his or her employment. <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.3" /></p>
-          <p className="pageFoot">26</p>
-        </div>
 
-// Page 27
         <div className="pageSec p27">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <p><b>2<em> Unfair Competition After Termination of Employment</em> Initial</b> <input className="b_input mb-0" id="p27Initital2" /></p>
-          <p>2.1 Employee acknowledges and agrees that the sale or unauthorized use or disclosure of any of Employer's trade secrets, confidential information or Proprietary Information obtained by Employee during his or her employment with Employer, constitutes unfair competition. Employee promises and agrees not to engage in any unfair competition with Employer, either during the term of this agreement or at any time thereafter. <b>Initial</b> <input className="b_input mb-0" id="p27Initial2.1" /></p>
-          <p><b>3<em> Soliciting Customers and Employees After Termination of Employment</em> Initial</b> <input className="b_input mb-0" id="p27Initital3" /></p>
-          <p>3.1 In the event of termination from Employer, Employee agrees to deliver promptly to Employer all equipment, notebooks, documents, memoranda, reports, files, samples, books, correspondence, lists, written or graphic records and the like, relating to Employer's business, which are or have been in his or her possession or under his or her control. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.1" /></p>
-          <p>3.2 Employee acknowledges and agrees that the names and addresses of Employer's customers constitute trade secrets of Employer and that the sale or unauthorized use or disclosure of any of Employer's trade secrets obtained by Employee during his or her employment with Employer constitute unfair competition. Employee further acknowledges that Employer's employees are a valuable asset in the operation of Employer's business. Employee promises and agrees not to engage in any unfair competition with Employer. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.2" /></p>
-          <p>3.3 For a period of one year immediately following the termination of his or her employment with Employer, Employee shall not directly or indirectly make known to any person, firm or corporation the names or addresses of any of the customers of Employer or any other information pertaining to them or call on, solicit, take away, or attempt to call on, solicit, or take away any of the customers of Employer on whom Employee called or with whom Employee became acquainted during his or her employment with Employer, either for himself or herself or for any other person, firm, or corporation. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.3" /></p>
-          <p>3.4 For a period of one year immediately following the termination of his or her employment with Employer, Employee shall not directly or indirectly solicit, hire, recruit, or encourage any other employee of Employer to leave the Employer or work for any person or entity that is in competition with Employer. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.4" /></p>
-          <p className="l_input">I, <input className="b_input mb-0" id="confidentialityName" /> , have read and understand the confidentiality agreement.</p>
+          <p className='my-2'>reproduced or distributed in any manner, under any circumstances whatsoever without the prior written consent of Employer. <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.2" /></p>
+
+          <p className='my-2'>1.3 Employee promises and agrees that he or she shall not misuse, misappropriate, or disclose any Proprietary Information or trade secrets described herein, directly or indirectly, or use them in any way, either during the term of this agreement or at any time thereafter, except as required in the course of his or her employment. <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.3" /></p>
+          <p className='my-2'><b>2<em> Unfair Competition After Termination of Employment</em> Initial</b> <input className="b_input mb-0" id="p27Initital2" /></p>
+          <p className='my-2'>2.1 Employee acknowledges and agrees that the sale or unauthorized use or disclosure of any of Employer's trade secrets, confidential information or Proprietary Information obtained by Employee during his or her employment with Employer, constitutes unfair competition. Employee promises and agrees not to engage in any unfair competition with Employer, either during the term of this agreement or at any time thereafter. <b>Initial</b> <input className="b_input mb-0" id="p27Initial2.1" /></p>
+          <p className='my-2'><b>3<em> Soliciting Customers and Employees After Termination of Employment</em> Initial</b> <input className="b_input mb-0" id="p27Initital3" /></p>
+          <p className='my-2'>3.1 In the event of termination from Employer, Employee agrees to deliver promptly to Employer all equipment, notebooks, documents, memoranda, reports, files, samples, books, correspondence, lists, written or graphic records and the like, relating to Employer's business, which are or have been in his or her possession or under his or her control. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.1" /></p>
+          <p className='my-2'>3.2 Employee acknowledges and agrees that the names and addresses of Employer's customers constitute trade secrets of Employer and that the sale or unauthorized use or disclosure of any of Employer's trade secrets obtained by Employee during his or her employment with Employer constitute unfair competition. Employee further acknowledges that Employer's employees are a valuable asset in the operation of Employer's business. Employee promises and agrees not to engage in any unfair competition with Employer. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.2" /></p>
+          <p className='my-2'>3.3 For a period of one year immediately following the termination of his or her employment with Employer, Employee shall not directly or indirectly make known to any person, firm or corporation the names or addresses of any of the customers of Employer or any other information pertaining to them or call on, solicit, take away, or attempt to call on, solicit, or take away any of the customers of Employer on whom Employee called or with whom Employee became acquainted during his or her employment with Employer, either for himself or herself or for any other person, firm, or corporation. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.3" /></p>
+          <p className='my-2'>3.4 For a period of one year immediately following the termination of his or her employment with Employer, Employee shall not directly or indirectly solicit, hire, recruit, or encourage any other employee of Employer to leave the Employer or work for any person or entity that is in competition with Employer. <b>Initial</b> <input className="b_input mb-0" id="p27Initial3.4" /></p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="confidentialityName" /> , have read and understand the confidentiality agreement.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -1880,52 +1910,51 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateConfidentiality" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">27</p>
+          <p className="pageFoot">23</p>
         </div>
 
-// Page 28
         <div className="pageSec p28">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">MEDIATION/ARBITRATION AGREEMENT</h4>
-          <p className="text-center"><b>Mediation of Disputes</b></p>
-          <p>Before invoking the arbitration procedure set forth below, Employee and Security Base Group, Inc. (the "Company") shall first participate in mediation of any dispute arising under this Agreement.</p>
-          <p>The cost of mediation shall be borne by Employee and the Company equally.</p>
-          <p>Employee and the Company shall send to the mediation a person who has authority to bind the party. If a subsequent dispute involves third parties, such as insurers or subcontractors, they shall also be asked to participate in the mediation.</p>
-          <p>If Employee and the Company have participated in the mediation and either is dissatisfied with the outcome, that party may invoke the arbitration procedure set forth below.</p>
+          <p className="text-center my-2"><b>Mediation of Disputes</b></p>
+          <p className='my-2'>Before invoking the arbitration procedure set forth below, Employee and Security Base Group, Inc. (the "Company") shall first participate in mediation of any dispute arising under this Agreement.</p>
+          <p className='my-2'>The cost of mediation shall be borne by Employee and the Company equally.</p>
+          <p className='my-2'>Employee and the Company shall send to the mediation a person who has authority to bind the party. If a subsequent dispute involves third parties, such as insurers or subcontractors, they shall also be asked to participate in the mediation.</p>
+          <p className='my-2'>If Employee and the Company have participated in the mediation and either is dissatisfied with the outcome, that party may invoke the arbitration procedure set forth below.</p>
           <p className="text-center"><b>Arbitration of Disputes</b></p>
-          <p>If Employee and the Company are unable to resolve a dispute relating to this Agreement through mediation, they shall submit any such dispute (whether based on contract, tort, or statutory duty or prohibition, including any prohibition against discrimination or harassment) to arbitration, in accordance with [California Code of Civil Procedure §§1280 through 1294.2. Either Employee or the Company may enforce the award of the arbitrator under Code of Civil Procedure §1285. Employee and the Company understand that they are waiving their rights to a jury trial.</p>
-          <p><u>Claims Covered By This Agreement.</u>This Agreement applies to all claims of any nature whatsoever that Employee and the Company may have against each other (collectively referred to as the "Claims"). The Claims covered by this Agreement include, but are not limited to: (1) all Claims relating to Employee's application for employment, employment, or separation from employment; (2) all Claims of discrimination, harassment, or retaliation based on age, sex, race, color, religion, national origin, disability, veteran status, or other legally protected classification; (3) all Claims of wrongful or retaliatory discharge; infliction of emotional distress; negligent hiring, retention, or supervision; defamation; invasion of privacy; fraud; conversion; and all breach of covenant of good faith and fair dealing; (4) all tort Claims, including negligence, negligence per se, or gross negligence (including Claims for personal or bodily injury, whether or not sustained on the job); (5) all contract Claims; (6)</p>
-          <p className="pageFoot">28</p>
+          <p className='my-2'>If Employee and the Company are unable to resolve a dispute relating to this Agreement through mediation, they shall submit any such dispute (whether based on contract, tort, or statutory duty or prohibition, including any prohibition against discrimination or harassment) to arbitration, in accordance with [California Code of Civil Procedure §§1280 through 1294.2. Either Employee or the Company may enforce the award of the arbitrator under Code of Civil Procedure §1285. Employee and the Company understand that they are waiving their rights to a jury trial.</p>
+          <p className='my-2'><u>Claims Covered By This Agreement.</u>This Agreement applies to all claims of any nature whatsoever that Employee and the Company may have against each other (collectively referred to as the "Claims"). The Claims covered by this Agreement include, but are not limited to: (1) all Claims relating to Employee's application for employment, employment, or separation from employment; (2) all Claims of discrimination, harassment, or retaliation based on age, sex, race, color, religion, national origin, disability, veteran status, or other legally protected classification; (3) all Claims of wrongful or retaliatory discharge; infliction of emotional distress; negligent hiring, retention, or supervision; defamation; invasion of privacy; fraud; conversion; and all breach of covenant of good faith and fair dealing; (4) all tort Claims, including negligence, negligence per se, or gross negligence (including Claims for personal or bodily injury, whether or not sustained on the job); (5) all contract Claims; (6)</p>
+
+          <p className='my-2'>all Claims relating to unpaid wages, overtime, commissions, bonuses, severance, vacation pay, sick pay, paid time off, or other compensation; (7) all Claims relating to the administration of or to the payment, denial, or discontinuation of benefits under any employee welfare or benefit plan maintained, sponsored, administered, or facilitated by Security Base Group , Inc.; (8) all Claims for violation of any law, statute, regulation or ordinance; and (9) all Claims arising out of or relating to this Agreement or any other Agreement between Employee and the Company.</p>
+
+          <p className="pageFoot my-2">24</p>
         </div>
 
-// Page 29
         <div className="pageSec p29">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <p>all Claims relating to unpaid wages, overtime, commissions, bonuses, severance, vacation pay, sick pay, paid time off, or other compensation; (7) all Claims relating to the administration of or to the payment, denial, or discontinuation of benefits under any employee welfare or benefit plan maintained, sponsored, administered, or facilitated by Security Base Group , Inc.; (8) all Claims for violation of any law, statute, regulation or ordinance; and (9) all Claims arising out of or relating to this Agreement or any other Agreement between Employee and the Company.</p>
-          <p><u>Claims Not Covered By Agreement.</u> Excluded from this Agreement are (1) administrative claims by Employee for unemployment compensation benefits and claims within the jurisdiction of the Workers' Compensation Appeals Board of California (except that this Agreement does apply to Claims for job-related injuries against an entity that is not my Employer and to Claims for an injury to or the death of Employee that are not within the jurisdiction of the Workers' Compensation Appeals Board of California; (2) all Claims for injunctive or other equitable relief; and (3) any criminal complaint or related criminal proceeding.</p>
-          <p>The party demanding arbitration shall submit a written claim to the other party, setting out the basis of the claim and proposing the name of an arbitrator. The responding party shall have thirty (30) days in which to respond to this demand in a written answer. If this response is not timely made, or if the responding party agrees with the person proposed as the arbitrator, then the person named by the demanding party shall serve as the arbitrator. If the responding party submits a written answer rejecting the proposed arbitrator then, unless Employee and the Company agree on an arbitrator, either party may apply to the superior court for the appointment of an arbitrator. The superior court shall propose five names. Employee or the Company may, within five days after receipt of the proposed names, strike two (2) names from the list. Thereafter, the court shall appoint as arbitrator a person whose name has not been struck from the list. The arbitrator shall have the power to enter a default award if a party fails to participate in the arbitration.</p>
-          <p>No one who has ever had any business, financial, family, or social relationship with either Employee or the Company shall serve as an arbitrator unless the related party informs the other party of the relationship and the other party consents in writing to the use of that arbitrator.</p>
-          <p>The arbitration shall take place in Los Angeles, California, at a time and place selected by the arbitrator. The arbitrator shall be empowered to establish a schedule for the proceedings which will further the interests of justice.</p>
-          <p>Each party shall be entitled to discovery of essential documents and witnesses, as determined by the arbitrator. The arbitrator may resolve any dispute over discovery as they would be resolved in civil litigation.</p>
-          <p>The arbitrator shall have the powers provided in California Code of Civil Procedure §§1282.2-1284.2.</p>
-          <p>The arbitrator shall also have the following powers:</p>
-          <ul>
+          <p className='my-2'><u>Claims Not Covered By Agreement.</u> Excluded from this Agreement are (1) administrative claims by Employee for unemployment compensation benefits and claims within the jurisdiction of the Workers' Compensation Appeals Board of California (except that this Agreement does apply to Claims for job-related injuries against an entity that is not my Employer and to Claims for an injury to or the death of Employee that are not within the jurisdiction of the Workers' Compensation Appeals Board of California; (2) all Claims for injunctive or other equitable relief; and (3) any criminal complaint or related criminal proceeding.</p>
+          <p className='my-2'>The party demanding arbitration shall submit a written claim to the other party, setting out the basis of the claim and proposing the name of an arbitrator. The responding party shall have thirty (30) days in which to respond to this demand in a written answer. If this response is not timely made, or if the responding party agrees with the person proposed as the arbitrator, then the person named by the demanding party shall serve as the arbitrator. If the responding party submits a written answer rejecting the proposed arbitrator then, unless Employee and the Company agree on an arbitrator, either party may apply to the superior court for the appointment of an arbitrator. The superior court shall propose five names. Employee or the Company may, within five days after receipt of the proposed names, strike two (2) names from the list. Thereafter, the court shall appoint as arbitrator a person whose name has not been struck from the list. The arbitrator shall have the power to enter a default award if a party fails to participate in the arbitration.</p>
+          <p className='my-2'>No one who has ever had any business, financial, family, or social relationship with either Employee or the Company shall serve as an arbitrator unless the related party informs the other party of the relationship and the other party consents in writing to the use of that arbitrator.</p>
+          <p className='my-2'>The arbitration shall take place in Los Angeles, California, at a time and place selected by the arbitrator. The arbitrator shall be empowered to establish a schedule for the proceedings which will further the interests of justice.</p>
+          <p className='my-2'>Each party shall be entitled to discovery of essential documents and witnesses, as determined by the arbitrator. The arbitrator may resolve any dispute over discovery as they would be resolved in civil litigation.</p>
+          <p className='my-2'>The arbitrator shall have the powers provided in California Code of Civil Procedure §§1282.2-1284.2.</p>
+          <p className='my-2'>The arbitrator shall also have the following powers:</p>
+          <ol type="a">
             <li>To issue subpoenas for the attendance of witnesses and subpoenas duces tecum for the production of books, records, documents, and other evidence;</li>
             <li>To order depositions to be used as evidence;</li>
             <li>Subject to the limitations on discovery enumerated above, to enforce the rights, remedies, procedures, duties, liabilities, and obligations of discovery as if the arbitration were a civil action before a California superior court;</li>
             <li>To conduct a hearing on the arbitrable issues;</li>
             <li>To administer oaths to parties and witnesses.</li>
-          </ul>
-          <p className="pageFoot">29</p>
+          </ol>
+          <p className="pageFoot">25</p>
         </div>
 
-// Page 30
         <div className="pageSec p30">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <p>Security Base Group, Inc. shall pay the arbitrator's expenses and fees, all meeting room charges, and any other expenses that would not have been incurred if the case were litigated in the judicial forum having jurisdiction over it. Unless otherwise ordered by the arbitrator, each party shall pay its own attorney fees, witness fees, and other expenses incurred by the party for his or her own benefit.</p>
-          <p>The arbitrator may award the prevailing party his or her expenses and fees of arbitration, including reasonable attorney fees and witness fees, in such proportion as the arbitrator decides.</p>
-          <p>By signing below, I agree to all of the terms and conditions described in this document. I also acknowledge and agree that I have executed this Acknowledgment voluntarily.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="mediationName" /> , have read and understand the Mediation/Arbitration agreement.</p>
+          <p className='my-2'>Security Base Group, Inc. shall pay the arbitrator's expenses and fees, all meeting room charges, and any other expenses that would not have been incurred if the case were litigated in the judicial forum having jurisdiction over it. Unless otherwise ordered by the arbitrator, each party shall pay its own attorney fees, witness fees, and other expenses incurred by the party for his or her own benefit.</p>
+          <p className='my-2'>The arbitrator may award the prevailing party his or her expenses and fees of arbitration, including reasonable attorney fees and witness fees, in such proportion as the arbitrator decides.</p>
+          <p className='my-2'>By signing below, I agree to all of the terms and conditions described in this document. I also acknowledge and agree that I have executed this Acknowledgment voluntarily.</p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="mediationName" /> , have read and understand the Mediation/Arbitration agreement.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -1950,18 +1979,22 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateMediation" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">30</p>
+
+          <h4 className="text-center fw-bold">OUTSIDE EMPLOYMENT POLICY</h4>
+
+          <p className='my-2'>The nature of Security Base Group, Inc.'s ("the Company") business requires the complete commitment of part-time and full-time Employees. An Employee needs rest and recuperative time in order to return to work and to safely and competently perform his or her job. Accordingly, outside jobs are discouraged.</p>
+          <p className='my-2'>Any Employee who desires to have a job in addition to his or her job with the Company will first discuss the appropriateness of that job with his or her supervisor.</p>
+          <p className='my-2'>The Employee agrees to provide the Company in writing, before commencing any outside job, a detailed description of the work to be performed and the hours of the proposed work. The Employee agrees that he or she will not work in any other job without first providing the above information.</p>
+
+          <p className="pageFoot">26</p>
         </div>
 
-// Page 31
         <div className="pageSec p31">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h4 className="text-center fw-bold">OUTSIDE EMPLOYMENT POLICY</h4>
-          <p>The nature of Security Base Group, Inc.'s ("the Company") business requires the complete commitment of part-time and full-time Employees. An Employee needs rest and recuperative time in order to return to work and to safely and competently perform his or her job. Accordingly, outside jobs are discouraged.</p>
-          <p>Any Employee who desires to have a job in addition to his or her job with the Company will first discuss the appropriateness of that job with his or her supervisor.</p>
-          <p>The Employee agrees to provide the Company in writing, before commencing any outside job, a detailed description of the work to be performed and the hours of the proposed work. The Employee agrees that he or she will not work in any other job without first providing the above information.</p>
-          <p>The Employee agrees that he or she will not engage in any other job which has the effect of interfering with his or her ability to safely and competently perform his or her job duties to the Company. In addition, the employee agrees that he or she will not engage in any outside job which is in direct conflict with the essential business of the Company, where the outside job would result in the material and substantial disruption of the Company's business.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="outsideName" /> , have read and understand the Outside Employment Policy.</p>
+
+
+          <p className='my-2'>The Employee agrees that he or she will not engage in any other job which has the effect of interfering with his or her ability to safely and competently perform his or her job duties to the Company. In addition, the employee agrees that he or she will not engage in any outside job which is in direct conflict with the essential business of the Company, where the outside job would result in the material and substantial disruption of the Company's business.</p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="outsideName" /> , have read and understand the Outside Employment Policy.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -1986,60 +2019,59 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateOutside" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">31</p>
-        </div>
 
-// Page 32
-        <div className="pageSec p32">
-          <h2 className="pageHead">Security Base Group, Inc.</h2>
-          <h4 className="text-center fw-bold">ON-DUTY MEAL BREAKS AND REST PERIOD AGREEMENT</h4>
-          <p>Based upon the nature of our work, I understand that nearly all of our job sites prevent security officers from being relieved of all duty during the meal period. Most posts consist of a four (4) to eight (8) hour shift with no "off the clock" lunch break. Therefore, consistent with California law, I understand that I am not to leave the site for lunch breaks, and I will be paid for all time worked during this "on-duty meal break" as none of our sites provide for a lunch break. I understand that I should plan to bring my own meal.</p>
-          <p>I have read and understand the above and agree to the on-duty meal break requirements. I understand that I am paid for all hours worked as a security officer including the meal break unless otherwise instructed. If I leave the site for any reason, I will not be paid for this time.</p>
-          <p>I also understand that I am required to take a ten-minute rest period every four hours of work or a major portion of four hours of work. I further understand that the rest period should be taken as close to the middle of each work period as possible. I will "Clock-Out" and Clock-In' each day that I work in a manner approved by the company.</p>
-          <p className="l_input">I acknowledge that I have read this agreement, understand it, and freely and voluntarily enter into it this <input className="b_input mb-0" id="onDutyDayName" /> day of <input className="b_input mb-0" id="onDutyDate" /> , 20 <input className="b_input mb-0" id="onDutyYear" /> , at <input className="b_input mb-0" id="onDutyLocation" /> , California.</p>
-          <div className="row">
-            <div className="col-sm-6">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Employee Signature</div>
+          <div className="p32">
+            <h4 className="text-center fw-bold">ON-DUTY MEAL BREAKS AND REST PERIOD AGREEMENT</h4>
+            <p className='my-2'>Based upon the nature of our work, I understand that nearly all of our job sites prevent security officers from being relieved of all duty during the meal period. Most posts consist of a four (4) to eight (8) hour shift with no "off the clock" lunch break. Therefore, consistent with California law, I understand that I am not to leave the site for lunch breaks, and I will be paid for all time worked during this "on-duty meal break" as none of our sites provide for a lunch break. I understand that I should plan to bring my own meal.</p>
+            <p className='my-2'>I have read and understand the above and agree to the on-duty meal break requirements. I understand that I am paid for all hours worked as a security officer including the meal break unless otherwise instructed. If I leave the site for any reason, I will not be paid for this time.</p>
+            <p className='my-2'>I also understand that I am required to take a ten-minute rest period every four hours of work or a major portion of four hours of work. I further understand that the rest period should be taken as close to the middle of each work period as possible. I will "Clock-Out" and Clock-In' each day that I work in a manner approved by the company.</p>
+            <p className="l_input my-4">I acknowledge that I have read this agreement, understand it, and freely and voluntarily enter into it this <input className="b_input mb-0" id="onDutyDayName" /> day of <input className="b_input mb-0" id="onDutyDate" /> , 20 <input className="b_input mb-0" id="onDutyYear" /> , at <input className="b_input mb-0" id="onDutyLocation" /> , California.</p>
+            <div className="row">
+              <div className="col-sm-6">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Employee Signature</div>
+                </div>
+              </div>
+              <div className="col-sm-6">
+                <div className="signature-wrapper">
+                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <button type="button" className="clear-signature">Clear</button>
+                  <div className="signature-label">Witness Signature</div>
+                </div>
               </div>
             </div>
-            <div className="col-sm-6">
-              <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
-                <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Witness Signature</div>
+            <div className="row">
+              <div className="col-sm-6">
+                <p className="l_input"><input className="b_input mb-0" id="employeeDateOnDuty" /><br />Date</p>
+              </div>
+              <div className="col-sm-6">
+                <p className="l_input"><input className="b_input mb-0" id="witnessDateOnDuty" /><br />Date</p>
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-sm-6">
-              <p className="l_input"><input className="b_input mb-0" id="employeeDateOnDuty" /><br />Date</p>
-            </div>
-            <div className="col-sm-6">
-              <p className="l_input"><input className="b_input mb-0" id="witnessDateOnDuty" /><br />Date</p>
-            </div>
-          </div>
-          <p className="pageFoot">32</p>
+
+          <p className="pageFoot">27</p>
         </div>
 
-// Page 33
+
+
         <div className="pageSec p33">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">UNIFORM POLICY/UNIFORM DEPOSIT</h4>
-          <p className="l_input">Name: <input className="b_input mb-0" id="uniformName" /></p>
-          <p className="l_input">Date: <input className="b_input mb-0" id="uniformDate" /></p>
-          <p className="l_input">Social Security #: <input className="b_input mb-0" id="uniformSecurity" /></p>
-          <p className="l_input">Division: <input className="b_input mb-0" id="uniformDivision" /></p>
-          <p className="l_input">In consideration of the advance payment made by Security Base Group, Inc. for employee uniforms, the undersigned, <input className="b_input mb-0" id="uniformEmployeeName" /> (Employee), promises to pay Security Base Group, Inc. a deposit in the sum of $200.00. The deposit shall be payable by a payroll deduction at the rate of fifty dollars ($50.00) per payday commencing with the next payday and continuing until the entire balance has been satisfied.</p>
+          <p className="l_input my-2">Name: <input className="b_input mb-0" id="uniformName" /></p>
+          <p className="l_input my-2">Date: <input className="b_input mb-0" id="uniformDate" /></p>
+          <p className="l_input my-2">Social Security #: <input className="b_input mb-0" id="uniformSecurity" /></p>
+          <p className="l_input my-2">Division: <input className="b_input mb-0" id="uniformDivision" /></p>
+          <p className="l_input my-2">In consideration of the advance payment made by Security Base Group, Inc. for employee uniforms, the undersigned, <input className="b_input mb-0" id="uniformEmployeeName" /> (Employee), promises to pay Security Base Group, Inc. a deposit in the sum of $200.00. The deposit shall be payable by a payroll deduction at the rate of fifty dollars ($50.00) per payday commencing with the next payday and continuing until the entire balance has been satisfied.</p>
           <p>Upon termination of my employment, I agree to return all uniforms issued within five (5) calendar days. The amount deposited will be refunded to me within thirty (30) calendar days by Security Base Group, Inc. In the event that any required or issued uniform item <b>is not returned, returned unwashed or is damaged,</b> I will be liable for the cost(s) thereof and such costs will be deducted from my deposit refund.</p>
           <p>If uniforms are not returned, Security Base Group, Inc. is authorized to enforce collection proceedings necessary to retrieve the full value of the uniforms.</p>
           <p>I acknowledge that deposits will be refunded only upon Security Base Group, Inc.'s receipt of an employee's uniform.</p>
           <p>This note shall be construed and enforced according to the laws of the State of California.</p>
           <p>If payment of the indebtedness evidenced by this note, or any part thereof, shall not be made when due, the employee hereby authorizes and empowers any attorney or any court of record within the United States of America to appear for the employee in any court, or before any clerk thereof, and waive the issue and service of process and confess judgment against the employee in favor of Security Base Group, Inc. for the amount then due thereon, the costs of suit, reasonable attorney's fees and reasonable related expenses, hereby waiving and releasing all rights of exemption, appeal, and stay of execution.</p>
           <p>Security Base Group, Inc. provides you with all required uniform items except for black shoes. It is your responsibility to provide clean, polished black shoes. Black tennis shoes or any shoe other than a polished, black dress shoe is strictly prohibited. Failure to wear the proper shoe-wear and uniform will result in disciplinary action.</p>
-          <p className="l_input">I, <input className="b_input mb-0" id="uniformReadName" /> , have read and understand the Uniform Policy, Promissory Note, and Uniform Deposit.</p>
+          <p className="l_input my-4">I, <input className="b_input mb-0" id="uniformReadName" /> , have read and understand the Uniform Policy, Promissory Note, and Uniform Deposit.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -2064,15 +2096,14 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="witnessDateUniform" /><br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">33</p>
+          <p className="pageFoot">28</p>
         </div>
 
-// Page 34
         <div className="pageSec p34">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">PROMISSORY NOTE</h4>
-          <p className="l_input">I, <input className="b_input mb-0" id="promAgreeName" /> , agree that at the end of my employment with <b>Security Base Group Inc.</b>, I Will Return all uniform items, pager and any other special equipment loaned to me by <b>Security Base Group Inc.</b>.</p>
-          <p>I also understand that if any items are not returned within a one-week time period after the end of my employment I will be fully, financially responsible for their replacement at the current market rate.</p>
+          <p className="l_input my-2">I, <input className="b_input mb-0" id="promAgreeName" /> , agree that at the end of my employment with <b>Security Base Group Inc.</b>, I Will Return all uniform items, pager and any other special equipment loaned to me by <b>Security Base Group Inc.</b>.</p>
+          <p className='my-4'>I also understand that if any items are not returned within a one-week time period after the end of my employment I will be fully, financially responsible for their replacement at the current market rate.</p>
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
@@ -2086,13 +2117,13 @@ const EmployeeRecord = () => {
             </div>
           </div>
           <h5 className="fw-bold text-center my-3"><u>UNIFORM ISSUE / AUTHORIZATION TO WITHHOLD FINAL PAYCHECK</u></h5>
-          <div className="row">
-            <div className="col-sm-6"><p className="l_input">NAME: <input className="b_input mb-0" id="uniformIssueName" /></p></div>
-            <div className="col-sm-6"><p className="l_input">EMP. / SSN#: <input className="b_input mb-0" id="uniformIssueSSN" /></p></div>
-            <div className="col-sm-6"><p className="l_input">ISSUE DATE: <input className="b_input mb-0" id="uniformIssueDate" /></p></div>
-            <div className="col-sm-6"><p className="l_input">RETURN DATE: <input className="b_input mb-0" id="uniformReturnDate" /></p></div>
-            <div className="col-sm-6"><p className="l_input">ISSUED BY: <input className="b_input mb-0" id="uniformIssuedBy" /></p></div>
-            <div className="col-sm-6"><p className="l_input">RECEIVED BY: <input className="b_input mb-0" id="uniformReceivedBy" /></p></div>
+          <div className="row my-4">
+            <div className="col-sm-6 mb-2"><p className="l_input">NAME: <input className="b_input mb-0" id="uniformIssueName" /></p></div>
+            <div className="col-sm-6 mb-2"><p className="l_input">EMP. / SSN#: <input className="b_input mb-0" id="uniformIssueSSN" /></p></div>
+            <div className="col-sm-6 mb-2"><p className="l_input">ISSUE DATE: <input className="b_input mb-0" id="uniformIssueDate" /></p></div>
+            <div className="col-sm-6 mb-2"><p className="l_input">RETURN DATE: <input className="b_input mb-0" id="uniformReturnDate" /></p></div>
+            <div className="col-sm-6 mb-2"><p className="l_input">ISSUED BY: <input className="b_input mb-0" id="uniformIssuedBy" /></p></div>
+            <div className="col-sm-6 mb-2"><p className="l_input">RECEIVED BY: <input className="b_input mb-0" id="uniformReceivedBy" /></p></div>
           </div>
           <table className="table table-bordered preTableTwo">
             <thead>
@@ -2108,90 +2139,90 @@ const EmployeeRecord = () => {
             <tbody>
               <tr>
                 <td>Shirt(s)</td>
-                <td><input className="w-100 mb-0" id="shirtColor" /></td>
-                <td><input className="w-100 mb-0" id="shirtSize" /></td>
-                <td><input className="w-100 mb-0" id="shirtCondition" /></td>
-                <td><input className="w-100 mb-0" id="shirtNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="shirtNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="shirtColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="shirtSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="shirtCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="shirtNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="shirtNumberReturn" /></td>
               </tr>
               <tr>
-                <td>Jacket or Rain Coat</td>
-                <td><input className="w-100 mb-0" id="jacketColor" /></td>
-                <td><input className="w-100 mb-0" id="jacketSize" /></td>
-                <td><input className="w-100 mb-0" id="jacketCondition" /></td>
-                <td><input className="w-100 mb-0" id="jacketNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="jacketNumberReturn" /></td>
+                <td className='text-nowrap'>Jacket or Rain Coat</td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="jacketColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="jacketSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="jacketCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="jacketNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="jacketNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Pants</td>
-                <td><input className="w-100 mb-0" id="pantsColor" /></td>
-                <td><input className="w-100 mb-0" id="pantsSize" /></td>
-                <td><input className="w-100 mb-0" id="pantsCondition" /></td>
-                <td><input className="w-100 mb-0" id="pantsNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="pantsNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="pantsColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="pantsSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="pantsCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="pantsNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="pantsNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Hat / Cap</td>
-                <td><input className="w-100 mb-0" id="hatColor" /></td>
-                <td><input className="w-100 mb-0" id="hatSize" /></td>
-                <td><input className="w-100 mb-0" id="hatCondition" /></td>
-                <td><input className="w-100 mb-0" id="hatNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="hatNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="hatColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="hatSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="hatCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="hatNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="hatNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Tie</td>
-                <td><input className="w-100 mb-0" id="tieColor" /></td>
-                <td><input className="w-100 mb-0" id="tieSize" /></td>
-                <td><input className="w-100 mb-0" id="tieCondition" /></td>
-                <td><input className="w-100 mb-0" id="tieNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="tieNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="tieColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="tieSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="tieCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="tieNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="tieNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Belt</td>
-                <td><input className="w-100 mb-0" id="beltColor" /></td>
-                <td><input className="w-100 mb-0" id="beltSize" /></td>
-                <td><input className="w-100 mb-0" id="beltCondition" /></td>
-                <td><input className="w-100 mb-0" id="beltNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="beltNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="beltColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="beltSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="beltCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="beltNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="beltNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Badge</td>
-                <td><input className="w-100 mb-0" id="badgeColor" /></td>
-                <td><input className="w-100 mb-0" id="badgeSize" /></td>
-                <td><input className="w-100 mb-0" id="badgeCondition" /></td>
-                <td><input className="w-100 mb-0" id="badgeNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="badgeNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="badgeColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="badgeSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="badgeCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="badgeNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="badgeNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Flashlight</td>
-                <td><input className="w-100 mb-0" id="flashlightColor" /></td>
-                <td><input className="w-100 mb-0" id="flashlightSize" /></td>
-                <td><input className="w-100 mb-0" id="flashlightCondition" /></td>
-                <td><input className="w-100 mb-0" id="flashlightNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="flashlightNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="flashlightColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="flashlightSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="flashlightCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="flashlightNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="flashlightNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Radio/Pager</td>
-                <td><input className="w-100 mb-0" id="radioColor" /></td>
-                <td><input className="w-100 mb-0" id="radioSize" /></td>
-                <td><input className="w-100 mb-0" id="radioCondition" /></td>
-                <td><input className="w-100 mb-0" id="radioNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="radioNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="radioColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="radioSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="radioCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="radioNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="radioNumberReturn" /></td>
               </tr>
               <tr>
                 <td>Other Equipment</td>
-                <td><input className="w-100 mb-0" id="otherColor" /></td>
-                <td><input className="w-100 mb-0" id="otherSize" /></td>
-                <td><input className="w-100 mb-0" id="otherCondition" /></td>
-                <td><input className="w-100 mb-0" id="otherNumberIssue" /></td>
-                <td><input className="w-100 mb-0" id="otherNumberReturn" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherColor" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherSize" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherCondition" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherNumberIssue" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherNumberReturn" /></td>
               </tr>
             </tbody>
           </table>
-          <p>I understand that I shall be charged a deposit of Two Hundred Dollars ($200.00) towards any and all uniforms and/or equipment issued to me by Security Base Group, Inc. Furthermore, I understand that by signing for and taking the above uniforms and/or equipment into my possession. I shall be completely responsible for the upkeep, cleaning and care of these items. I also understand that I am fully responsible for any damages that may occur to any of the uniforms and/or equipment issued to me, and that I shall be responsible for the cost of replacing any damaged item or items issued to me beyond the normal wear of the uniforms and any normal mechanical or technical wear of the equipment.</p>
-          <p>I understand that I should not dry clean or have any part of the uniform professionally laundered. I understand that the uniform is designed to be washed normally with other clothes and either tumble- or drip-dried only. I understand that if tumble dried, I should carefully remove the uniform from the drier while hot or warm and immediately hang it on a clothes hanger to minimize wrinkles.</p>
-          <p>Furthermore, upon the termination of my employment, whether voluntary or involuntary, I agree to return, including but not limited to, all company-issued uniforms, security-related equipment, automobiles, cellular phones, pagers, company documents and training manuals issued to me. I understand that in lieu of said deposit and by signing for the above uniforms and/or equipment, I agree to the terms of this issuance agreement and authorize Security Base Group, Inc. to withhold my deposit and deduct from my paycheck the value of all company issued uniforms and/or equipment until they are returned in satisfactory condition, as described above (uniform items must be washed upon return).</p>
-          <div className="row">
+          <p className='my-2'>I understand that I shall be charged a deposit of Two Hundred Dollars ($200.00) towards any and all uniforms and/or equipment issued to me by Security Base Group, Inc. Furthermore, I understand that by signing for and taking the above uniforms and/or equipment into my possession. I shall be completely responsible for the upkeep, cleaning and care of these items. I also understand that I am fully responsible for any damages that may occur to any of the uniforms and/or equipment issued to me, and that I shall be responsible for the cost of replacing any damaged item or items issued to me beyond the normal wear of the uniforms and any normal mechanical or technical wear of the equipment.</p>
+          <p className='my-2'>I understand that I should not dry clean or have any part of the uniform professionally laundered. I understand that the uniform is designed to be washed normally with other clothes and either tumble- or drip-dried only. I understand that if tumble dried, I should carefully remove the uniform from the drier while hot or warm and immediately hang it on a clothes hanger to minimize wrinkles.</p>
+          <p className='my-2'>Furthermore, upon the termination of my employment, whether voluntary or involuntary, I agree to return, including but not limited to, all company-issued uniforms, security-related equipment, automobiles, cellular phones, pagers, company documents and training manuals issued to me. I understand that in lieu of said deposit and by signing for the above uniforms and/or equipment, I agree to the terms of this issuance agreement and authorize Security Base Group, Inc. to withhold my deposit and deduct from my paycheck the value of all company issued uniforms and/or equipment until they are returned in satisfactory condition, as described above (uniform items must be washed upon return).</p>
+          <div className="row my-4">
             <div className="col-sm-6">
               <div className="signature-wrapper">
                 <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
@@ -2203,18 +2234,17 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="issuedDate" /> <br />Date</p>
             </div>
           </div>
-          <p className="pageFoot">34</p>
+          <p className="pageFoot">29</p>
         </div>
 
-// Page 35
         <div className="pageSec p35">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">Illegal Detention</h4>
-          <p>If you work in our Retail environments, Please take note of the following:</p>
-          <p>DO NOT ATTEMPT TO DETAIN A SHOPLIFTER.</p>
-          <p>In your Post Orders it specifically states that you are not there to intervene with shoplifters. Should you decide to detain somebody, you will be terminated immediately. In addition, Security Base Group, Inc. is indemnified from ANY act you commit related to detention, and you agree to accept all liability resulting from violating this policy.</p>
+          <p className='my-2'>If you work in our Retail environments, Please take note of the following:</p>
+          <p className='my-2 fs-6'>DO NOT ATTEMPT TO DETAIN A SHOPLIFTER.</p>
+          <p className='my-2'>In your Post Orders it specifically states that you are not there to intervene with shoplifters. Should you decide to detain somebody, you will be terminated immediately. In addition, Security Base Group, Inc. is indemnified from ANY act you commit related to detention, and you agree to accept all liability resulting from violating this policy.</p>
           <p>I AGREE TO ASSUME ALL RISKS OF LOSS OR DAMAGE AS A RESULT OF DETENTION AND WAIVE MY RIGHT OF RECOVERY AGAINST SECURITY BASE GROUP, INC. FOR ANY SUCH LOSS OR DAMAGE HOWEVER CAUSED.</p>
-          <div className="row">
+          <div className="row my-4">
             <div className="col-sm-6">
               <div className="signature-wrapper">
                 <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
@@ -2229,101 +2259,101 @@ const EmployeeRecord = () => {
               <p className="l_input"><input className="b_input mb-0" id="illegalWitness" /> <br />Witness</p>
             </div>
           </div>
-          <p className="pageFoot">35</p>
+          <p className="pageFoot">30</p>
         </div>
 
-// Page 36
         <div className="pageSec p36">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">CHARACTERISTICS OF A GOOD REPORT</h4>
-          <p>The majority of reports officers complete are preliminary investigations of crimes. A successful follow-up investigation depends in part on field officers' ability to write detailed, complete and accurate reports.</p>
-          <p>Characteristics of a Good Report Include:</p>
-          <p><b>Please Initial Next to each Item </b></p>
-          <p className="mb-0 fw-bold"><u>ACCURATE:</u></p>
-          <p>Accuracy in a police report is absolutely essential. The facts of the incident must be reported correctly and exactly as they happened. An inaccurate report can hinder an investigation and result in a failure to apprehend the perpetrator, or worse, cause an innocent person to be arrested. Inaccurate reports give defense attorneys grounds for impeaching your testimony and those of other witnesses. <b>Initial </b><input className="b_input mb-0" id="p36Initial1" /></p>
-          <p className="mb-0 fw-bold"><u>CLEAR:</u></p>
-          <p>The report should be written in a clear and logical manner, leaving no doubt in the reader's mind. Avoid unfamiliar words and complex sentence structure. Assume that the report will be read by jurors. <b>Initial </b><input className="b_input mb-0" id="p36Initial2" /></p>
-          <p className="mb-0 fw-bold"><u>COMPLETE:</u></p>
-          <p>The report should include <b>who, what, where, when, why,</b> and <b>how</b> as best as possible to assist follow up investigators. Suspect descriptions are very important. Crime reports must include the "who, what, where, why, when, and how" of the crime and the evidence. <b>Initial </b><input className="b_input mb-0" id="p36Initial3" /></p>
-          <p className="mb-0 fw-bold"><u>CONCISE:</u></p>
-          <p>The report should be as short as possible while including all necessary information, but does not leave out important and/or related facts or information for the sake of keeping the report short. <b>Initial </b><input className="b_input mb-0" id="p36Initial4" /></p>
-          <p className="mb-0 fw-bold"><u>CHRONOLOGICAL:</u></p>
-          <p>There are two chronological orders, (1) the order of the incident and (2) the order of the officer's investigation. Your report should detail what you did, in chronological order of your investigation. Chronological order is important when others review your report to make sure you have complied with search and seizure rules and other laws at each step in your investigation. Additionally, several months or years later when you are called to testify, your report will refresh your memory as to how you did your investigation. <b>Initial </b><input className="b_input mb-0" id="p36Initial5" /></p>
-          <p className="mb-0 fw-bold"><u>FACTUAL:</u></p>
-          <p>A fact is something that can be verified according to an established standard of evaluation. All opinions and conclusions must be supported by and be based on the facts and labeled as opinions. <b>Initial </b><input className="b_input mb-0" id="p36Initial6" /></p>
-          <p className="mb-0 fw-bold"><u>OBJECTIVE:</u></p>
-          <p>Remember there are two sides to every story. Reports must not be swayed by the author's emotions, prejudices or personal opinions. <b>Initial </b><input className="b_input mb-0" id="p36Initial7" /></p>
-          <p className="pageFoot">36</p>
+          <p className='my-2'>The majority of reports officers complete are preliminary investigations of crimes. A successful follow-up investigation depends in part on field officers' ability to write detailed, complete and accurate reports.</p>
+          <p className='my-2'>Characteristics of a Good Report Include:</p>
+          <p className='my-2'><b>Please Initial Next to each Item </b></p>
+          <p className="mb-0 fw-bold my-2"><u>ACCURATE:</u></p>
+          <p className='my-2'>Accuracy in a police report is absolutely essential. The facts of the incident must be reported correctly and exactly as they happened. An inaccurate report can hinder an investigation and result in a failure to apprehend the perpetrator, or worse, cause an innocent person to be arrested. Inaccurate reports give defense attorneys grounds for impeaching your testimony and those of other witnesses. <b>Initial </b><input className="b_input mb-0" id="p36Initial1" /></p>
+          <p className="mb-0 fw-bold my-2"><u>CLEAR:</u></p>
+          <p className='my-2'>The report should be written in a clear and logical manner, leaving no doubt in the reader's mind. Avoid unfamiliar words and complex sentence structure. Assume that the report will be read by jurors. <b>Initial </b><input className="b_input mb-0" id="p36Initial2" /></p>
+          <p className="mb-0 fw-bold my-2"><u>COMPLETE:</u></p>
+          <p className='my-2'>The report should include <b>who, what, where, when, why,</b> and <b>how</b> as best as possible to assist follow up investigators. Suspect descriptions are very important. Crime reports must include the "who, what, where, why, when, and how" of the crime and the evidence. <b>Initial </b><input className="b_input mb-0" id="p36Initial3" /></p>
+          <p className="mb-0 fw-bold my-2"><u>CONCISE:</u></p>
+          <p className='my-2'>The report should be as short as possible while including all necessary information, but does not leave out important and/or related facts or information for the sake of keeping the report short. <b>Initial </b><input className="b_input mb-0" id="p36Initial4" /></p>
+          <p className="mb-0 fw-bold my-2"><u>CHRONOLOGICAL:</u></p>
+          <p className='my-2'>There are two chronological orders, (1) the order of the incident and (2) the order of the officer's investigation. Your report should detail what you did, in chronological order of your investigation. Chronological order is important when others review your report to make sure you have complied with search and seizure rules and other laws at each step in your investigation. Additionally, several months or years later when you are called to testify, your report will refresh your memory as to how you did your investigation. <b>Initial </b><input className="b_input mb-0" id="p36Initial5" /></p>
+          <p className="mb-0 fw-bold my-2"><u>FACTUAL:</u></p>
+          <p className='my-2'>A fact is something that can be verified according to an established standard of evaluation. All opinions and conclusions must be supported by and be based on the facts and labeled as opinions. <b>Initial </b><input className="b_input mb-0" id="p36Initial6" /></p>
+          <p className="mb-0 fw-bold my-2"><u>OBJECTIVE:</u></p>
+          <p className='my-2'>Remember there are two sides to every story. Reports must not be swayed by the author's emotions, prejudices or personal opinions. <b>Initial </b><input className="b_input mb-0" id="p36Initial7" /></p>
+          <p className="pageFoot">31</p>
         </div>
 
-// Page 37
         <div className="pageSec p37">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="mb-0 fw-bold"><u>REPORT STRUCTURE::</u></p>
-          <p>Just as uniform suspect descriptions are important for accuracy and quick broadcast to other officers, a uniform, structured crime or incident report is easier for the reader to follow, understand, and find information from. <b>Initial </b><input className="b_input mb-0" id="p37Initial1" /></p>
-          <p><b>PARTS OF A REPORT:</b></p>
-          <ol>
+          <p>Just as uniform suspect descriptions are important for accuracy and quick broadcast to other officers, a uniform, structured crime or incident report is easier for the reader to follow, understand, and find information from. <br /> <b>Initial </b><input className="b_input mb-0" id="p37Initial1" /></p>
+          <p className='mt-4'><b>PARTS OF A REPORT:</b></p>
+          <ul>
             <li><b>FACE PAGE AND PERSONS INVOLVED:</b> Identifies the incident location (jurisdiction), time, and persons involved. Most agencies and organizations have pre-printed face page forms. It is important that all victims and witnesses are listed accurately and completely to save valuable time in the follow-up investigation. Obtain home, work, and cell phone numbers of all parties if possible.</li>
             <li><b>EVIDENCE:</b> List all evidence related to the incident.</li>
             <li><b>PROPERTY INVOLVED:</b> List all property involved; stolen, recovered, damaged, etc.</li>
             <li><b>SUSPECT AND VEHICLE DESCRIPTIONS:</b> List all suspects and vehicles. If you have multiple witnesses, you may create a description based on each person's description, by gathering details from the witnesses; however, be sure to indicate that in the description and include each witness's own description (facts) in your narrative.</li>
             <li><b>NARRATIVE:</b> This is where you write about your investigation in chronological order.</li>
-          </ol>
-          <p>NOTE: Most agencies use "narrative" sheets for evidence, property, and suspects, with each section labeled.</p>
+          </ul>
+
+          <p className='my-2'>NOTE: Most agencies use "narrative" sheets for evidence, property, and suspects, with each section labeled.</p>
+
           <p className="fw-bold mb-0"><u>SUSPECT DESCRIPTIONS:</u></p>
           <p>Suspect descriptions are very important to solving a case. Also, it is important that suspect descriptions are uniform and follow a set framework. Complete suspect descriptions can be quickly communicated to other officers because the officers expect the descriptions to follow a set order. With practice, the framework becomes natural. Another benefit to familiarization with the framework is that if you follow it, you will remember to get each detail from your victims and witnesses. It is also important if the witness has seen the suspect before, and if the suspect may be injured, because this will assist the authorities in finding them.</p>
-          <p>The basic structure is: <b>SUSPECT- CLOTHING- VEHICLE-WEAPONS</b></p>
+
+          <p className='my-3'>The basic structure is: <b>SUSPECT- CLOTHING- VEHICLE-WEAPONS</b></p>
+
           <p className="fw-bold mb-0"><u>SUSPECT:</u></p>
           <ul>
             <li>Race</li><li>Age</li><li>Height</li><li>Weight</li><li>Build (thin, fat, chunky, muscular, etc.)</li><li>Hair (color, style and length)</li><li>Eyes (color and size, or eye wear)</li><li>Mustache or Beard (thin, bushy, patchy, goatee, 2-days growth etc.)</li><li>Complexion (dark, light, acne)</li><li>Voice (speech pattern, accents and language spoken)</li><li>Tattoos, Scars, Marks, Deformities, and oddities (teeth, nose, limps, etc.)</li>
           </ul>
-          <p className="pageFoot">37</p>
+          <p className="pageFoot">32</p>
         </div>
 
-// Page 38
         <div className="pageSec p38">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="fw-bold mb-0"><u>CLOTHING:</u></p>
           <p>Describe from top to bottom, inside and out. Clothing color is important for officers. The styles and types of material are equally important.</p>
-          <h6><u>VEHICLE THEFT LAWS:</u></h6>
-          <ol className="pageUl">
-            <li><p className="m-0">Auto Theft (A)</p><p className="m-0">CPC 487.3, CVC 10851</p></li>
-            <li><p className="m-0">Joy Riding</p><p className="m-0">CPC 499 (B)</p></li>
-            <li><p className="m-0">Vehicle Tampering</p><p className="m-0">CVC 10852</p></li>
+          <h6 className='my-2'><u>VEHICLE THEFT LAWS:</u></h6>
+          <ol className='pageUl'>
+            <li><p className="m-0">1. Auto Theft (A)</p><p className="m-0">CPC 487.3, CVC 10851</p></li>
+            <li><p className="m-0">2. Joy Riding</p><p className="m-0">CPC 499 (B)</p></li>
+            <li><p className="m-0">3. Vehicle Tampering</p><p className="m-0">CVC 10852</p></li>
           </ol>
           <h6><u>TRAFFIC LAWS</u></h6>
           <ol className="pageUl">
-            <li><p className="m-0">Hit and Run Misdemeanor</p><p className="m-0">CVC 20002 (A)</p></li>
-            <li><p className="m-0">Hit and Run Felony</p><p className="m-0">CVC 20001 (A)</p></li>
+            <li><p className="m-0">1. Hit and Run Misdemeanor</p><p className="m-0">CVC 20002 (A)</p></li>
+            <li><p className="m-0">2. Hit and Run Felony</p><p className="m-0">CVC 20001 (A)</p></li>
           </ol>
           <h6><u>ASSAULT AND BATTERY LAWS</u></h6>
           <ol className="pageUl">
-            <li><p className="m-0">Assault</p><p className="m-0">CPC 240</p></li>
-            <li><p className="m-0">Battery</p><p className="m-0">CPC 242</p></li>
-            <li><p className="m-0">Assault with Deadly Weapon</p><p className="m-0">CPC 245</p></li>
-            <li><p className="m-0">Concealed Firearm in Public</p><p className="m-0">CPC 12025 (A)</p></li>
-            <li><p className="m-0">Loaded Firearm in Public</p><p className="m-0">CPC 12031 (A)</p></li>
-            <li><p className="m-0">Brandishing Weapon</p><p className="m-0">CPC 417</p></li>
-            <li><p className="m-0">Displaying Replica Firearm</p><p className="m-0">CPC 417.2</p></li>
-            <li><p className="m-0">Shooting at Inhabited Building</p><p className="m-0">CPC 246</p></li>
-            <li><p className="m-0">Negligent Discharge Concealable</p><p className="m-0">CPC 246.3</p></li>
-            <li><p className="m-0">Minor Possessing Concealable Firearm or Live Ammunition</p><p className="m-0">CPC 12101</p></li>
+            <li><p className="m-0">1. Assault</p><p className="m-0">CPC 240</p></li>
+            <li><p className="m-0">2. Battery</p><p className="m-0">CPC 242</p></li>
+            <li><p className="m-0">3. Assault with Deadly Weapon</p><p className="m-0">CPC 245</p></li>
+            <li><p className="m-0">4. Concealed Firearm in Public</p><p className="m-0">CPC 12025 (A)</p></li>
+            <li><p className="m-0">5. Loaded Firearm in Public</p><p className="m-0">CPC 12031 (A)</p></li>
+            <li><p className="m-0">6. Brandishing Weapon</p><p className="m-0">CPC 417</p></li>
+            <li><p className="m-0">7. Displaying Replica Firearm</p><p className="m-0">CPC 417.2</p></li>
+            <li><p className="m-0">8. Shooting at Inhabited Building</p><p className="m-0">CPC 246</p></li>
+            <li><p className="m-0">9. Negligent Discharge Concealable</p><p className="m-0">CPC 246.3</p></li>
+            <li><p className="m-0">10. Minor Possessing Concealable Firearm or Live Ammunition</p><p className="m-0">CPC 12101</p></li>
           </ol>
           <h6><u>DRUGS AND CONTROLLED SUBSTANCES</u></h6>
           <ol className="pageUl">
-            <li><p className="m-0">Possession of Controlled Substance (cocaine, heroin)</p><p className="m-0">H & S 11350 (A)</p></li>
-            <li><p className="m-0">Possession of Controlled Substance (amphetamine)</p><p className="m-0">H & S 11377 (A)</p></li>
-            <li><p className="m-0">Possession of Marijuana</p><p className="m-0">H & S 11357</p></li>
-            <li><p className="m-0">Less than one ounce</p><p className="m-0">H & S 11357 (B)</p></li>
-            <li><p className="m-0">Under the Influence of Drugs</p><p className="m-0">H & S 11550 (B)</p></li>
-            <li><p className="m-0">Possession or Under the Influence of Toluene</p><p className="m-0">CPC 381</p></li>
-            <li><p className="m-0">Possession of Paraphernalia</p><p className="m-0">H & S 11364</p></li>
-            <li><p className="m-0">Possession of Hypodermic Syringe</p><p className="m-0">B & P 4149</p></li>
+            <li><p className="m-0">1. Possession of Controlled Substance (cocaine, heroin)</p><p className="m-0">H & S 11350 (A)</p></li>
+            <li><p className="m-0">2. Possession of Controlled Substance (amphetamine)</p><p className="m-0">H & S 11377 (A)</p></li>
+            <li><p className="m-0">3. Possession of Marijuana</p><p className="m-0">H & S 11357</p></li>
+            <li><p className="m-0">a. Less than one ounce</p><p className="m-0">H & S 11357 (B)</p></li>
+            <li><p className="m-0">4. Under the Influence of Drugs</p><p className="m-0">H & S 11550 (B)</p></li>
+            <li><p className="m-0">5. Possession or Under the Influence of Toluene</p><p className="m-0">CPC 381</p></li>
+            <li><p className="m-0">6. Possession of Paraphernalia</p><p className="m-0">H & S 11364</p></li>
+            <li><p className="m-0">7. Possession of Hypodermic Syringe</p><p className="m-0">B & P 4149</p></li>
           </ol>
-          <p className="pageFoot">38</p>
+          <p className="pageFoot">33</p>
         </div>
 
-// Page 39
         <div className="pageSec p39">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center mb-3">DAILY ACTIVITY REPORT/ INCIDENT REPORT</h4>
@@ -2350,7 +2380,401 @@ const EmployeeRecord = () => {
           </div>
           <p>TOTAL: <input className="b_input mb-0" id="total" /></p>
           <p className="fw-bold"><u><em>APPLICANT TOTAL SCORING MUST BE ABOVE 14</em></u></p>
-          <p className="pageFoot">39</p>
+          <p className="pageFoot">34</p>
+        </div>
+
+        <div className="pageSec p40">
+          <h2 className="pageHead">Security Base Group, Inc.</h2>
+          <h4 className="fw-bold text-center mb-3">OFFICER'S DAILY ACTIVITY REPORT</h4>
+          <p className="text-center mb-3"><em>(PRINT OR TYPE ONLY)</em></p>
+
+          <div className="row mb-3">
+            <div className="col-sm-4">
+              <p className="l_input">DATE: <input className="b_input mb-0" id="dailyReportDate" /></p>
+            </div>
+            <div className="col-sm-8">
+              <p className="l_input">SHIFT: FROM <input className="b_input mb-0" id="dailyReportShiftFrom" /> TO <input className="b_input mb-0" id="dailyReportShiftTo" /></p>
+            </div>
+          </div>
+
+          <p className="l_input mb-3">CLIENT: <input className="b_input mb-0 w-75" id="dailyReportClient" /></p>
+
+          <table className="table table-bordered incident-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>ACTIVITY "Always Include Who-What-Where-When-Why-How"</th>
+                <th colSpan="3" className="text-center">OBSERVATIONS</th>
+              </tr>
+              <tr>
+                <th></th>
+                <th>
+                  <p className="mb-1"><strong>Officer checked in with:</strong></p>
+                  <div className="d-flex">
+                    <span className="me-3"> <input type="checkbox" id="dailyReportDispatcher" /> <label htmlFor="dailyReportDispatcher">Dispatcher</label></span>
+                    <span className="me-3"> <input type="checkbox" id="dailyReportSupervisor" /> <label htmlFor="dailyReportSupervisor">Supervisor</label></span>
+                    <span> <input type="checkbox" id="dailyReportOffice" /> <label htmlFor="dailyReportOffice">Office</label></span>
+                  </div>
+                </th>
+                <th className="text-center">WERE THERE?</th>
+                <th className="text-center">Yes</th>
+                <th className="text-center">No</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime1" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription1"></input></td>
+                <td>New Instructions Received?</td>
+                <td className="text-center">
+                  <input type="radio" name="instructions1" value="yes" id="instructionsYes1" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="instructions1" value="no" id="instructionsNo1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime2" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription2" /></td>
+                <td>Fire Doors, Exits Blocked?</td>
+                <td className="text-center">
+                  <input type="radio" name="fireDoors1" value="yes" id="fireDoorsYes1" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="fireDoors1" value="no" id="fireDoorsNo1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime3" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription3"></input></td>
+                <td>Other Fire Hazards?</td>
+                <td className="text-center">
+                  <input type="radio" name="fireHazards1" value="yes" id="fireHazardsYes1" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="fireHazards1" value="no" id="fireHazardsNo1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime4" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription4"></input></td>
+                <td>Lights Out?</td>
+                <td className="text-center">
+                  <input type="radio" name="lights1" value="yes" id="lightsYes1" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="lights1" value="no" id="lightsNo1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime5" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription5"></input></td>
+                <td>Other Safety Hazards?</td>
+                <td className="text-center">
+                  <input type="radio" name="safetyHazards1" value="yes" id="safetyHazardsYes1" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="safetyHazards1" value="no" id="safetyHazardsNo1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime6" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription6"></input></td>
+                <td>Equipment Left On?</td>
+                <td className="text-center">
+                  <input type="radio" name="equipment2" value="yes" id="equipmentYes2" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="equipment2" value="no" id="equipmentNo2" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime7" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription7"></input></td>
+                <td>Are All Laundry Rooms Unlocked?</td>
+                <td className="text-center">
+                  <input type="radio" name="laundry2" value="yes" id="laundryYes2" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="laundry2" value="no" id="laundryNo2" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime8" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription8"></input></td>
+                <td>Noise Complaints?</td>
+                <td className="text-center">
+                  <input type="radio" name="noise2" value="yes" id="noiseYes2" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="noise2" value="no" id="noiseNo2" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime9" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription9"></input></td>
+                <td>Is Guard Shack Locked?</td>
+                <td className="text-center">
+                  <input type="radio" name="guardShack2" value="yes" id="guardShackYes2" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="guardShack2" value="no" id="guardShackNo2" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime10" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription10"></input></td>
+                <td>Parking Violations?</td>
+                <td className="text-center">
+                  <input type="radio" name="parking3" value="yes" id="parkingYes3" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="parking3" value="no" id="parkingNo3" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime11" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription11"></input></td>
+                <td>Property Damaged?</td>
+                <td className="text-center">
+                  <input type="radio" name="property3" value="yes" id="propertyYes3" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="property3" value="no" id="propertyNo3" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime12" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription12"></input></td>
+                <td>Is Key in Lockbox?</td>
+                <td className="text-center">
+                  <input type="radio" name="key3" value="yes" id="keyYes3" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="key3" value="no" id="keyNo3" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime13" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription13"></input></td>
+                <td>Defective Equipment?</td>
+                <td className="text-center">
+                  <input type="radio" name="defective3" value="yes" id="defectiveYes3" />
+                </td>
+                <td className="text-center">
+                  <input type="radio" name="defective3" value="no" id="defectiveNo3" />
+                </td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime14" /></td>
+                <td>
+                  <p className="mb-1"><strong>EQUIP RCVD:</strong></p>
+                  <input className="w-100" rows="2" style={{ border: 'none' }} id="equipmentReceived"></input>
+                </td>
+                <td>
+                  <p className="mb-1"><strong>SIGNED BY:</strong></p>
+                  <input className="w-100 mb-0" style={{ border: 'none' }} id="signedBy" />
+                </td>
+                <td></td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime15" /></td>
+                <td>
+                  <p className="mb-1"><strong>Officer checked out with:</strong></p>
+                  <div className="d-flex">
+                    <span className="me-3"><input type="checkbox" id="checkoutDispatcher" /> Dispatcher</span>
+                    <span className="me-3"><input type="checkbox" id="checkoutSupervisor" /> Supervisor</span>
+                    <span><input type="checkbox" id="checkoutOffice" /> Office</span>
+                  </div>
+                  <input className="w-100 mt-1" rows="2" style={{ border: 'none' }} id="checkoutDescription"></input>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p className="l_input mt-3">OFFICER'S NAME (PRINT): <input className="b_input mb-0 w-50" id="officerNamePrint" /></p>
+
+          <p className="pageFoot">35</p>
+        </div>
+
+        <div className="pageSec p41">
+          <h2 className="pageHead">Security Base Group, Inc.</h2>
+          <h4 className="fw-bold text-center mb-3">OFFICER'S INCIDENT REPORT</h4>
+
+          <table className="table table-bordered incident-table">
+            <tbody>
+              <tr>
+                <td>CLIENT NAME:</td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentClientName" /></td>
+                <td>DATE & TIME REPORTED:</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentReportedDateTime" /></td>
+              </tr>
+              <tr>
+                <td>CLIENT LOCATION:</td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentClientLocation" /></td>
+                <td>DATE & TIME OCCURRED:</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentOccurredDateTime" /></td>
+              </tr>
+              <tr>
+                <td>TYPE OF INCIDENT:</td>
+                <td colSpan="5"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentType" /></td>
+              </tr>
+              <tr>
+                <td>WHO WAS INVOLVED:</td>
+                <td colSpan="5">
+                  <div className="row">
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="LAST" id="involvedLastName1" />
+                    </div>
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="FIRST" id="involvedFirstName1" />
+                    </div>
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="MIDDLE" id="involvedMiddleName1" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>RESIDENTIAL ADDRESS:</td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedResAddress1" /></td>
+                <td>PHONE NO.</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedPhone1" /></td>
+              </tr>
+              <tr>
+                <td>BUSINESS ADDRESS:</td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusAddress1" /></td>
+                <td>PHONE NO.</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusPhone1" /></td>
+              </tr>
+              <tr>
+                <td>WHO WAS INVOLVED:</td>
+                <td colSpan="5">
+                  <div className="row">
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="LAST" id="involvedLastName2" />
+                    </div>
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="FIRST" id="involvedFirstName2" />
+                    </div>
+                    <div className="col-sm-4">
+                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="MIDDLE" id="involvedMiddleName2" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>BUSINESS ADDRESS:</td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusAddress2" /></td>
+                <td>PHONE NO.</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusPhone2" /></td>
+              </tr>
+              <tr>
+                <td colSpan="6">
+                  <p>
+                    <strong>LOCATION OF INCIDENT: </strong>
+                    (BE SPECIFIC) HOW & WHY DID INCIDENT HAPPEN? (DESCRIBE ANY LOSS AND/OR DAMAGE. IF MORE SPACE NEEDED WRITE ON THE BACK OF THE PAGE)
+                  </p>
+                  <textarea className="w-100" rows="2" style={{ border: 'none' }} id="incidentLocationSpecific"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td colSpan="6">
+                  <strong>WHAT ACTION WAS TAKEN?</strong><br />
+                  <textarea className="w-100" rows="3" style={{ border: 'none' }} id="actionTaken"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  WHO WAS NOTIFIED: <br />
+                  <input type="text" style={{ border: 'none' }} id="whoWasNotified" />
+                </td>
+                <td>TIME NOTIFIED</td>
+                <td>TIME ARRIVED</td>
+                <td colSpan="2">COMMENTS, NAMES, BADGE NO., ETC.</td>
+                <td>ROUTED TO:</td>
+              </tr>
+              <tr>
+                <td>SUPERVISOR</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorComments" /></td>
+                <td>
+                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="supervisorRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="supervisorRoutedDate" />
+                </td>
+              </tr>
+              <tr>
+                <td>POLICE DEPT.</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="policeNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="policeArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="policeComments" /></td>
+                <td>
+                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="policeRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="policeRoutedDate" />
+                </td>
+              </tr>
+              <tr>
+                <td>FIRE DEPT.</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="fireNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="fireArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="fireComments" /></td>
+                <td>
+                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="fireRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="fireRoutedDate" />
+                </td>
+              </tr>
+              <tr>
+                <td>AMBULANCE</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceComments" /></td>
+                <td>
+                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="ambulanceRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="ambulanceRoutedDate" />
+                </td>
+              </tr>
+              <tr>
+                <td>OTHER</td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="otherNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="otherArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="otherComments" /></td>
+                <td>
+                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="otherRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="otherRoutedDate" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="row mt-3">
+            <div className="col-sm-6">
+              <p className="l_input">NAME & SIGNATURE OF REPORTING OFFICER/BADGE: <input className="b_input mb-0" id="reportingOfficerSignature" /></p>
+            </div>
+            <div className="col-sm-6">
+              <p className="l_input">NAME & SIGNATURE OF SUPERVISOR: <input className="b_input mb-0" id="supervisorSignature" /></p>
+            </div>
+          </div>
+
+          <p className="pageFoot">36</p>
         </div>
 
         <div className="col-12 text-center">
@@ -2363,7 +2787,7 @@ const EmployeeRecord = () => {
           </button>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 
