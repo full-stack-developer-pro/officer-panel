@@ -1,9 +1,30 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import logo from "../images/logo.png";
+import { PDFDocument, rgb } from 'pdf-lib';
+import { saveAs } from 'file-saver';
+import * as pdfjsLib from 'pdfjs-dist';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js`;
 
 const EmployeeRecord = () => {
   const signaturePadsRef = useRef([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [originalPdf, setOriginalPdf] = useState(null);
+
+  useEffect(() => {
+    loadOriginalPdf();
+  }, []);
+
+  const loadOriginalPdf = async () => {
+    try {
+      const response = await fetch('/Employee Record Book.pdf');
+      const pdfBytes = await response.arrayBuffer();
+      setOriginalPdf(pdfBytes);
+    } catch (error) {
+      console.error('Error loading original PDF:', error);
+    }
+  };
 
   useEffect(() => {
     signaturePadsRef.current.forEach((canvas) => {
@@ -54,64 +75,448 @@ const EmployeeRecord = () => {
     });
   }, []);
 
-  const validateAndPrint = () => {
-    const fields = document.querySelectorAll('input, textarea, select');
+  // const validateAndPrint = () => {
+  //   // Get only the fields within your form container
+  //   const formContainer = document.querySelector('.wholeSec');
+
+  //   // Get all potential fields and filter out MUI fields more aggressively
+  //   const allPotentialFields = document.querySelectorAll('input, textarea, select');
+
+  //   const fields = Array.from(allPotentialFields).filter(field => {
+  //     // Skip if field is not in our form container
+  //     if (!formContainer.contains(field)) {
+  //       return false;
+  //     }
+
+  //     // Skip MUI fields - more aggressive filtering
+  //     if (field.classList.contains('MuiInputBase-input') ||
+  //       field.closest('.MuiPopover-root') ||
+  //       field.closest('.MuiModal-root') ||
+  //       field.closest('[role="presentation"]') ||
+  //       field.closest('[data-focus-lock]')) {
+  //       return false;
+  //     }
+
+  //     // Skip hidden or disabled fields
+  //     if (field.offsetParent === null || field.disabled) {
+  //       return false;
+  //     }
+
+  //     return true;
+  //   });
+
+  //   let allFilled = true;
+  //   const radioGroups = new Set();
+  //   const unfilledFields = [];
+
+  //   console.log('Fields to validate:', fields.length);
+
+  //   // Check regular input fields
+  //   fields.forEach((field) => {
+  //     const type = field.type;
+  //     const tagName = field.tagName.toLowerCase();
+
+  //     // Skip optional fields
+  //     if (field.hasAttribute('data-optional')) {
+  //       return;
+  //     }
+
+  //     if (type === 'radio') {
+  //       radioGroups.add(field.name);
+  //     } else if (!field.value.trim()) {
+  //       allFilled = false;
+  //       field.style.border = '1px solid red';
+
+  //       // Create a meaningful identifier
+  //       let fieldIdentifier = field.id;
+
+  //       if (!fieldIdentifier) {
+  //         // Try to find the label text from surrounding elements
+  //         const label = field.closest('.l_input')?.textContent?.trim() ||
+  //           field.previousElementSibling?.textContent?.trim() ||
+  //           field.parentElement?.textContent?.trim();
+
+  //         fieldIdentifier = label || `Input field in ${field.closest('.pageSec')?.className || 'unknown section'}`;
+  //       }
+
+  //       unfilledFields.push(fieldIdentifier);
+  //       console.log('Found unfilled field:', fieldIdentifier, field);
+  //     } else {
+  //       field.style.border = '';
+  //     }
+  //   });
+
+  //   // Check radio groups
+  //   radioGroups.forEach((name) => {
+  //     const radios = Array.from(formContainer.querySelectorAll(
+  //       `input[type="radio"][name="${name}"]`
+  //     )).filter(radio => {
+  //       // Filter out MUI radios
+  //       return !radio.classList.contains('MuiInputBase-input') &&
+  //         formContainer.contains(radio);
+  //     });
+
+  //     if (radios.length === 0) return;
+
+  //     const oneChecked = radios.some((r) => r.checked);
+  //     if (!oneChecked) {
+  //       allFilled = false;
+  //       radios.forEach((r) => {
+  //         if (r.parentElement) {
+  //           r.parentElement.style.background = 'red';
+  //         }
+  //       });
+
+  //       // Create meaningful radio group identifier
+  //       const firstRadio = radios[0];
+  //       let groupLabel = name;
+
+  //       const radioContainer = firstRadio.closest('p, div, td, .row');
+  //       if (radioContainer) {
+  //         const containerText = radioContainer.textContent
+  //           .replace('○', '')
+  //           .replace('Yes', '')
+  //           .replace('No', '')
+  //           .trim()
+  //           .slice(0, 40);
+
+  //         if (containerText && containerText.length > 3) {
+  //           groupLabel = containerText;
+  //         }
+  //       }
+
+  //       unfilledFields.push(`Radio: ${groupLabel}`);
+  //     } else {
+  //       radios.forEach((r) => {
+  //         if (r.parentElement) {
+  //           r.parentElement.style.background = '';
+  //         }
+  //       });
+  //     }
+  //   });
+
+  //   // Check signature pads
+  //   const signaturePads = formContainer.querySelectorAll('.signature-pad');
+  //   signaturePads.forEach((canvas, index) => {
+  //     const ctx = canvas.getContext('2d');
+  //     const pixelBuffer = new Uint32Array(
+  //       ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer
+  //     );
+  //     const isEmpty = !pixelBuffer.some((color) => color !== 0);
+
+  //     if (isEmpty) {
+  //       allFilled = false;
+  //       canvas.style.border = '1px solid red';
+
+  //       const labelElement = canvas.parentElement?.querySelector('.signature-label');
+  //       const labelText = labelElement?.textContent?.trim() || `Signature ${index + 1}`;
+
+  //       unfilledFields.push(`Signature: ${labelText}`);
+  //     } else {
+  //       canvas.style.border = '';
+  //     }
+  //   });
+
+  //   // Console.log results
+  //   if (unfilledFields.length > 0) {
+  //     console.log('=== VALIDATION FAILED ===');
+  //     console.log('Unfilled fields in YOUR FORM:');
+  //     unfilledFields.forEach(fieldName => {
+  //       console.log(`❌ ${fieldName}`);
+  //     });
+  //     console.log(`Total: ${unfilledFields.length} field(s) need attention`);
+  //     console.log('=========================');
+
+  //     alert(`Please fill in ${unfilledFields.length} required field(s) before printing. Check console for details.`);
+  //     return;
+  //   }
+
+  //   // If all fields are filled, proceed to print ALL PAGES
+  //   if (allFilled) {
+  //     console.log('✅ All form fields are filled. Proceeding to print ALL pages...');
+
+  //     // Add a small delay to ensure the UI updates before printing
+  //     setTimeout(() => {
+  //       window.print();
+  //     }, 100);
+  //   }
+  // };
+
+
+  const generatePDF = async () => {
+    try {
+      console.log('Starting PDF generation...');
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pages = document.querySelectorAll('.pageSec');
+
+      console.log(`Found ${pages.length} pages to convert`);
+
+      for (let i = 0; i < pages.length; i++) {
+        console.log(`Processing page ${i + 1} of ${pages.length}`);
+
+        const page = pages[i];
+
+        // Ensure the page is visible for capture
+        const originalDisplay = page.style.display;
+        const originalVisibility = page.style.visibility;
+        const originalOpacity = page.style.opacity;
+
+        page.style.display = 'block';
+        page.style.visibility = 'visible';
+        page.style.opacity = '1';
+        page.style.position = 'relative';
+
+        // Scroll to the page to ensure it's in view
+        page.scrollIntoView({ behavior: 'instant', block: 'start' });
+
+        // Add a small delay to ensure DOM updates
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        const canvas = await html2canvas(page, {
+          scale: 2, // Higher resolution
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          logging: true, // Enable logging to see progress
+          removeContainer: true,
+          onclone: (clonedDoc, element) => {
+            // Enhance the cloned document for better rendering
+            const clonedInputs = clonedDoc.querySelectorAll('input, textarea');
+            clonedInputs.forEach(input => {
+              input.style.border = '1px solid #000';
+              input.style.background = '#fff';
+              input.style.color = '#000';
+            });
+
+            const clonedCanvases = clonedDoc.querySelectorAll('.signature-pad');
+            clonedCanvases.forEach(canvas => {
+              canvas.style.border = '1px solid #000';
+              canvas.style.background = '#fff';
+            });
+          }
+        });
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+        // Add new page for all pages except the first one
+        if (i > 0) {
+          pdf.addPage();
+        }
+
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+
+        // Calculate dimensions to fit the page
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+        const imgX = (pdfWidth - imgWidth * ratio) / 2;
+        const imgY = 0;
+
+        pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+
+        console.log(`Page ${i + 1} added to PDF`);
+
+        // Restore original styles
+        page.style.display = originalDisplay;
+        page.style.visibility = originalVisibility;
+        page.style.opacity = originalOpacity;
+      }
+
+      // Save the PDF
+      console.log('Saving PDF...');
+      pdf.save('employee-record-all-pages.pdf');
+      console.log('PDF generated successfully!');
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Error generating PDF: ' + error.message);
+
+      // Fallback to window.print()
+      console.log('Falling back to window.print()...');
+      window.print();
+    }
+  };
+
+  const validateAndPrint = async () => {
+    // COMMENTED OUT VALIDATION FOR TESTING
+    /*
+    // Get only the fields within your form container
+    const formContainer = document.querySelector('.wholeSec');
+  
+    // Get all potential fields and filter out MUI fields more aggressively
+    const allPotentialFields = document.querySelectorAll('input, textarea, select');
+  
+    const fields = Array.from(allPotentialFields).filter(field => {
+      // Skip if field is not in our form container
+      if (!formContainer.contains(field)) {
+        return false;
+      }
+  
+      // Skip MUI fields - more aggressive filtering
+      if (field.classList.contains('MuiInputBase-input') ||
+        field.closest('.MuiPopover-root') ||
+        field.closest('.MuiModal-root') ||
+        field.closest('[role="presentation"]') ||
+        field.closest('[data-focus-lock]')) {
+        return false;
+      }
+  
+      // Skip hidden or disabled fields
+      if (field.offsetParent === null || field.disabled) {
+        return false;
+      }
+  
+      return true;
+    });
+  
     let allFilled = true;
     const radioGroups = new Set();
-
+    const unfilledFields = [];
+  
+    console.log('Fields to validate:', fields.length);
+  
+    // Check regular input fields
     fields.forEach((field) => {
-      const isVisible = field.offsetParent !== null && !field.disabled;
       const type = field.type;
-
-      if (field.hasAttribute('data-optional')) return;
-
-      if (isVisible) {
-        if (type === 'radio') {
-          radioGroups.add(field.name);
-        } else if (!field.value.trim()) {
-          allFilled = false;
-          field.style.border = '1px solid red';
-        } else {
-          field.style.border = '';
+      const tagName = field.tagName.toLowerCase();
+  
+      // Skip optional fields
+      if (field.hasAttribute('data-optional')) {
+        return;
+      }
+  
+      if (type === 'radio') {
+        radioGroups.add(field.name);
+      } else if (!field.value.trim()) {
+        allFilled = false;
+        field.style.border = '1px solid red';
+  
+        // Create a meaningful identifier
+        let fieldIdentifier = field.id;
+  
+        if (!fieldIdentifier) {
+          // Try to find the label text from surrounding elements
+          const label = field.closest('.l_input')?.textContent?.trim() ||
+            field.previousElementSibling?.textContent?.trim() ||
+            field.parentElement?.textContent?.trim();
+  
+          fieldIdentifier = label || `Input field in ${field.closest('.pageSec')?.className || 'unknown section'}`;
         }
+  
+        unfilledFields.push(fieldIdentifier);
+        console.log('Found unfilled field:', fieldIdentifier, field);
+      } else {
+        field.style.border = '';
       }
     });
-
-    const signaturePads = document.querySelectorAll('.signature-pad');
-    signaturePads.forEach((canvas) => {
+  
+    // Check radio groups
+    radioGroups.forEach((name) => {
+      const radios = Array.from(formContainer.querySelectorAll(
+        `input[type="radio"][name="${name}"]`
+      )).filter(radio => {
+        // Filter out MUI radios
+        return !radio.classList.contains('MuiInputBase-input') &&
+          formContainer.contains(radio);
+      });
+  
+      if (radios.length === 0) return;
+  
+      const oneChecked = radios.some((r) => r.checked);
+      if (!oneChecked) {
+        allFilled = false;
+        radios.forEach((r) => {
+          if (r.parentElement) {
+            r.parentElement.style.background = 'red';
+          }
+        });
+  
+        // Create meaningful radio group identifier
+        const firstRadio = radios[0];
+        let groupLabel = name;
+  
+        const radioContainer = firstRadio.closest('p, div, td, .row');
+        if (radioContainer) {
+          const containerText = radioContainer.textContent
+            .replace('○', '')
+            .replace('Yes', '')
+            .replace('No', '')
+            .trim()
+            .slice(0, 40);
+  
+          if (containerText && containerText.length > 3) {
+            groupLabel = containerText;
+          }
+        }
+  
+        unfilledFields.push(`Radio: ${groupLabel}`);
+      } else {
+        radios.forEach((r) => {
+          if (r.parentElement) {
+            r.parentElement.style.background = '';
+          }
+        });
+      }
+    });
+  
+    // Check signature pads
+    const signaturePads = formContainer.querySelectorAll('.signature-pad');
+    signaturePads.forEach((canvas, index) => {
       const ctx = canvas.getContext('2d');
       const pixelBuffer = new Uint32Array(
         ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer
       );
       const isEmpty = !pixelBuffer.some((color) => color !== 0);
-
+  
       if (isEmpty) {
         allFilled = false;
         canvas.style.border = '1px solid red';
+  
+        const labelElement = canvas.parentElement?.querySelector('.signature-label');
+        const labelText = labelElement?.textContent?.trim() || `Signature ${index + 1}`;
+  
+        unfilledFields.push(`Signature: ${labelText}`);
       } else {
         canvas.style.border = '';
       }
     });
-
-    radioGroups.forEach((name) => {
-      const radios = document.querySelectorAll(
-        `input[type="radio"][name="${name}"]`
-      );
-      const oneChecked = Array.from(radios).some((r) => r.checked);
-      if (!oneChecked) {
-        allFilled = false;
-        radios.forEach((r) => (r.parentElement.style.background = 'red'));
-      } else {
-        radios.forEach((r) => (r.parentElement.style.background = ''));
-      }
-    });
-
-    if (!allFilled) {
-      alert('Please fill in all required fields before printing.');
+  
+    // Console.log results
+    if (unfilledFields.length > 0) {
+      console.log('=== VALIDATION FAILED ===');
+      console.log('Unfilled fields in YOUR FORM:');
+      unfilledFields.forEach(fieldName => {
+        console.log(`❌ ${fieldName}`);
+      });
+      console.log(`Total: ${unfilledFields.length} field(s) need attention`);
+      console.log('=========================');
+  
+      alert(`Please fill in ${unfilledFields.length} required field(s) before printing. Check console for details.`);
       return;
     }
+    */
 
-    window.print();
+    // DIRECT PDF GENERATION WITHOUT VALIDATION
+    console.log('✅ Bypassing validation. Generating PDF directly...');
+
+    // Show loading state
+    const printButton = document.querySelector('.btn-primary');
+    const originalText = printButton.textContent;
+    printButton.textContent = 'Generating PDF...';
+    printButton.disabled = true;
+
+    try {
+      await generatePDF();
+    } catch (error) {
+      console.error('PDF generation failed:', error);
+      alert('Failed to generate PDF. Please try again.');
+    } finally {
+      // Restore button state
+      printButton.textContent = originalText;
+      printButton.disabled = false;
+    }
   };
 
   const addSignatureRef = (el) => {
@@ -352,6 +757,34 @@ const EmployeeRecord = () => {
               display: none;
             }
           }
+
+          @media all {
+              .pageSec {
+                /* Ensure pages are properly sized for PDF */
+                box-sizing: border-box;
+              }
+
+              /* Improve input visibility in PDF */
+              input.b_input, textarea {
+                border-bottom: 1px solid #000 !important;
+                background: white !important;
+                color: black !important;
+              }
+
+              /* Ensure signature pads are visible */
+              .signature-pad {
+                border: 1px solid #000 !important;
+                background: white !important;
+              }
+}
+
+/* Remove print-specific styles that might interfere */
+@media print {
+  /* Keep only essential print styles */
+  .no-print {
+    display: none !important;
+  }
+}
         `}
       </style>
 
@@ -360,7 +793,6 @@ const EmployeeRecord = () => {
           *All fields are required. Please review your details carefully before submitting.
         </p>
 
-        {/* Page 1 */}
         <div className="pageSec p1">
           <div className="pageFlex">
             <img src={logo} style={{ objectFit: "contain", objectPosition: "center" }} alt="SBG Handbook" />
@@ -370,7 +802,6 @@ const EmployeeRecord = () => {
           </div>
         </div>
 
-        {/* Page 2 */}
         <div className="pageSec p2">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3">EMPLOYEE RECORD</h5>
@@ -479,7 +910,6 @@ const EmployeeRecord = () => {
           <p className="pageFoot">2</p>
         </div>
 
-        {/* Page 3 */}
         <div className="pageSec p3">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3">GENERAL ORDERS</h5>
@@ -555,7 +985,6 @@ const EmployeeRecord = () => {
           <p className="pageFoot">3</p>
         </div>
 
-        {/* Page 4 */}
         <div className="pageSec p4">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="mb-0">
@@ -625,7 +1054,6 @@ const EmployeeRecord = () => {
           <p className="pageFoot">4</p>
         </div>
 
-        {/* Page 5 */}
         <div className="pageSec p5">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="mb-0">
@@ -691,7 +1119,6 @@ const EmployeeRecord = () => {
           <p className="pageFoot">5</p>
         </div>
 
-        {/* Page 6 */}
         <div className="pageSec p6">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>
@@ -700,7 +1127,13 @@ const EmployeeRecord = () => {
           <div className="row">
             <div className="col-sm-6">
               <div className="signature-wrapper">
-                <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                <canvas
+                  ref={addSignatureRef}
+                  className="signature-pad"
+                  width="300"
+                  height="100"
+                  id="employeeSignature"
+                ></canvas>
                 <button type="button" className="clear-signature">Clear</button>
                 <div className="signature-label">Employee Signature</div>
               </div>
@@ -724,14 +1157,26 @@ const EmployeeRecord = () => {
             <div className="row">
               <div className="col-sm-6">
                 <div className="signature-wrapper">
-                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <canvas
+                    ref={addSignatureRef}
+                    className="signature-pad"
+                    width="300"
+                    height="100"
+                    id="restitutionEmployeeSignature"
+                  ></canvas>
                   <button type="button" className="clear-signature">Clear</button>
                   <div className="signature-label">Employee Signature</div>
                 </div>
               </div>
               <div className="col-sm-6">
                 <div className="signature-wrapper">
-                  <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100"></canvas>
+                  <canvas
+                    ref={addSignatureRef}
+                    className="signature-pad"
+                    width="300"
+                    height="100"
+                    id="restitutionWitnessSignature"
+                  ></canvas>
                   <button type="button" className="clear-signature">Clear</button>
                   <div className="signature-label">Witness Signature</div>
                 </div>
@@ -748,9 +1193,7 @@ const EmployeeRecord = () => {
           </div>
         </div>
 
-
-
-        <div className="pageSec p8">
+        <div className="pageSec p7">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3">AT-WILL EMPLOYMENT</h5>
           <p className="l_input">
@@ -793,7 +1236,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">7</p>
         </div>
 
-        <div className="pageSec p9">
+        <div className="pageSec p8">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">EMERGENCY CONTACT FORM</h5>
           <div className="row">
@@ -880,7 +1323,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">8</p>
         </div>
 
-        <div className="pageSec p10">
+        <div className="pageSec p9">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">DRUG TESTING NOTIFICATION</h5>
           <p>Security Base Group , Inc. mandates drug tests as a condition for hire. Applicants are advised that this drug test will be administered at our facility after the interview.</p>
@@ -924,7 +1367,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">9</p>
         </div>
 
-        <div className="pageSec p11">
+        <div className="pageSec p10">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">DRUG FREE WORKPLACE POLICY</h5>
           <p>Security Base Group, Inc. is a drug-free workplace. The nature of our business requires that all employees be in a condition to perform their jobs safely and efficiently, free from any impairment caused by alcohol and drugs.</p>
@@ -964,7 +1407,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">10</p>
         </div>
 
-        <div className="pageSec p12">
+        <div className="pageSec p11">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">TELEPHONE USE POLICY</h5>
           <h5 className="mb-1 fw-bold">UNAUTHORIZED TELEPHONE USE:</h5>
@@ -1004,9 +1447,7 @@ const EmployeeRecord = () => {
 
         </div>
 
-
-
-        <div className="pageSec p14">
+        <div className="pageSec p12">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center mb-3 fw-bold">HARASSMENT AND DISCRIMINATION POLICY</h5>
           <h5 className="mt-3 fw-bold">POLICY</h5>
@@ -1020,7 +1461,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">12</p>
         </div>
 
-        <div className="pageSec p15">
+        <div className="pageSec p13">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="mt-3 fw-bold">PROCEDURE</h5>
           <p>Employees who feel they may have been harassed should promptly notify their supervisor, a member of their branch management, or the Director of Human Resources. Describe the facts of the incident(s) and the name(s) of the individual(s) involved.</p>
@@ -1050,7 +1491,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">13</p>
         </div>
 
-        <div className="pageSec p16">
+        <div className="pageSec p14">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="fw-bold text-center mb-3">PROBATIONARY EMPLOYMENT</h5>
           <p className="l_input">I <input className="b_input mb-0" id="probName" />, acknowledge that my first 90 days of employment with <b>Security Base Group, Inc.</b> is classified as probationary.</p>
@@ -1071,7 +1512,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">14</p>
         </div>
 
-        <div className="pageSec p17">
+        <div className="pageSec p15">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="fw-bold text-center mb-3">PRE-EMPLOYMENT MEDICAL HISTORY</h5>
 
@@ -1635,7 +2076,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">15</p>
         </div>
 
-        <div className="pageSec p18">
+        <div className="pageSec p16">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>What medications, if any, are you currently taking?</p>
           <textarea className="w-100" id="preMedications" rows="4" cols="50"></textarea>
@@ -1659,7 +2100,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">16</p>
         </div>
 
-        <div className="pageSec p19">
+        <div className="pageSec p17">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Have you ever received a pension or other payment from the government or a private source for physical and/or mental disability? If so, please explain:</p>
           <textarea className="w-100" id="prePension" rows="4" cols="50"></textarea>
@@ -1681,7 +2122,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">17</p>
         </div>
 
-        <div className="pageSec p20">
+        <div className="pageSec p18">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center fw-bold mb-3">PAYROLL POLICY</h5>
           <p>All employees must submit their time sheet hours on the 1st and 16th day of each month in order to receive payment on time. It is the employees' responsibility to ensure that Security Base Group Inc. receives time sheets in a timely fashion and that they are appropriately completed. Employees may email their time sheets to the Payroll Department at: <a href="mailto: Teamsupport@securitybasegroup.com">Teamsupport@securitybasegroup.com</a></p>
@@ -1734,9 +2175,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">18</p>
         </div>
 
-
-
-        <div className="pageSec p22">
+        <div className="pageSec p19">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h5 className="text-center fw-bold mb-3">DISCIPLINARY POLICY</h5>
           <p><b>1. <u>TARDINESS</u></b> – Defined as an employee's failure to sign in for duty or the employee's failure to accept the duties of his post at the start of his or her shift or within the allowed ten minute grace period.<br /><b><u>Ensuing Disciplinary Action</u></b> – If an employee is tardy on more than three (3) occasions within a thirty (30) day period, he or she will be subject to TERMINATION.</p>
@@ -1749,7 +2188,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">19</p>
         </div>
 
-        <div className="pageSec p23">
+        <div className="pageSec p2">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Employees may be subjected to disciplinary action, including termination, for poor job performance, including but not limited to:</p>
           <p className="mb-0"><b>Please Initial Next to each Item: </b></p>
@@ -1780,7 +2219,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">20</p>
         </div>
 
-        <div className="pageSec p24">
+        <div className="pageSec p21">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center">SECURITY OFFICER DISCIPLINARY PROCEDURES</h4>
           <h5 className="text-center fw-bold mb-3"><u>LEVEL ONE OFFENSE</u></h5>
@@ -1827,7 +2266,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">21</p>
         </div>
 
-        <div className="pageSec p25">
+        <div className="pageSec p22">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p>Offenses not mentioned shall be dealt with on a case-by-case basis.</p>
           <p className="l_input my-4">I, <input className="b_input mb-0" id="disciplinaryName" /> , have read and understand the disciplinary policy.</p>
@@ -1872,8 +2311,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">22</p>
         </div>
 
-
-        <div className="pageSec p27">
+        <div className="pageSec p23">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className='my-2'>reproduced or distributed in any manner, under any circumstances whatsoever without the prior written consent of Employer. <b>Initial</b> <input className="b_input mb-0" id="p26Initial1.2" /></p>
 
@@ -1913,7 +2351,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">23</p>
         </div>
 
-        <div className="pageSec p28">
+        <div className="pageSec p24">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">MEDIATION/ARBITRATION AGREEMENT</h4>
           <p className="text-center my-2"><b>Mediation of Disputes</b></p>
@@ -1930,7 +2368,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot my-2">24</p>
         </div>
 
-        <div className="pageSec p29">
+        <div className="pageSec p25">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className='my-2'><u>Claims Not Covered By Agreement.</u> Excluded from this Agreement are (1) administrative claims by Employee for unemployment compensation benefits and claims within the jurisdiction of the Workers' Compensation Appeals Board of California (except that this Agreement does apply to Claims for job-related injuries against an entity that is not my Employer and to Claims for an injury to or the death of Employee that are not within the jurisdiction of the Workers' Compensation Appeals Board of California; (2) all Claims for injunctive or other equitable relief; and (3) any criminal complaint or related criminal proceeding.</p>
           <p className='my-2'>The party demanding arbitration shall submit a written claim to the other party, setting out the basis of the claim and proposing the name of an arbitrator. The responding party shall have thirty (30) days in which to respond to this demand in a written answer. If this response is not timely made, or if the responding party agrees with the person proposed as the arbitrator, then the person named by the demanding party shall serve as the arbitrator. If the responding party submits a written answer rejecting the proposed arbitrator then, unless Employee and the Company agree on an arbitrator, either party may apply to the superior court for the appointment of an arbitrator. The superior court shall propose five names. Employee or the Company may, within five days after receipt of the proposed names, strike two (2) names from the list. Thereafter, the court shall appoint as arbitrator a person whose name has not been struck from the list. The arbitrator shall have the power to enter a default award if a party fails to participate in the arbitration.</p>
@@ -1949,7 +2387,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">25</p>
         </div>
 
-        <div className="pageSec p30">
+        <div className="pageSec p26">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className='my-2'>Security Base Group, Inc. shall pay the arbitrator's expenses and fees, all meeting room charges, and any other expenses that would not have been incurred if the case were litigated in the judicial forum having jurisdiction over it. Unless otherwise ordered by the arbitrator, each party shall pay its own attorney fees, witness fees, and other expenses incurred by the party for his or her own benefit.</p>
           <p className='my-2'>The arbitrator may award the prevailing party his or her expenses and fees of arbitration, including reasonable attorney fees and witness fees, in such proportion as the arbitrator decides.</p>
@@ -1989,7 +2427,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">26</p>
         </div>
 
-        <div className="pageSec p31">
+        <div className="pageSec p27">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
 
 
@@ -2055,9 +2493,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">27</p>
         </div>
 
-
-
-        <div className="pageSec p33">
+        <div className="pageSec p28">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">UNIFORM POLICY/UNIFORM DEPOSIT</h4>
           <p className="l_input my-2">Name: <input className="b_input mb-0" id="uniformName" /></p>
@@ -2099,7 +2535,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">28</p>
         </div>
 
-        <div className="pageSec p34">
+        <div className="pageSec p29">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">PROMISSORY NOTE</h4>
           <p className="l_input my-2">I, <input className="b_input mb-0" id="promAgreeName" /> , agree that at the end of my employment with <b>Security Base Group Inc.</b>, I Will Return all uniform items, pager and any other special equipment loaned to me by <b>Security Base Group Inc.</b>.</p>
@@ -2237,7 +2673,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">29</p>
         </div>
 
-        <div className="pageSec p35">
+        <div className="pageSec p30">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">Illegal Detention</h4>
           <p className='my-2'>If you work in our Retail environments, Please take note of the following:</p>
@@ -2262,7 +2698,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">30</p>
         </div>
 
-        <div className="pageSec p36">
+        <div className="pageSec p31">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="text-center fw-bold">CHARACTERISTICS OF A GOOD REPORT</h4>
           <p className='my-2'>The majority of reports officers complete are preliminary investigations of crimes. A successful follow-up investigation depends in part on field officers' ability to write detailed, complete and accurate reports.</p>
@@ -2285,7 +2721,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">31</p>
         </div>
 
-        <div className="pageSec p37">
+        <div className="pageSec p32">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="mb-0 fw-bold"><u>REPORT STRUCTURE::</u></p>
           <p>Just as uniform suspect descriptions are important for accuracy and quick broadcast to other officers, a uniform, structured crime or incident report is easier for the reader to follow, understand, and find information from. <br /> <b>Initial </b><input className="b_input mb-0" id="p37Initial1" /></p>
@@ -2312,7 +2748,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">32</p>
         </div>
 
-        <div className="pageSec p38">
+        <div className="pageSec p33">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <p className="fw-bold mb-0"><u>CLOTHING:</u></p>
           <p>Describe from top to bottom, inside and out. Clothing color is important for officers. The styles and types of material are equally important.</p>
@@ -2354,7 +2790,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">33</p>
         </div>
 
-        <div className="pageSec p39">
+        <div className="pageSec p34">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center mb-3">DAILY ACTIVITY REPORT/ INCIDENT REPORT</h4>
           <p>1) Please write out a daily activity report after reading the post order which you have been provided. <u>"Use the Officer's Daily Activity Report Form Below"</u></p>
@@ -2383,7 +2819,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">34</p>
         </div>
 
-        <div className="pageSec p40">
+        <div className="pageSec p35">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center mb-3">OFFICER'S DAILY ACTIVITY REPORT</h4>
           <p className="text-center mb-3"><em>(PRINT OR TYPE ONLY)</em></p>
@@ -2423,8 +2859,8 @@ const EmployeeRecord = () => {
             </thead>
             <tbody>
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime1" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription1"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime1" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription1"></input></td>
                 <td>New Instructions Received?</td>
                 <td className="text-center">
                   <input type="radio" name="instructions1" value="yes" id="instructionsYes1" />
@@ -2435,8 +2871,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime2" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription2" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime2" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription2" /></td>
                 <td>Fire Doors, Exits Blocked?</td>
                 <td className="text-center">
                   <input type="radio" name="fireDoors1" value="yes" id="fireDoorsYes1" />
@@ -2447,8 +2883,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime3" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription3"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime3" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription3"></input></td>
                 <td>Other Fire Hazards?</td>
                 <td className="text-center">
                   <input type="radio" name="fireHazards1" value="yes" id="fireHazardsYes1" />
@@ -2459,8 +2895,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime4" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription4"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime4" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription4"></input></td>
                 <td>Lights Out?</td>
                 <td className="text-center">
                   <input type="radio" name="lights1" value="yes" id="lightsYes1" />
@@ -2471,8 +2907,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime5" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription5"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime5" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription5"></input></td>
                 <td>Other Safety Hazards?</td>
                 <td className="text-center">
                   <input type="radio" name="safetyHazards1" value="yes" id="safetyHazardsYes1" />
@@ -2483,8 +2919,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime6" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription6"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime6" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription6"></input></td>
                 <td>Equipment Left On?</td>
                 <td className="text-center">
                   <input type="radio" name="equipment2" value="yes" id="equipmentYes2" />
@@ -2495,8 +2931,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime7" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription7"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime7" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription7"></input></td>
                 <td>Are All Laundry Rooms Unlocked?</td>
                 <td className="text-center">
                   <input type="radio" name="laundry2" value="yes" id="laundryYes2" />
@@ -2507,8 +2943,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime8" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription8"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime8" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription8"></input></td>
                 <td>Noise Complaints?</td>
                 <td className="text-center">
                   <input type="radio" name="noise2" value="yes" id="noiseYes2" />
@@ -2519,8 +2955,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime9" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription9"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime9" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription9"></input></td>
                 <td>Is Guard Shack Locked?</td>
                 <td className="text-center">
                   <input type="radio" name="guardShack2" value="yes" id="guardShackYes2" />
@@ -2531,8 +2967,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime10" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription10"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime10" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription10"></input></td>
                 <td>Parking Violations?</td>
                 <td className="text-center">
                   <input type="radio" name="parking3" value="yes" id="parkingYes3" />
@@ -2543,8 +2979,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime11" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription11"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime11" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription11"></input></td>
                 <td>Property Damaged?</td>
                 <td className="text-center">
                   <input type="radio" name="property3" value="yes" id="propertyYes3" />
@@ -2555,8 +2991,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime12" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription12"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime12" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription12"></input></td>
                 <td>Is Key in Lockbox?</td>
                 <td className="text-center">
                   <input type="radio" name="key3" value="yes" id="keyYes3" />
@@ -2567,8 +3003,8 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime13" /></td>
-                <td><input className="w-100" rows="2" style={{ border: 'none' }} id="activityDescription13"></input></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime13" /></td>
+                <td><input className="w-100" rows="2" style={{ border: 0 }} id="activityDescription13"></input></td>
                 <td>Defective Equipment?</td>
                 <td className="text-center">
                   <input type="radio" name="defective3" value="yes" id="defectiveYes3" />
@@ -2579,21 +3015,21 @@ const EmployeeRecord = () => {
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime14" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime14" /></td>
                 <td>
                   <p className="mb-1"><strong>EQUIP RCVD:</strong></p>
-                  <input className="w-100" rows="2" style={{ border: 'none' }} id="equipmentReceived"></input>
+                  <input className="w-100" rows="2" style={{ border: '0' }} id="equipmentReceived"></input>
                 </td>
                 <td>
                   <p className="mb-1"><strong>SIGNED BY:</strong></p>
-                  <input className="w-100 mb-0" style={{ border: 'none' }} id="signedBy" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} id="signedBy" />
                 </td>
                 <td></td>
                 <td></td>
               </tr>
 
               <tr>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="activityTime15" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="activityTime15" /></td>
                 <td>
                   <p className="mb-1"><strong>Officer checked out with:</strong></p>
                   <div className="d-flex">
@@ -2601,7 +3037,7 @@ const EmployeeRecord = () => {
                     <span className="me-3"><input type="checkbox" id="checkoutSupervisor" /> Supervisor</span>
                     <span><input type="checkbox" id="checkoutOffice" /> Office</span>
                   </div>
-                  <input className="w-100 mt-1" rows="2" style={{ border: 'none' }} id="checkoutDescription"></input>
+                  <input className="w-100 mt-1" rows="2" style={{ border: 0 }} id="checkoutDescription"></input>
                 </td>
                 <td></td>
                 <td></td>
@@ -2615,7 +3051,7 @@ const EmployeeRecord = () => {
           <p className="pageFoot">35</p>
         </div>
 
-        <div className="pageSec p41">
+        <div className="pageSec p36">
           <h2 className="pageHead">Security Base Group, Inc.</h2>
           <h4 className="fw-bold text-center mb-3">OFFICER'S INCIDENT REPORT</h4>
 
@@ -2623,69 +3059,69 @@ const EmployeeRecord = () => {
             <tbody>
               <tr>
                 <td>CLIENT NAME:</td>
-                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentClientName" /></td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 0 }} id="incidentClientName" /></td>
                 <td>DATE & TIME REPORTED:</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentReportedDateTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="incidentReportedDateTime" /></td>
               </tr>
               <tr>
                 <td>CLIENT LOCATION:</td>
-                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentClientLocation" /></td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 0 }} id="incidentClientLocation" /></td>
                 <td>DATE & TIME OCCURRED:</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentOccurredDateTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="incidentOccurredDateTime" /></td>
               </tr>
               <tr>
                 <td>TYPE OF INCIDENT:</td>
-                <td colSpan="5"><input className="w-100 mb-0" style={{ border: 'none' }} id="incidentType" /></td>
+                <td colSpan="5"><input className="w-100 mb-0" style={{ border: 0 }} id="incidentType" /></td>
               </tr>
               <tr>
                 <td>WHO WAS INVOLVED:</td>
                 <td colSpan="5">
                   <div className="row">
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="LAST" id="involvedLastName1" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="LAST" id="involvedLastName1" />
                     </div>
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="FIRST" id="involvedFirstName1" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="FIRST" id="involvedFirstName1" />
                     </div>
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="MIDDLE" id="involvedMiddleName1" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="MIDDLE" id="involvedMiddleName1" />
                     </div>
                   </div>
                 </td>
               </tr>
               <tr>
                 <td>RESIDENTIAL ADDRESS:</td>
-                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedResAddress1" /></td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 0 }} id="involvedResAddress1" /></td>
                 <td>PHONE NO.</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedPhone1" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="involvedPhone1" /></td>
               </tr>
               <tr>
                 <td>BUSINESS ADDRESS:</td>
-                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusAddress1" /></td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 0 }} id="involvedBusAddress1" /></td>
                 <td>PHONE NO.</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusPhone1" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="involvedBusPhone1" /></td>
               </tr>
               <tr>
                 <td>WHO WAS INVOLVED:</td>
                 <td colSpan="5">
                   <div className="row">
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="LAST" id="involvedLastName2" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="LAST" id="involvedLastName2" />
                     </div>
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="FIRST" id="involvedFirstName2" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="FIRST" id="involvedFirstName2" />
                     </div>
                     <div className="col-sm-4">
-                      <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="MIDDLE" id="involvedMiddleName2" />
+                      <input className="w-100 mb-1" style={{ border: 0 }} placeholder="MIDDLE" id="involvedMiddleName2" />
                     </div>
                   </div>
                 </td>
               </tr>
               <tr>
                 <td>BUSINESS ADDRESS:</td>
-                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusAddress2" /></td>
+                <td colSpan="3"><input className="w-100 mb-0" style={{ border: 0 }} id="involvedBusAddress2" /></td>
                 <td>PHONE NO.</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="involvedBusPhone2" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="involvedBusPhone2" /></td>
               </tr>
               <tr>
                 <td colSpan="6">
@@ -2693,19 +3129,19 @@ const EmployeeRecord = () => {
                     <strong>LOCATION OF INCIDENT: </strong>
                     (BE SPECIFIC) HOW & WHY DID INCIDENT HAPPEN? (DESCRIBE ANY LOSS AND/OR DAMAGE. IF MORE SPACE NEEDED WRITE ON THE BACK OF THE PAGE)
                   </p>
-                  <textarea className="w-100" rows="2" style={{ border: 'none' }} id="incidentLocationSpecific"></textarea>
+                  <textarea className="w-100" rows="2" style={{ border: 0 }} id="incidentLocationSpecific"></textarea>
                 </td>
               </tr>
               <tr>
                 <td colSpan="6">
                   <strong>WHAT ACTION WAS TAKEN?</strong><br />
-                  <textarea className="w-100" rows="3" style={{ border: 'none' }} id="actionTaken"></textarea>
+                  <textarea className="w-100" rows="3" style={{ border: 0 }} id="actionTaken"></textarea>
                 </td>
               </tr>
               <tr>
                 <td>
                   WHO WAS NOTIFIED: <br />
-                  <input type="text" style={{ border: 'none' }} id="whoWasNotified" />
+                  <input type="text" style={{ border: 0 }} id="whoWasNotified" />
                 </td>
                 <td>TIME NOTIFIED</td>
                 <td>TIME ARRIVED</td>
@@ -2714,52 +3150,52 @@ const EmployeeRecord = () => {
               </tr>
               <tr>
                 <td>SUPERVISOR</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorNotifiedTime" /></td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorArrivedTime" /></td>
-                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="supervisorComments" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="supervisorNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="supervisorArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 0 }} id="supervisorComments" /></td>
                 <td>
-                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="supervisorRoutedName" />
-                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="supervisorRoutedDate" />
+                  <input className="w-100 mb-1" style={{ border: 0 }} placeholder="NAME" id="supervisorRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} placeholder="DATE" id="supervisorRoutedDate" />
                 </td>
               </tr>
               <tr>
                 <td>POLICE DEPT.</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="policeNotifiedTime" /></td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="policeArrivedTime" /></td>
-                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="policeComments" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="policeNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="policeArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 0 }} id="policeComments" /></td>
                 <td>
-                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="policeRoutedName" />
-                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="policeRoutedDate" />
+                  <input className="w-100 mb-1" style={{ border: 0 }} placeholder="NAME" id="policeRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} placeholder="DATE" id="policeRoutedDate" />
                 </td>
               </tr>
               <tr>
                 <td>FIRE DEPT.</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="fireNotifiedTime" /></td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="fireArrivedTime" /></td>
-                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="fireComments" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="fireNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="fireArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 0 }} id="fireComments" /></td>
                 <td>
-                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="fireRoutedName" />
-                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="fireRoutedDate" />
+                  <input className="w-100 mb-1" style={{ border: 0 }} placeholder="NAME" id="fireRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} placeholder="DATE" id="fireRoutedDate" />
                 </td>
               </tr>
               <tr>
                 <td>AMBULANCE</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceNotifiedTime" /></td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceArrivedTime" /></td>
-                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="ambulanceComments" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="ambulanceNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="ambulanceArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 0 }} id="ambulanceComments" /></td>
                 <td>
-                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="ambulanceRoutedName" />
-                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="ambulanceRoutedDate" />
+                  <input className="w-100 mb-1" style={{ border: 0 }} placeholder="NAME" id="ambulanceRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} placeholder="DATE" id="ambulanceRoutedDate" />
                 </td>
               </tr>
               <tr>
                 <td>OTHER</td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="otherNotifiedTime" /></td>
-                <td><input className="w-100 mb-0" style={{ border: 'none' }} id="otherArrivedTime" /></td>
-                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 'none' }} id="otherComments" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherNotifiedTime" /></td>
+                <td><input className="w-100 mb-0" style={{ border: 0 }} id="otherArrivedTime" /></td>
+                <td colSpan="2"><input className="w-100 mb-0" style={{ border: 0 }} id="otherComments" /></td>
                 <td>
-                  <input className="w-100 mb-1" style={{ border: 'none' }} placeholder="NAME" id="otherRoutedName" />
-                  <input className="w-100 mb-0" style={{ border: 'none' }} placeholder="DATE" id="otherRoutedDate" />
+                  <input className="w-100 mb-1" style={{ border: 0 }} placeholder="NAME" id="otherRoutedName" />
+                  <input className="w-100 mb-0" style={{ border: 0 }} placeholder="DATE" id="otherRoutedDate" />
                 </td>
               </tr>
             </tbody>
@@ -2777,13 +3213,24 @@ const EmployeeRecord = () => {
           <p className="pageFoot">36</p>
         </div>
 
-        <div className="col-12 text-center">
+        {/* <div className="col-12 text-center">
           <button
             type="button"
             className="btn btn-primary mb-4 no-print"
             onClick={validateAndPrint}
           >
             Print to PDF
+          </button>
+        </div> */}
+
+        <div className="col-12 text-center">
+          <button
+            type="button"
+            className="btn btn-primary mb-4 no-print"
+            onClick={validateAndPrint}
+            id="pdfGenerateButton"
+          >
+            Generate PDF
           </button>
         </div>
       </div>
