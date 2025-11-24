@@ -4,12 +4,14 @@ import AuthService from "../services/auth.service";
 import { toast } from "react-toastify";
 import OfficerPop from "../popup/officerPop";
 import { useNavigate } from "react-router-dom";
+import TextField from "@mui/material/TextField";
 
 const Login = () => {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [offcerPopUp, setOfficerPopUp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const token = JSON.stringify(localStorage.getItem("token"));
@@ -70,57 +72,88 @@ const Login = () => {
 
   return (
     <>
-      <div className="main-sec-login">
-        <div className="left-section">
-          <div className="logo-sec-login">
-            <img src={logo} />
-          </div>
+      <div className="bg_sec">
+        <div className="container logSecContainer">
+          <div className="row logSecRow align-items-center">
+            <div className="col-12 col-md-4 col-lg-7 m-0"></div>
+            <div className="col-12 col-md-8 col-lg-5">
+              <div className="loginOuter">
+                <img src={logo} className="main_logo mb-2" alt="main_logo" />
+                <h2 className="mb-3">Officer Sign In</h2>
+                <hr />
+                <form className="mt-4" onSubmit={handleLogin}>
+                  <div className="mb-4">
+                    <TextField
+                      label="Username*"
+                      variant="outlined"
+                      fullWidth
+                      size="small"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      inputMode="text"
+                      inputProps={{
+                        autoCapitalize: "none",
+                        autoCorrect: "off",
+                      }}
+                    />
+                  </div>
+                  <div className="mb-4 position-relative">
+                    <TextField
+                      label="Password*"
+                      variant="outlined"
+                      type={showPassword ? "text" : "password"}
+                      fullWidth
+                      size="small"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <i
+                      className={`fa ${
+                        showPassword ? "fa-eye-slash" : "fa-eye"
+                      }`}
+                      onClick={() => setShowPassword(!showPassword)}
+                      style={{
+                        position: "absolute",
+                        fontSize: "20px",
+                        right: 20,
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        cursor: "pointer",
+                        color: "#333",
+                      }}
+                    />
+                  </div>
 
-          <h1 className="heading-login">Officer Portal Sign In</h1>
-
-          <div className="label-field-login">
-            <label>
-              <b>User Name :</b>
-            </label>
-            <input
-              type="text"
-              value={userName}
-              onChange={(e) => setUserName(e.target.value)}
-            />
-          </div>
-
-          <div className="label-field-login">
-            <label>
-              <b>Password :</b>
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="label-field-login">
-            <label></label>
-            <button
-              className="main-btn-login"
-              onClick={handleLogin}
-              disabled={loading}
-            >
-              {loading ? (
-                <span
-                  className="spinner-border spinner-border-sm"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-              ) : (
-                "Login"
-              )}
-            </button>
+                  <div className="row">
+                    <div className="col-sm-12">
+                      <button
+                        className="btn btn-primary px-4 py-2"
+                        style={{
+                          background: "#084e8a",
+                          borderColor: "#084e8a",
+                        }}
+                        onClick={handleLogin}
+                        disabled={loading}
+                      >
+                        {loading ? (
+                          <div
+                            class="spinner-border spinner-border-sm text-light"
+                            role="status"
+                          >
+                            <span class="visually-hidden">Loading...</span>
+                          </div>
+                        ) : (
+                          "Sign In"
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
       {offcerPopUp && <OfficerPop setOfficerPopUp={setOfficerPopUp} />}
     </>
   );
