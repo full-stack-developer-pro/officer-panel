@@ -1465,8 +1465,55 @@ span.signedPopCloser i {
   justify-content: center;
   margin-bottom: 20px;
 }
+.bg_sec {
+  background-image: url("./images/officer-background.png");
+  height: 100vh;
+  width: 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.logSecContainer {
+  height: 100vh;
+}
+.logSecRow {
+  height: 100vh;
+}
+.loginOuter {
+  background: #fff;
+  width: 100%;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 27px hsla(0, 0%, 96.5%, 0.75),
+    0 4px 19px hsla(0, 0%, 100%, 0.22);
+}
+.main_logo {
+  width: 180px;
+  object-fit: contain;
+}
+
+.loginOuter h2 {
+  color: #084e8a;
+}
+.loginOuter hr {
+  background: #dfdfdf;
+}
+.loginOuter p.m-0 {
+  color: #084e8a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.loginOuter p span {
+  color: #084e8a;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 @media screen and (max-width: 767px) {
+  .logSecRow{
+    height: 85vh;
+  }
   .sign-doc-bottem {
     flex-direction: column;
   }
@@ -1539,7 +1586,7 @@ span.signedPopCloser i {
   .logout-popup {
     top: 40px;
     z-index: 999;
-    left: -150px;
+    left: -80px;
     width: 230px;
   }
   .middle-sec-home {
