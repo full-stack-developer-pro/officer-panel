@@ -67,6 +67,29 @@ const Sidebar = () => {
       link: "time-sheet",
       submenu: [],
     },
+    {
+      title: "Documets",
+      icon: TimeIcon,
+      link: "documents",
+      submenu: [
+        {
+          title: "Handbook",
+          link: "documents/hand-book",
+        },
+        {
+          title: "W 4",
+          link: "documents/w-4",
+        },
+        {
+          title: "I 9",
+          link: "documents/i-9",
+        },
+        {
+          title: "Employee Record",
+          link: "documents/employee-record",
+        },
+      ],
+    },
     // {
     //   title: "Manage timesheet",
     //   icon: TimeSheet,
