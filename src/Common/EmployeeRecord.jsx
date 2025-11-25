@@ -211,7 +211,7 @@ const EmployeeRecord = () => {
           otherTrainingOne: { x: 49, y: 437 },
           otherTrainingOneDate: { x: 208, y: 437 },
           otherTrainingTwo: { x: 337, y: 437 },
-          otherTrainingTwoDate: { x: 447, y: 437 },
+          otherTrainingTwoDate: { x: 474, y: 437 },
           employeeOfficeUse: { x: 103, y: 560 },
           branchOfficeUse: { x: 253, y: 560 },
           computerOfficerUse: { x: 497, y: 560 },
@@ -460,15 +460,17 @@ const EmployeeRecord = () => {
           witnessSignature: { x: 381, y: 151 }, // Canvas
           employeeDateDisciplinary: { x: 111, y: 209 },
           witnessDateDisciplinary: { x: 396, y: 209 },
-          confDayName: { x: 256, y: 259 },
-          confDate: { x: 327, y: 259 },
-          confYear: { x: 405, y: 259 },
+
+          confDayName: { x: 256, y: 271 },
+          confDate: { x: 324, y: 271 },
+          confYear: { x: 405, y: 271 },
+
           confEmployeeName: { x: 312, y: 284 },
           p26Initital1: { x: 485, y: 485 },
           "p26Initial1.1": { x: 178, y: 628 },
         },
         page23: {
-          " p26Initial1.2": { x: 228, y: 92 },
+          "p26Initial1.2": { x: 228, y: 92 },
           "p26Initial1.3": { x: 405, y: 156 },
           p27Initital2: { x: 446, y: 183 },
           "p27Initial2.1": { x: 465, y: 261 },
@@ -556,6 +558,137 @@ const EmployeeRecord = () => {
         },
         page34: {
           total: { x: 91, y: 536 },
+        },
+        page35: {
+          dailyReportDate: { x: 108, y: 128 },
+          dailyReportShiftFrom: { x: 343, y: 128 },
+          dailyReportShiftTo: { x: 460, y: 128 },
+          dailyReportClient: { x: 116, y: 159 },
+          // Daily Activity Report table
+          dailyReportDispatcher: { x: 347, y: 215 },
+          dailyReportSupervisor: { x: 427, y: 215 },
+          dailyReportOffice: { x: 483, y: 215 },
+
+          activityTime1: { x: 47, y: 257 },
+          activityDescription1: { x: 108, y: 257 },
+          instructionsYes1: { x: 575, y: 257 },
+          instructionsNo1: { x: 575, y: 257 },
+          activityTime2: { x: 47, y: 276 },
+          activityDescription2: { x: 108, y: 276 },
+          fireDoorsYes1: { x: 575, y: 276 },
+          fireDoorsNo1: { x: 575, y: 276 },
+          activityTime3: { x: 47, y: 296 },
+          activityDescription3: { x: 108, y: 296 },
+          fireHazardsYes1: { x: 575, y: 296 },
+          fireHazardsNo1: { x: 575, y: 296 },
+          activityTime4: { x: 47, y: 315 },
+          activityDescription4: { x: 108, y: 315 },
+          lightsYes1: { x: 575, y: 315 },
+          lightsNo1: { x: 575, y: 315 },
+          activityTime5: { x: 47, y: 335 },
+          activityDescription5: { x: 108, y: 335 },
+          safetyHazardsYes1: { x: 575, y: 335 },
+          safetyHazardsNo1: { x: 575, y: 335 },
+          activityTime6: { x: 47, y: 355 },
+          activityDescription6: { x: 108, y: 355 },
+          equipmentYes2: { x: 575, y: 355 },
+          equipmentNo2: { x: 575, y: 355 },
+          activityTime7: { x: 47, y: 375 },
+          activityDescription7: { x: 108, y: 375 },
+          laundryYes2: { x: 575, y: 375 },
+          laundryNo2: { x: 575, y: 375 },
+          activityTime8: { x: 47, y: 393 },
+          activityDescription8: { x: 108, y: 393 },
+          noiseYes2: { x: 575, y: 393 },
+          noiseNo2: { x: 575, y: 393 },
+          activityTime9: { x: 47, y: 413 },
+          activityDescription9: { x: 108, y: 413 },
+          guardShackYes2: { x: 575, y: 413 },
+          guardShackNo2: { x: 575, y: 413 },
+          activityTime10: { x: 47, y: 432 },
+          activityDescription10: { x: 108, y: 432 },
+          parkingYes3: { x: 575, y: 432 },
+          parkingNo3: { x: 575, y: 432 },
+          activityTime11: { x: 47, y: 452 },
+          activityDescription11: { x: 108, y: 452 },
+          propertyYes3: { x: 575, y: 452 },
+          propertyNo3: { x: 575, y: 452 },
+          activityTime12: { x: 47, y: 471 },
+          activityDescription12: { x: 108, y: 471 },
+          keyYes3: { x: 575, y: 471 },
+          keyNo3: { x: 575, y: 471 },
+          activityTime13: { x: 47, y: 491 },
+          activityDescription13: { x: 108, y: 491 },
+          defectiveYes3: { x: 575, y: 491 },
+          defectiveNo3: { x: 575, y: 491 },
+
+          activityTime14: { x: 47, y: 530 },
+          activityTime15: { x: 47, y: 607 },
+
+          equipmentReceived: { x: 503, y: 530 },
+          signedBy: { x: 503, y: 607 },
+          checkoutDispatcher: { x: 380, y: 642 },
+          checkoutSupervisor: { x: 461, y: 642 },
+          checkoutOffice: { x: 516, y: 642 },
+          officerNamePrint: { x: 203, y: 673 },
+        }, page36: {
+          incidentClientName: { x: 70, y: 133 },
+          incidentClientLocation: { x: 226, y: 133 },
+          incidentReportedDateTime: { x: 382, y: 133 },
+
+          incidentType: { x: 68, y: 168 },
+          incidentOccurredDateTime: { x: 383, y: 168 },
+
+          involvedLastName1: { x: 92, y: 195 },
+          involvedFirstName1: { x: 283, y: 195 },
+          involvedMiddleName1: { x: 447, y: 195 },
+          involvedResAddress1: { x: 68, y: 216 },
+          involvedPhone1: { x: 415, y: 216 },
+          involvedBusAddress1: { x: 68, y: 236 },
+          involvedBusPhone1: { x: 415, y: 236 },
+
+          involvedLastName2: { x: 92, y: 266 },
+          involvedFirstName2: { x: 283, y: 266 },
+          involvedMiddleName2: { x: 447, y: 266 },
+          involvedBusAddress2: { x: 68, y: 287 },
+          involvedBusPhone2: { x: 415, y: 287 },
+
+          incidentLocationSpecific: { x: 68, y: 330 }, // Textarea
+          actionTaken: { x: 68, y: 459 }, // Textarea
+
+          supervisorNotifiedTime: { x: 163, y: 590 },
+          supervisorArrivedTime: { x: 211, y: 590 },
+          supervisorComments: { x: 267, y: 590 },
+          supervisorRoutedName: { x: 407, y: 590 },
+          supervisorRoutedDate: { x: 472, y: 590 },
+
+          policeNotifiedTime: { x: 163, y: 607 },
+          policeArrivedTime: { x: 211, y: 607 },
+          policeComments: { x: 267, y: 607 },
+          policeRoutedName: { x: 407, y: 607 },
+          policeRoutedDate: { x: 472, y: 607 },
+
+          fireNotifiedTime: { x: 163, y: 626 },
+          fireArrivedTime: { x: 211, y: 626 },
+          fireComments: { x: 267, y: 626 },
+          fireRoutedName: { x: 407, y: 626 },
+          fireRoutedDate: { x: 472, y: 626 },
+
+          ambulanceNotifiedTime: { x: 163, y: 644 },
+          ambulanceArrivedTime: { x: 211, y: 644 },
+          ambulanceComments: { x: 267, y: 644 },
+          ambulanceRoutedName: { x: 407, y: 644 },
+          ambulanceRoutedDate: { x: 472, y: 644 },
+
+          otherNotifiedTime: { x: 163, y: 662 },
+          otherArrivedTime: { x: 211, y: 662 },
+          otherComments: { x: 267, y: 662 },
+          otherRoutedName: { x: 407, y: 662 },
+          otherRoutedDate: { x: 472, y: 662 },
+
+          reportingOfficerSignature: { x: 74, y: 683 },
+
+          supervisorSignature: { x: 332, y: 683 },
         },
       };
 
@@ -2928,11 +3061,11 @@ input, textarea { outline: none; }
                 <td>
                   <p className="mb-1"><strong>Officer checked out with:</strong></p>
                   <div className="d-flex">
-                    <span className="me-3"><input type="checkbox" id="checkoutDispatcher" /> Dispatcher</span>
-                    <span className="me-3"><input type="checkbox" id="checkoutSupervisor" /> Supervisor</span>
-                    <span><input type="checkbox" id="checkoutOffice" /> Office</span>
+                    <span className="me-3"><input type="checkbox" id="checkoutDispatcher" /> <label htmlFor="checkoutDispatcher">Dispatcher</label></span>
+                    <span className="me-3"><input type="checkbox" id="checkoutSupervisor" /> <label htmlFor="checkoutSupervisor">Supervisor</label></span>
+                    <span><input type="checkbox" id="checkoutOffice" /> <label htmlFor="checkoutOffice">Office</label></span>
                   </div>
-                  <input className="w-100 mt-1" rows="2" style={{ border: 0 }} id="checkoutDescription"></input>
+                  {/* <input className="w-100 mt-1" rows="2" style={{ border: 0 }} id="checkoutDescription"></input> */}
                 </td>
                 <td></td>
                 <td></td>
@@ -3036,7 +3169,7 @@ input, textarea { outline: none; }
               <tr>
                 <td>
                   WHO WAS NOTIFIED: <br />
-                  <input type="text" style={{ border: 0 }} id="whoWasNotified" />
+                  {/* <input type="text" style={{ border: 0 }} id="whoWasNotified" /> */}
                 </td>
                 <td>TIME NOTIFIED</td>
                 <td>TIME ARRIVED</td>
