@@ -6,6 +6,7 @@ import { saveAs } from 'file-saver';
 import * as pdfjsLib from 'pdfjs-dist';
 import coordinates from '../services/coordinatesOfEmployeeRecord';
 import { toast } from 'react-toastify';
+import axios from 'axios';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js`;
 
@@ -77,8 +78,26 @@ const EmployeeRecord = () => {
     });
   }, []);
 
-  const fillOriginalPdf = async () => {
+  const uploadPdfToBackend = async (pdfBlob, fileName) => {
+    try {
+      const formData = new FormData();
+      formData.append('pdf', pdfBlob, fileName);
+      formData.append('fileName', fileName);
 
+      const response = await axios.post('https://your-backend-api.com/upload-pdf', formData, {
+      });
+
+      if (response.status === 200) {
+        console.log('PDF uploaded successfully:', response.data);
+        toast.success('PDF saved successfully!');
+      }
+    } catch (error) {
+      console.error('Error uploading PDF:', error);
+      toast.error('PDF generated but upload failed. Please try again.');
+    }
+  };
+
+  const fillOriginalPdf = async () => {
     if (!originalPdf) {
       toast.error('Original PDF not loaded! Please refresh the page or check your internet connection.');
       return;
@@ -270,8 +289,9 @@ const EmployeeRecord = () => {
 
       const pdfBytes = await pdfDoc.save();
       saveAs(new Blob([pdfBytes], { type: 'application/pdf' }), 'Employee Record Book Filled.pdf');
-      console.log('PDF filled and saved!');
+      // console.log('PDF filled and saved!');
 
+      uploadPdfToBackend(new Blob([pdfBytes], { type: 'application/pdf' }), 'employeeRecord');
     } catch (error) {
       console.error('Error filling PDF:', error);
       alert('Error filling PDF: ' + error.message);
@@ -2729,19 +2749,19 @@ input, textarea { outline: none; }
               }
             });
 
-            const signatures = document.querySelectorAll('.signature-pad');
-            signatures.forEach(canvas => {
-              const ctx = canvas.getContext('2d');
-              ctx.beginPath();
-              ctx.moveTo(10, 10);
-              ctx.lineTo(canvas.width - 10, canvas.height - 10);
-              ctx.stroke();
-            });
+            // const signatures = document.querySelectorAll('.signature-pad');
+            // signatures.forEach(canvas => {
+            //   const ctx = canvas.getContext('2d');
+            //   ctx.beginPath();
+            //   ctx.moveTo(10, 10);
+            //   ctx.lineTo(canvas.width - 10, canvas.height - 10);
+            //   ctx.stroke();
+            // });
           }}
         >
           Fill Dummy Data
         </button>
-        
+
         <button
           type="button"
           className="btn btn-primary mb-4 no-print"
