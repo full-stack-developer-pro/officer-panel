@@ -130,7 +130,7 @@ const VisitorLogOut = () => {
                   </p>
                   <p>
                     <b>Date:</b>
-                    {moment(log.updatedAt).format("DD/MM/YYYY hh:mm A")}
+                    {moment(log.updatedAt).format("MM/DD/YYYY hh:mm:ss A")}
                   </p>
                   <p>
                     <b>Company:</b> {log?.company || "N/A"}
@@ -173,7 +173,7 @@ const VisitorLogOut = () => {
                 </div>
                 <div className="right-side-pop-truck-log">
                   <p>
-                    {moment(dataById.updatedAt).format("DD/MM/YYYY hh:mm A")}
+                    {moment(dataById.updatedAt).format("MM/DD/YYYY hh:mm:ss A")}
                   </p>
                 </div>
               </div>

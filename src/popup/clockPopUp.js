@@ -507,14 +507,14 @@ const ClockPopUp = ({ popupClose }) => {
                         <td>
                           {item?.inDateLocal
                             ? moment(item?.inDateLocal).format(
-                                "DD/MM/YYYY, HH:mm"
+                                "MM/DD/YYYY, hh:mm:ss A"
                               )
                             : "-"}
                         </td>
                         <td>
                           {item?.outDateLocal
                             ? moment(item?.outDateLocal).format(
-                                "DD/MM/YYYY, HH:mm"
+                                "MM/DD/YYYY, hh:mm:ss A"
                               )
                             : "In Progress"}
                         </td>

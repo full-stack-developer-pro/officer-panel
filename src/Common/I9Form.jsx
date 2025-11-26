@@ -1,7 +1,493 @@
-import React from "react";
+import React, { useRef, useEffect, useState } from "react";
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { saveAs } from 'file-saver';
+import { coordinatesOfI9 } from '../services/coordinates';
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 import seal from "../images/seal.png";
 
 const I9Form = () => {
+  const userId = JSON.parse(localStorage.getItem('userId'));
+  const signaturePadsRef = useRef([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [originalPdf, setOriginalPdf] = useState(null);
+
+  useEffect(() => {
+    loadOriginalPdf();
+  }, []);
+
+  const loadOriginalPdf = async () => {
+    try {
+      const response = await fetch('/i9.pdf');
+      const pdfBytes = await response.arrayBuffer();
+      setOriginalPdf(pdfBytes);
+    } catch (error) {
+      console.error('Error loading original PDF:', error);
+    }
+  };
+
+  useEffect(() => {
+    const cleanupFunctions = [];
+
+    signaturePadsRef.current.forEach((canvas) => {
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000000';
+
+      const startDrawing = (e) => {
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(getX(e), getY(e));
+      };
+
+      const draw = (e) => {
+        if (!drawing) return;
+        ctx.lineTo(getX(e), getY(e));
+        ctx.stroke();
+      };
+
+      const stopDrawing = () => {
+        drawing = false;
+      };
+
+      const getX = (e) =>
+        e.offsetX ||
+        (e.touches?.[0].clientX - canvas.getBoundingClientRect().left);
+
+      const getY = (e) =>
+        e.offsetY ||
+        (e.touches?.[0].clientY - canvas.getBoundingClientRect().top);
+
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('mouseout', stopDrawing);
+
+      canvas.addEventListener('touchstart', startDrawing);
+      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchend', stopDrawing);
+
+      const clearBtn = canvas.parentElement?.querySelector('.clear-signature');
+      if (clearBtn) {
+        const clearSignature = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+        clearBtn.addEventListener('click', clearSignature);
+        cleanupFunctions.push(() => clearBtn.removeEventListener('click', clearSignature));
+      }
+
+      const cleanup = () => {
+        canvas.removeEventListener('mousedown', startDrawing);
+        canvas.removeEventListener('mousemove', draw);
+        canvas.removeEventListener('mouseup', stopDrawing);
+        canvas.removeEventListener('mouseout', stopDrawing);
+        canvas.removeEventListener('touchstart', startDrawing);
+        canvas.removeEventListener('touchmove', draw);
+        canvas.removeEventListener('touchend', stopDrawing);
+      };
+
+      cleanupFunctions.push(cleanup);
+    });
+
+    return () => {
+      cleanupFunctions.forEach(cleanup => cleanup());
+    };
+  }, []);
+
+  const compressPdf = async (pdfBlob) => {
+    try {
+      console.log('Starting PDF compression...');
+      console.log('Original PDF size:', (pdfBlob.size / 1024).toFixed(2), 'KB');
+
+      const pdfDoc = await PDFDocument.load(await pdfBlob.arrayBuffer());
+
+      const compressedPdfBytes = await pdfDoc.save({
+        useObjectStreams: true,
+        addDefaultPage: false,
+        objectsPerTick: 100,
+        updateFieldAppearances: false,
+        compress: true, 
+      });
+
+      const compressedBlob = new Blob([compressedPdfBytes], { type: 'application/pdf' });
+
+      console.log('Compressed PDF size:', (compressedBlob.size / 1024).toFixed(2), 'KB');
+      console.log('Size reduction:', ((1 - compressedBlob.size / pdfBlob.size) * 100).toFixed(1) + '%');
+
+      return compressedBlob;
+    } catch (error) {
+      console.error('Error compressing PDF:', error);
+      return pdfBlob;
+    }
+  };
+
+  const advancedCompressPdf = async (pdfBlob) => {
+    try {
+      console.log('Starting advanced PDF compression...');
+      const originalSize = pdfBlob.size;
+      console.log('Original size:', (originalSize / 1024).toFixed(2), 'KB');
+
+      let compressedBlob = pdfBlob;
+
+      compressedBlob = await compressPdf(compressedBlob);
+
+      if (compressedBlob.size > 500 * 1024) { // If larger than 500KB
+        console.log('PDF still large, applying additional compression...');
+
+        const pdfDoc = await PDFDocument.load(await compressedBlob.arrayBuffer());
+        const furtherCompressedBytes = await pdfDoc.save({
+          useObjectStreams: true,
+          addDefaultPage: false,
+          objectsPerTick: 150, 
+          updateFieldAppearances: false,
+          compress: true,
+          forcePDFVersion: '1.4', 
+        });
+
+        compressedBlob = new Blob([furtherCompressedBytes], { type: 'application/pdf' });
+        console.log('After additional compression:', (compressedBlob.size / 1024).toFixed(2), 'KB');
+      }
+
+      const finalSize = compressedBlob.size;
+      console.log('Final compression result:');
+      console.log('- Original:', (originalSize / 1024).toFixed(2), 'KB');
+      console.log('- Compressed:', (finalSize / 1024).toFixed(2), 'KB');
+      console.log('- Reduction:', ((1 - finalSize / originalSize) * 100).toFixed(1) + '%');
+
+      return compressedBlob;
+    } catch (error) {
+      console.error('Error in advanced compression:', error);
+      return pdfBlob;
+    }
+  };
+
+  const uploadPdfToBackend = async (pdfBlob) => {
+    try {
+      console.log('Uploading PDF to backend...');
+
+      const compressedPdfBlob = await advancedCompressPdf(pdfBlob);
+
+      const formData = new FormData();
+      const pdfFile = new File([compressedPdfBlob], 'i9.pdf', {
+        type: 'application/pdf'
+      });
+
+      formData.append('i9', pdfFile);
+
+      console.log('Upload file size:', (compressedPdfBlob.size / 1024).toFixed(2), 'KB');
+
+      const response = await DataService.uploadDocument(userId, formData);
+
+      if (response.status === 200) {
+        console.log('I-9 PDF uploaded successfully:', response.data);
+        toast.success('I-9 PDF saved successfully!');
+      }
+    } catch (error) {
+      console.error('Error uploading I-9 PDF:', error);
+      toast.error('I-9 PDF generated but upload failed. Please try again.');
+    }
+  };
+
+  const embedSignature = async (pdfDoc, page, signatureId, coords, pageHeight, signatureScaleFactor = 0.15) => {
+    const signatureCanvas = document.getElementById(signatureId);
+    if (!signatureCanvas) {
+      console.log(`Signature canvas not found: ${signatureId}`);
+      return false;
+    }
+
+    try {
+      const tempCanvas = document.createElement('canvas');
+      const scale = 0.3;
+      tempCanvas.width = Math.max(signatureCanvas.width * scale, 50);
+      tempCanvas.height = Math.max(signatureCanvas.height * scale, 20);
+      const tempCtx = tempCanvas.getContext('2d');
+
+      tempCtx.fillStyle = 'white';
+      tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+      tempCtx.imageSmoothingEnabled = true;
+      tempCtx.imageSmoothingQuality = 'low';
+      tempCtx.drawImage(signatureCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+      const data = imageData.data;
+      let hasSignature = false;
+
+      for (let i = 0; i < data.length; i += 16) {
+        if (data[i] !== 255 || data[i + 1] !== 255 || data[i + 2] !== 255) {
+          hasSignature = true;
+          break;
+        }
+      }
+
+      if (hasSignature) {
+        const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.4);
+        const jpegImage = await pdfDoc.embedJpg(dataUrl);
+
+        const x = coords.x;
+        const y = pageHeight - coords.y;
+
+        const scaledWidth = tempCanvas.width * signatureScaleFactor;
+        const scaledHeight = tempCanvas.height * signatureScaleFactor;
+
+        page.drawImage(jpegImage, {
+          x: x,
+          y: y - scaledHeight,
+          width: scaledWidth,
+          height: scaledHeight,
+          opacity: 1,
+        });
+
+        console.log(`Signature embedded: ${signatureId} (${scaledWidth.toFixed(1)}x${scaledHeight.toFixed(1)})`);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      console.error(`Failed to embed signature ${signatureId}:`, e);
+      return false;
+    }
+  };
+
+  const fillOriginalPdf = async () => {
+    if (!originalPdf) {
+      alert('Original I-9 PDF not loaded! Please refresh the page or check your internet connection.');
+      return;
+    }
+
+    setIsGenerating(true);
+
+    try {
+      const pdfDoc = await PDFDocument.load(originalPdf);
+      const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const pages = pdfDoc.getPages();
+
+      const drawCheckmark = (page, x, y, size = 8) => {
+        const checkmarkSize = size;
+        page.drawLine({
+          start: { x: x, y: y + checkmarkSize / 3 },
+          end: { x: x + checkmarkSize / 3, y: y },
+          thickness: 1.5,
+          color: rgb(0, 0, 0),
+        });
+        page.drawLine({
+          start: { x: x + checkmarkSize / 3, y: y },
+          end: { x: x + checkmarkSize, y: y + checkmarkSize },
+          thickness: 1.5,
+          color: rgb(0, 0, 0),
+        });
+      };
+
+      const page1 = pages[0];
+      const { width: pdfWidth, height: pdfHeight } = page1.getSize();
+
+      console.log('Processing Page 1...');
+      for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page1)) {
+        const input = document.getElementById(fieldId);
+        if (!input) {
+          console.log(`Input not found: ${fieldId}`);
+          continue;
+        }
+
+        if (input.type === 'checkbox' || input.type === 'radio') {
+          if (input.checked) {
+            const x = coords.x;
+            const y = pdfHeight - coords.y;
+            drawCheckmark(page1, x, y, 8);
+          }
+          continue;
+        }
+
+        let value = input.value || '';
+        if (value) {
+          const x = coords.x;
+          const y = pdfHeight - coords.y;
+
+          if (input.type === 'textarea') {
+            const lines = value.split('\n');
+            lines.forEach((line, index) => {
+              if (line.trim()) {
+                page1.drawText(line, {
+                  x: x,
+                  y: y - (index * 12),
+                  size: 10,
+                  font: helveticaFont,
+                  color: rgb(0, 0, 0),
+                  opacity: 1,
+                });
+              }
+            });
+          } else {
+            page1.drawText(value, {
+              x: x,
+              y: y,
+              size: 10,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+              opacity: 1,
+            });
+          }
+        }
+      }
+
+      const page1SignatureIds = ['s1SignatureOfEmployee', 's2SignatureOfEmployer'];
+      for (const signatureId of page1SignatureIds) {
+        if (coordinatesOfI9.page1[signatureId]) {
+          await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+        }
+      }
+
+      if (pages.length > 2) {
+        const page3 = pages[2];
+        const { height: page3Height } = page3.getSize();
+
+        console.log('Processing Page 3...');
+        for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page3)) {
+          const input = document.getElementById(fieldId);
+          if (!input) continue;
+
+          const value = input.value || '';
+          if (value) {
+            const x = coords.x;
+            const y = page3Height - coords.y;
+
+            page3.drawText(value, {
+              x: x,
+              y: y,
+              size: 10,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+              opacity: 1,
+            });
+          }
+        }
+
+        console.log('Embedding signatures on Page 3...');
+        const page3SignatureIds = [
+          's3P1SignatureOfPreparer',
+          's3P2SignatureOfPreparer',
+          's3P3SignatureOfPreparer',
+          's3P4SignatureOfPreparer'
+        ];
+
+        for (const signatureId of page3SignatureIds) {
+          if (coordinatesOfI9.page3[signatureId]) {
+            await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+          }
+        }
+      }
+
+      if (pages.length > 3) {
+        const page4 = pages[3];
+        const { height: page4Height } = page4.getSize();
+
+        console.log('Processing Page 4...');
+        for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page4)) {
+          const input = document.getElementById(fieldId);
+          if (!input) continue;
+
+          if (input.type === 'checkbox') {
+            if (input.checked) {
+              const x = coords.x;
+              const y = page4Height - coords.y;
+              drawCheckmark(page4, x, y, 8);
+            }
+            continue;
+          }
+
+          const value = input.value || '';
+          if (value) {
+            const x = coords.x;
+            const y = page4Height - coords.y;
+
+            page4.drawText(value, {
+              x: x,
+              y: y,
+              size: 10,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+              opacity: 1,
+            });
+          }
+        }
+
+        console.log('Embedding signatures on Page 4...');
+        const page4SignatureIds = [
+          's4P1SignatureOfEmployer',
+          's4P2SignatureOfEmployer',
+          's4P3SignatureOfEmployer'
+        ];
+
+        for (const signatureId of page4SignatureIds) {
+          if (coordinatesOfI9.page4[signatureId]) {
+            await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+          }
+        }
+      }
+
+      console.log('PDF generation completed, saving...');
+
+      const pdfBytes = await pdfDoc.save({
+        useObjectStreams: true,
+        addDefaultPage: false,
+        objectsPerTick: 100,
+        updateFieldAppearances: false,
+        compress: true,
+      });
+
+      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+      console.log('Generated PDF size:', (pdfBlob.size / 1024).toFixed(2), 'KB');
+
+      const compressedForDownload = await compressPdf(pdfBlob);
+      saveAs(compressedForDownload, 'I-9-Filled.pdf');
+
+      uploadPdfToBackend(pdfBlob);
+
+    } catch (error) {
+      console.error('Error filling I-9 PDF:', error);
+      alert('Error filling I-9 PDF: ' + error.message);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const validateAndPrint = async () => {
+    if (isGenerating) {
+      toast.info('PDF generation in progress...');
+      return;
+    }
+
+    const printButton = document.querySelector('.btn-primary');
+    if (printButton) {
+      const originalText = printButton.textContent;
+      printButton.textContent = 'Generating PDF...';
+      printButton.disabled = true;
+
+      try {
+        await fillOriginalPdf();
+      } catch (error) {
+        console.error('PDF generation failed:', error);
+        alert('Failed to generate PDF. Please try again.');
+      } finally {
+        printButton.textContent = originalText;
+        printButton.disabled = false;
+      }
+    } else {
+      await fillOriginalPdf();
+    }
+  };
+
+  const addSignatureRef = (el) => {
+    if (el && !signaturePadsRef.current.includes(el)) {
+      signaturePadsRef.current.push(el);
+    }
+  };
+
   return (
     <>
       <div className="pdfPageOuter i9p1">
@@ -135,19 +621,19 @@ const I9Form = () => {
               Check one of the following boxes to attest to your citizenship or
               immigration status (See page 2 and 3 of the instructions.):
             </p>
-            <input type="radio" name="citizen" id="UsCitizen" />
+            <input type="checkbox" name="citizen" id="UsCitizen" />
             <label className="ms-1 d-inline" for="UsCitizen">
               1. A citizen of the United States
             </label>
             <br />
-            <input type="radio" name="citizen" id="NonCitizen" />
+            <input type="checkbox" name="citizen" id="NonCitizen" />
             <label className="ms-1 d-inline" for="NonCitizen">
               2. A noncitizen national of the United States (See Instructions.)
             </label>
             <div className="d-flex">
               <div>
                 {" "}
-                <input type="radio" name="citizen" id="LawfulPR" />
+                <input type="checkbox" name="citizen" id="LawfulPR" />
                 <label className="ms-1 d-inline" for="LawfulPR">
                   3. A lawful permanent resident (Enter USCIS or A-Number.)
                 </label>
@@ -159,7 +645,7 @@ const I9Form = () => {
             <div className="d-flex">
               <div>
                 {" "}
-                <input type="radio" name="citizen" id="AlienAuth" />
+                <input type="checkbox" name="citizen" id="AlienAuth" />
                 <label className="ms-1 d-inline" for="AlienAuth">
                   4. An alien authorized to work until (exp. date, if any)
                 </label>
@@ -208,11 +694,18 @@ const I9Form = () => {
         <div className="pdfTableInputFlex">
           <div className="pdfTableInputInner">
             <label for="s1SignatureOfEmployee">Signature of Employee </label>
-            <input
-              type="text"
-              id="s1SignatureOfEmployee"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="300"
+                height="100"
+                id="s1SignatureOfEmployee"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "50px" }}>Clear</button>
+            </div>
+
           </div>
           <div className="pdfTableInputInner">
             <label for="s1DateToday">Today's Date (mm/dd/yyyy) </label>
@@ -486,11 +979,22 @@ const I9Form = () => {
             <label for="s2SignatureOfEmployer">
               Signature of Employer or Authorized Representative{" "}
             </label>
-            <input
+            {/* <input
               type="text"
               id="s2SignatureOfEmployer"
               className="pdfInput"
-            />
+            /> */}
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="240"
+                height="100"
+                id="s2SignatureOfEmployer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "-12px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s2TodayDate">Today's Date (mm/dd/yyyy)</label>
@@ -530,6 +1034,7 @@ const I9Form = () => {
           <p>Page 1 of 4 </p>
         </div>
       </div>
+
       <div className="pdfPageOuter i9p2">
         <div className="pdfSpacer"></div>
         <div className="pdfSmallSpacer mt-1"></div>
@@ -825,6 +1330,7 @@ const I9Form = () => {
           <p>Page 2 of 4 </p>
         </div>
       </div>
+
       <div className="pdfPageOuter i9p3">
         <div className="pdfPageHeadFlex">
           <div className="pdfPageHeadL">
@@ -854,22 +1360,18 @@ const I9Form = () => {
         <div className="pdfSmallSpacer mt-1"></div>
         <div className="pdfTableInputFlex">
           <div className="pdfTableInputInner">
-            <label for="s1LastName">
-              Last Name (Family Name) from Section 1.{" "}
-            </label>
-            <input type="text" id="s1LastName" className="pdfInput" />
+            <label for="s3LastName">Last Name (Family Name) from Section 1. </label>
+            <input type="text" id="s3LastName" className="pdfInput" />
           </div>
+
           <div className="pdfTableInputInner">
-            <label for="s1FirstName">
-              First Name (Given Name) from Section 1.
-            </label>
-            <input type="text" id="s1FirstName" className="pdfInput" />
+            <label for="s3FirstName">First Name (Given Name) from Section 1.</label>
+            <input type="text" id="s3FirstName" className="pdfInput" />
           </div>
+
           <div className="pdfTableInputInner">
-            <label for="s1MiddleName">
-              Middle initial (if any) from Section 1.
-            </label>
-            <input type="text" id="s1MiddleName" className="pdfInput" />
+            <label for="s3MiddleName">Middle initial (if any) from Section 1.</label>
+            <input type="text" id="s3MiddleName" className="pdfInput" />
           </div>
         </div>
         <p className="mt-1 mb-2">
@@ -893,11 +1395,17 @@ const I9Form = () => {
             <label for="s3P1SignatureOfPreparer">
               Signature of Preparer or Translator
             </label>
-            <input
-              type="text"
-              id="s3P1SignatureOfPreparer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="300"
+                height="100"
+                id="s3P1SignatureOfPreparer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "50px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s3P1Date">Date (mm/dd/yyyy)</label>
@@ -948,11 +1456,17 @@ const I9Form = () => {
             <label for="s3P2SignatureOfPreparer">
               Signature of Preparer or Translator
             </label>
-            <input
-              type="text"
-              id="s3P2SignatureOfPreparer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="300"
+                height="100"
+                id="s3P2SignatureOfPreparer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "50px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s3P2Date">Date (mm/dd/yyyy)</label>
@@ -1003,11 +1517,17 @@ const I9Form = () => {
             <label for="s3P3SignatureOfPreparer">
               Signature of Preparer or Translator
             </label>
-            <input
-              type="text"
-              id="s3P3SignatureOfPreparer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="300"
+                height="100"
+                id="s3P3SignatureOfPreparer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "50px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s3P3Date">Date (mm/dd/yyyy)</label>
@@ -1058,11 +1578,17 @@ const I9Form = () => {
             <label for="s3P4SignatureOfPreparer">
               Signature of Preparer or Translator
             </label>
-            <input
-              type="text"
-              id="s3P4SignatureOfPreparer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="300"
+                height="100"
+                id="s3P4SignatureOfPreparer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "50px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s3P4Date">Date (mm/dd/yyyy)</label>
@@ -1106,6 +1632,7 @@ const I9Form = () => {
           <p>Page 3 of 4 </p>
         </div>
       </div>
+
       <div className="pdfPageOuter i9p4">
         <div className="pdfPageHeadFlex">
           <div className="pdfPageHeadL">
@@ -1135,22 +1662,18 @@ const I9Form = () => {
         <div className="pdfSmallSpacer mt-1"></div>
         <div className="pdfTableInputFlex">
           <div className="pdfTableInputInner">
-            <label for="s1LastName">
-              Last Name (Family Name) from Section 1.{" "}
-            </label>
-            <input type="text" id="s1LastName" className="pdfInput" />
+            <label for="s4LastName">Last Name (Family Name) from Section 1. </label>
+            <input type="text" id="s4LastName" className="pdfInput" />
           </div>
+
           <div className="pdfTableInputInner">
-            <label for="s1FirstName">
-              First Name (Given Name) from Section 1.
-            </label>
-            <input type="text" id="s1FirstName" className="pdfInput" />
+            <label for="s4FirstName">First Name (Given Name) from Section 1.</label>
+            <input type="text" id="s4FirstName" className="pdfInput" />
           </div>
+
           <div className="pdfTableInputInner">
-            <label for="s1MiddleName">
-              Middle initial (if any) from Section 1.
-            </label>
-            <input type="text" id="s1MiddleName" className="pdfInput" />
+            <label for="s4MiddleName">Middle initial (if any) from Section 1.</label>
+            <input type="text" id="s4MiddleName" className="pdfInput" />
           </div>
         </div>
         <p className="mt-1 mb-2">
@@ -1238,11 +1761,17 @@ const I9Form = () => {
             <label for="s4P1SignatureOfEmployer">
               Signature of Employer or Authorized Representative
             </label>
-            <input
-              type="text"
-              id="s4P1SignatureOfEmployer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="240"
+                height="100"
+                id="s4P1SignatureOfEmployer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "-12px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s4P1TodayDate">Today's Date (mm/dd/yyyy)</label>
@@ -1335,11 +1864,17 @@ const I9Form = () => {
             <label for="s4P2SignatureOfEmployer">
               Signature of Employer or Authorized Representative
             </label>
-            <input
-              type="text"
-              id="s4P2SignatureOfEmployer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="240"
+                height="100"
+                id="s4P2SignatureOfEmployer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "-12px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s4P2TodayDate">Today's Date (mm/dd/yyyy)</label>
@@ -1432,11 +1967,17 @@ const I9Form = () => {
             <label for="s4P3SignatureOfEmployer">
               Signature of Employer or Authorized Representative
             </label>
-            <input
-              type="text"
-              id="s4P3SignatureOfEmployer"
-              className="pdfInput"
-            />
+
+            <div className="signature-wrapper">
+              <canvas
+                ref={addSignatureRef}
+                className="signature-pad"
+                width="240"
+                height="100"
+                id="s4P3SignatureOfEmployer"
+              ></canvas>
+              <button type="button" className="clear-signature" style={{ top: "-8px", right: "-12px" }}>Clear</button>
+            </div>
           </div>
           <div className="pdfTableInputInner">
             <label for="s4P3TodayDate">Today's Date (mm/dd/yyyy)</label>
@@ -1467,6 +2008,28 @@ const I9Form = () => {
         <div className="d-flex gap-3 justify-content-between mt-4 border-top border-black pt-1">
           <p>Form I-9 Edition 01/20/25</p>
           <p>Page 4 of 4 </p>
+        </div>
+      </div>
+
+      <div className="container mt-3 mb-3">
+        <div className="row justify-content-center">
+          <div className="col-auto">
+            {/* <button
+              type="button"
+              className="btn btn-secondary me-2"
+              onClick={fillDummyData}
+            >
+              Fill Dummy Data
+            </button> */}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={validateAndPrint}
+              disabled={isGenerating}
+            >
+              {isGenerating ? 'Generating PDF...' : 'Generate PDF'}
+            </button>
+          </div>
         </div>
       </div>
     </>
