@@ -1,4 +1,4 @@
-const coordinates = {
+const coordinatesOfEmployeeRecord = {
   page2: {
     name: { x: 72, y: 153 },
     dayPhone: { x: 423, y: 153 },
@@ -567,4 +567,227 @@ const coordinates = {
   },
 };
 
-export default coordinates;
+const coordinatesOfW4 = {
+  page1: {
+    firstName: { x: 106, y: 106 },
+    lastName: { x: 281, y: 106 },
+    address: { x: 98, y: 129 },
+    cityStateZip: { x: 99, y: 152 },
+    socialSecurityNumber: { x: 480, y: 104 },
+
+    single: { x: 117, y: 161 },
+    marriedJointly: { x: 117, y: 175 },
+    headOfHousehold: { x: 117, y: 187 },
+
+    twoJobs: { x: 567, y: 391 },
+
+    qualifyingChildren: { x: 413, y: 460 },
+    otherDependents: { x: 413, y: 477 },
+    totalCredits: { x: 514, y: 507 },
+
+    otherIncome: { x: 514, y: 542 },
+    deductions: { x: 514, y: 584 },
+    extraWithholding: { x: 514, y: 610 },
+
+    employeeSignature: { x: 110, y: 655 },
+    signatureDate: { x: 469, y: 675 },
+
+    employerNameAddress: { x: 97, y: 719 },
+    employmentDate: { x: 396, y: 733 },
+    employerEin: { x: 472, y: 733 },
+  },
+  page3: {
+    line1: { x: 513, y: 182 },
+    line2a: { x: 513, y: 261 },
+    line2b: { x: 513, y: 316 },
+    line2c: { x: 513, y: 333 },
+    line3: { x: 513, y: 364 },
+    line4: { x: 513, y: 405 },
+
+    deductionsLine1: { x: 513, y: 479 },
+    deductionsLine2: { x: 513, y: 507 },
+    deductionsLine3: { x: 513, y: 549 },
+    deductionsLine4: { x: 513, y: 579 },
+    deductionsLine5: { x: 513, y: 597 },
+  },
+};
+
+const coordinatesOfI9 = {
+  page1: {
+    s1LastName: { x: 39, y: 186 },
+    s1FirstName: { x: 203, y: 186 },
+    s1MiddleName: { x: 348, y: 186 },
+    s1OtherLastName: { x: 420, y: 186 },
+
+    s1Address: { x: 40, y: 212 },
+    s1AptNumber: { x: 234, y: 212 },
+    s1City: { x: 305, y: 212 },
+    s1State: { x: 460, y: 212 },
+    s1ZipCode: { x: 510, y: 212 },
+
+    s1Dob: { x: 42, y: 237 },
+    s1UsSSN: { x: 154, y: 237 },
+    s1EmailAddress: { x: 261, y: 237 },
+    s1Telephone: { x: 453, y: 237 },
+
+    UsCitizen: { x: 186, y: 266 },
+    NonCitizen: { x: 186, y: 278 },
+    LawfulPR: { x: 186, y: 290 },
+    s1LawfulPR: { x: 393, y: 292 },
+    AlienAuth: { x: 186, y: 302 },
+    s1AlienAuth: { x: 390, y: 308 },
+
+    s1USCIS: { x: 184, y: 347 },
+    s1AdmissionNumber: { x: 280, y: 347 },
+    s1ForeignPassportNumber: { x: 399, y: 347 },
+
+    s1SignatureOfEmployee: { x: 129, y: 350 },
+    s1DateToday: { x: 380, y: 370 },
+
+    s2DocumentOneTitle: { x: 131, y: 449 },
+    s2DocumentOneIssuingAuthority: { x: 131, y: 466 },
+    s2DocumentOneNumber: { x: 131, y: 484 },
+    s2DocumentOneExpiryDate: { x: 131, y: 503 },
+
+    s2DocumentTwoTitle: { x: 131, y: 521 },
+    s2DocumentTwoIssuingAuthority: { x: 131, y: 539 },
+    s2DocumentTwoNumber: { x: 131, y: 557 },
+    s2DocumentTwoExpiryDate: { x: 131, y: 574 },
+
+    s2DocumentThreeTitle: { x: 131, y: 592 },
+    s2DocumentThreeIssuingAuthority: { x: 131, y: 610 },
+    s2DocumentThreeNumber: { x: 131, y: 628 },
+    s2DocumentThreeExpiryDate: { x: 131, y: 646 },
+
+    s2ListBOne: { x: 281, y: 449 },
+    s2ListBTwo: { x: 281, y: 466 },
+    s2ListBThree: { x: 281, y: 484 },
+    s2ListBFour: { x: 281, y: 503 },
+
+    s2ListCOne: { x: 425, y: 449 },
+    s2ListCTwo: { x: 425, y: 466 },
+    s2ListCThree: { x: 425, y: 484 },
+    s2ListCFour: { x: 425, y: 503 },
+
+    s2AdditionalInformtaion: { x: 268, y: 528 },
+    Dhs: { x: 272, y: 642 },
+
+    s1FirstDayEmployment: { x: 460, y: 676 },
+    s2AuthorizedName: { x: 39, y: 712 },
+    s2SignatureOfEmployer: { x: 312, y: 693 },
+    s2TodayDate: { x: 490, y: 712 },
+
+    s2OrganizationName: { x: 38, y: 737 },
+    s2EmployerBusiness: { x: 245, y: 737 },
+  },
+
+  page3: {
+    s3LastName: { x: 40, y: 126 },
+    s3FirstName: { x: 263, y: 126 },
+    s3MiddleName: { x: 442, y: 126 },
+
+    s3P1SignatureOfPreparer: { x: 177, y:219 },
+    s3P1Date: { x: 424, y: 242 },
+
+    s3P1LastNameFamily: { x: 41, y: 279 },
+    s3P1FirstNameGiven: { x: 275, y: 279 },
+    s3P1MiddleInitial: { x: 495, y: 279 },
+
+    s3P1Address: { x: 39, y: 308 },
+    s3P1City: { x: 297, y: 308 },
+    s3P1State: { x: 453, y: 308 },
+    s3P1ZipCode: { x: 496, y: 308 },
+
+    s3P2SignatureOfPreparer: { x: 177, y: 344 },
+    s3P2Date: { x: 419, y: 366 },
+
+    s3P2LastNameFamily: { x: 41, y: 405 },
+    s3P2FirstNameGiven: { x: 275, y: 405 },
+    s3P2MiddleInitial: { x: 495, y: 405 },
+
+    s3P2Address: { x: 39, y: 434 },
+    s3P2City: { x: 297, y: 434 },
+    s3P2State: { x: 453, y: 434 },
+    s3P2ZipCode: { x: 496, y: 434 },
+
+    s3P3SignatureOfPreparer: { x: 177, y: 471 },
+    s3P3Date: { x: 419, y: 490 },
+
+    s3P3LastNameFamily: { x: 41, y: 531 },
+    s3P3FirstNameGiven: { x: 275, y: 531 },
+    s3P3MiddleInitial: { x: 495, y: 531 },
+
+    s3P3Address: { x: 39, y: 561 },
+    s3P3City: { x: 297, y: 561 },
+    s3P3State: { x: 453, y: 561 },
+    s3P3ZipCode: { x: 496, y: 561 },
+
+    s3P4SignatureOfPreparer: { x: 177, y: 596 },
+    s3P4Date: { x: 419, y: 616 },
+
+    s3P4LastNameFamily: { x: 41, y: 658 },
+    s3P4FirstNameGiven: { x: 275, y: 658 },
+    s3P4MiddleInitial: { x: 495, y: 658 },
+
+    s3P4Address: { x: 39, y: 687 },
+    s3P4City: { x: 297, y: 687 },
+    s3P4State: { x: 453, y: 687 },
+    s3P4ZipCode: { x: 496, y: 687 },
+  },
+
+  page4: {
+    s4LastName: { x: 41, y: 125 },
+    s4FirstName: { x: 275, y: 125 },
+    s4MiddleName: { x: 495, y: 125 },
+
+    s4P1Date: { x: 41, y: 233 },
+    s4P1LastName: { x: 142, y: 233 },
+    s4P1FirstName: { x: 340, y: 233 },
+    s4P1MiddleName: { x: 520, y: 233 },
+
+    s4P1DocTitle: { x: 41, y: 281 },
+    s4P1DocNumber: { x: 248, y: 281 },
+    s4P1ExpirationDate: { x: 400, y: 281 },
+
+    s4P1NameOfEmployer: { x: 40, y: 331 },
+    s4P1SignatureOfEmployer: { x: 309, y: 322 },
+    s4P1TodayDate: { x: 473, y: 331 },
+
+    s4P1AdditionalInformation: { x: 42, y: 362 },
+    s4P1AlternateDhs: { x: 459, y: 362 },
+
+    s4P2Date: { x: 40, y: 413 },
+    s4P2LastName: { x: 142, y: 413 },
+    s4P2FirstName: { x: 342, y: 413 },
+    s4P2MiddleName: { x: 520, y: 413 },
+
+    s4P2DocTitle: { x: 40, y: 468 },
+    s4P2DocNumber: { x: 244, y: 468 },
+    s4P2ExpirationDate: { x: 449, y: 468 },
+
+    s4P2NameOfEmployer: { x: 44, y: 526 },
+    s4P2SignatureOfEmployer: { x: 309, y: 510 },
+    s4P2TodayDate: { x: 473, y: 526 },
+
+    s4P2AdditionalInformation: { x: 40, y: 547 },
+    s4P2AlternateDhs: { x: 460, y: 547 },
+
+    s4P3Date: { x: 40, y: 606 },
+    s4P3LastName: { x: 142, y: 606 },
+    s4P3FirstName: { x: 342, y: 606 },
+    s4P3MiddleName: { x: 520, y: 606 },
+
+    s4P3DocTitle: { x: 40, y: 655 },
+    s4P3DocNumber: { x: 244, y: 655 },
+    s4P3ExpirationDate: { x: 449, y: 655 },
+
+    s4P3NameOfEmployer: { x: 44, y: 712 },
+    s4P3SignatureOfEmployer: { x: 309, y: 696 },
+    s4P3TodayDate: { x: 473, y: 712 },
+
+    s4P3AdditionalInformation: { x: 43, y: 740 },
+    s4P3AlternateDhs: { x: 461, y: 735 },
+  },
+};
+
+export { coordinatesOfEmployeeRecord, coordinatesOfW4, coordinatesOfI9 };

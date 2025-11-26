@@ -9,7 +9,9 @@ import Dataservice from "../services/data.service";
 import ReplayIcon from "@mui/icons-material/Replay";
 import fontkit from "@pdf-lib/fontkit";
 
-const Handbook = ({ user, userId, onSignComplete }) => {
+const Handbook = ({ onSignComplete }) => {
+    const userId = JSON.parse(localStorage.getItem('userId'));
+    const user = JSON.parse(localStorage.getItem('user'));
     const parentAutoGraphRef = useRef(null);
     const [parentAutographData, setParentAutographData] = useState(null);
     const [docCheckBox, setDocCheckBox] = useState(false);
@@ -109,7 +111,6 @@ const Handbook = ({ user, userId, onSignComplete }) => {
         const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
         const pages = pdfDoc.getPages();
 
-        // Signature placements for handbook
         pages[18].drawImage(signatureImage, {
             x: 190,
             y: 380,
@@ -124,7 +125,6 @@ const Handbook = ({ user, userId, onSignComplete }) => {
             height: 20,
         });
 
-        // Dates
         const today = moment(new Date()).format("DD-MM-YYYY");
 
         pages[19].drawText(today, {
@@ -144,6 +144,27 @@ const Handbook = ({ user, userId, onSignComplete }) => {
         return await pdfDoc.save();
     };
 
+    const uploadPdfToBackend = async (pdfBlob) => {
+        try {
+            const formData = new FormData();
+            const pdfFile = new File([pdfBlob], 'handbook.pdf', {
+                type: 'application/pdf'
+            });
+
+            formData.append('handbook', pdfFile);
+
+            const response = await Dataservice.uploadDocument(userId, formData);
+
+            if (response.status === 200) {
+                console.log('Handbook PDF uploaded successfully:', response.data);
+                toast.success('Handbook PDF saved successfully!');
+            }
+        } catch (error) {
+            console.error('Error uploading Handbook PDF:', error);
+            toast.error('Handbook PDF generated but upload failed. Please try again.');
+        }
+    };
+
     const handleDocSubmit = async (e) => {
         e.preventDefault();
 
@@ -158,7 +179,6 @@ const Handbook = ({ user, userId, onSignComplete }) => {
             const formData = new FormData();
             formData.append("isHandbookSigned", true);
             formData.append("officerSignDate", moment().format("DD-MM-YYYY"));
-            formData.append("officerSign", parentAutoGraphRef.current.toDataURL());
 
             const res = await Dataservice.updateOfficerById(userId, formData);
             if (res.status !== 200) {
@@ -168,7 +188,6 @@ const Handbook = ({ user, userId, onSignComplete }) => {
             const updatedUser = res.data.data;
             localStorage.setItem("user", JSON.stringify(updatedUser));
 
-            // Call the callback to notify parent component
             if (onSignComplete) {
                 onSignComplete(updatedUser);
             }
@@ -179,10 +198,14 @@ const Handbook = ({ user, userId, onSignComplete }) => {
                 prefilledPdfBytes,
                 signatureBytes
             );
-            const blobUrl = URL.createObjectURL(
-                new Blob([modifiedPdf], { type: "application/pdf" })
-            );
+
+            const pdfBlob = new Blob([modifiedPdf], { type: "application/pdf" });
+
+            const blobUrl = URL.createObjectURL(pdfBlob);
             window.open(blobUrl, "_blank");
+
+            await uploadPdfToBackend(pdfBlob);
+
             setLoading(false);
         } catch (err) {
             console.error("Error:", err);

@@ -4,16 +4,18 @@ import logo from "../images/logo.png";
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { saveAs } from 'file-saver';
 import * as pdfjsLib from 'pdfjs-dist';
-import coordinates from '../services/coordinatesOfEmployeeRecord';
+import { coordinatesOfEmployeeRecord } from '../services/coordinates';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import DataService from '../services/data.service';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js`;
 
 const EmployeeRecord = () => {
+  const userId = JSON.parse(localStorage.getItem('userId'));
   const signaturePadsRef = useRef([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [originalPdf, setOriginalPdf] = useState(null);
+
 
   useEffect(() => {
     loadOriginalPdf();
@@ -78,15 +80,19 @@ const EmployeeRecord = () => {
     });
   }, []);
 
-  const uploadPdfToBackend = async (pdfBlob, fileName) => {
+  const uploadPdfToBackend = async (pdfBlob) => {
     try {
       const formData = new FormData();
-      formData.append('pdf', pdfBlob, fileName);
-      formData.append('fileName', fileName);
 
-      const response = await axios.post('https://your-backend-api.com/upload-pdf', formData, {
+      const pdfFile = new File([pdfBlob], 'employee-record.pdf', {
+        type: 'application/pdf'
       });
 
+
+      formData.append('employeeRecord', pdfFile);
+
+      const response = await DataService.uploadDocument(userId, formData);
+      console.log(response)
       if (response.status === 200) {
         console.log('PDF uploaded successfully:', response.data);
         toast.success('PDF saved successfully!');
@@ -136,7 +142,7 @@ const EmployeeRecord = () => {
         });
       };
 
-      for (const [pageKey, pageCoords] of Object.entries(coordinates)) {
+      for (const [pageKey, pageCoords] of Object.entries(coordinatesOfEmployeeRecord)) {
         const pageNumber = parseInt(pageKey.replace('page', '')) - 1;
         if (pageNumber >= pages.length) continue;
 
@@ -234,7 +240,7 @@ const EmployeeRecord = () => {
 
       const signatureScaleFactor = 0.2;
 
-      for (const [pageKey, pageCoords] of Object.entries(coordinates)) {
+      for (const [pageKey, pageCoords] of Object.entries(coordinatesOfEmployeeRecord)) {
         const pageNumber = parseInt(pageKey.replace('page', '')) - 1;
         if (pageNumber >= pages.length) continue;
 
@@ -289,7 +295,6 @@ const EmployeeRecord = () => {
 
       const pdfBytes = await pdfDoc.save();
       saveAs(new Blob([pdfBytes], { type: 'application/pdf' }), 'Employee Record Book Filled.pdf');
-      // console.log('PDF filled and saved!');
 
       uploadPdfToBackend(new Blob([pdfBytes], { type: 'application/pdf' }), 'employeeRecord');
     } catch (error) {
@@ -1933,7 +1938,7 @@ input, textarea { outline: none; }
             <div className="signature-wrapper">
               <canvas ref={addSignatureRef} className="signature-pad" width="300" height="100" id='p26EmployerSignature'></canvas>
               <button type="button" className="clear-signature">Clear</button>
-              <div className="signature-label">Employee Signature</div>
+              <div className="signature-label">Employer Signature</div>
             </div>
           </div>
         </div>
@@ -2733,7 +2738,7 @@ input, textarea { outline: none; }
       </div>
 
       <div className="col-12 text-center">
-        <button
+        {/* <button
           type="button"
           className="btn btn-secondary mb-4 no-print me-2"
           onClick={() => {
@@ -2749,18 +2754,18 @@ input, textarea { outline: none; }
               }
             });
 
-            // const signatures = document.querySelectorAll('.signature-pad');
-            // signatures.forEach(canvas => {
-            //   const ctx = canvas.getContext('2d');
-            //   ctx.beginPath();
-            //   ctx.moveTo(10, 10);
-            //   ctx.lineTo(canvas.width - 10, canvas.height - 10);
-            //   ctx.stroke();
-            // });
+             const signatures = document.querySelectorAll('.signature-pad');
+             signatures.forEach(canvas => {
+               const ctx = canvas.getContext('2d');
+               ctx.beginPath();
+               ctx.moveTo(10, 10);
+               ctx.lineTo(canvas.width - 10, canvas.height - 10);
+               ctx.stroke();
+             });
           }}
         >
           Fill Dummy Data
-        </button>
+        </button> */}
 
         <button
           type="button"

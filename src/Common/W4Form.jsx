@@ -1,9 +1,319 @@
-import React from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { saveAs } from 'file-saver';
+import { coordinatesOfW4 } from '../services/coordinates';
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const W4Form = () => {
+  const userId = JSON.parse(localStorage.getItem('userId'));
+  const signaturePadsRef = useRef([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [originalPdf, setOriginalPdf] = useState(null);
+
+  useEffect(() => {
+    loadOriginalPdf();
+  }, []);
+
+  const loadOriginalPdf = async () => {
+    try {
+      const response = await fetch('/w4.pdf');
+      const pdfBytes = await response.arrayBuffer();
+      setOriginalPdf(pdfBytes);
+    } catch (error) {
+      console.error('Error loading original PDF:', error);
+    }
+  };
+
+  useEffect(() => {
+    signaturePadsRef.current.forEach((canvas) => {
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      const startDrawing = (e) => {
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(getX(e), getY(e));
+      };
+
+      const draw = (e) => {
+        if (!drawing) return;
+        ctx.lineTo(getX(e), getY(e));
+        ctx.stroke();
+      };
+
+      const stopDrawing = () => {
+        drawing = false;
+      };
+
+      const getX = (e) =>
+        e.offsetX ||
+        (e.touches?.[0].clientX - canvas.getBoundingClientRect().left);
+
+      const getY = (e) =>
+        e.offsetY ||
+        (e.touches?.[0].clientY - canvas.getBoundingClientRect().top);
+
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('mouseout', stopDrawing);
+
+      canvas.addEventListener('touchstart', startDrawing);
+      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchend', stopDrawing);
+
+      const clearBtn = canvas.parentElement?.querySelector('.clear-signature');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+      }
+    });
+  }, []);
+
+  const uploadPdfToBackend = async (pdfBlob) => {
+    try {
+      const formData = new FormData();
+
+      const pdfFile = new File([pdfBlob], 'w4.pdf', {
+        type: 'application/pdf'
+      });
+      
+      formData.append('w4', pdfFile);
+
+      const response = await DataService.uploadDocument(userId, formData);
+
+      if (response.status === 200) {
+        console.log('PDF uploaded successfully:', response.data);
+        toast.success('PDF saved successfully!');
+      }
+    } catch (error) {
+      console.error('Error uploading PDF:', error);
+      toast.error('PDF generated but upload failed. Please try again.');
+    }
+  };
+
+  const fillOriginalPdf = async () => {
+    if (!originalPdf) {
+      alert('Original PDF not loaded! Please refresh the page or check your internet connection.');
+      return;
+    }
+
+    setIsGenerating(true);
+
+    try {
+      const pdfDoc = await PDFDocument.load(originalPdf);
+      const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const pages = pdfDoc.getPages();
+
+      const drawCheckmark = (page, x, y, size = 8) => {
+        const checkmarkSize = size;
+        page.drawLine({
+          start: { x: x, y: y + checkmarkSize / 3 },
+          end: { x: x + checkmarkSize / 3, y: y },
+          thickness: 1.5,
+          color: rgb(0, 0, 0),
+        });
+        page.drawLine({
+          start: { x: x + checkmarkSize / 3, y: y },
+          end: { x: x + checkmarkSize, y: y + checkmarkSize },
+          thickness: 1.5,
+          color: rgb(0, 0, 0),
+        });
+      };
+
+      const page1 = pages[0];
+      const { width: pdfWidth, height: pdfHeight } = page1.getSize();
+
+      for (const [fieldId, coords] of Object.entries(coordinatesOfW4.page1)) {
+        const input = document.getElementById(fieldId);
+        if (!input) continue;
+
+        let value = '';
+        let isBold = false;
+        let fontSize = 10;
+
+        if (input.type === 'checkbox') {
+          if (input.checked) {
+            const x = coords.x;
+            const y = pdfHeight - coords.y;
+            drawCheckmark(page1, x, y, 8);
+            continue;
+          }
+        } else if (input.type === 'textarea') {
+          value = input.value || '';
+          if (value) {
+            const lines = value.split('\n');
+            const x = coords.x;
+            let y = pdfHeight - coords.y;
+
+            lines.forEach((line, index) => {
+              if (line.trim()) {
+                page1.drawText(line, {
+                  x: x,
+                  y: y - (index * 12),
+                  size: fontSize,
+                  font: isBold ? helveticaBoldFont : helveticaFont,
+                  color: rgb(0, 0, 0),
+                  opacity: 1,
+                });
+              }
+            });
+            continue;
+          }
+        } else {
+          value = input.value || '';
+        }
+
+        if (value) {
+          const x = coords.x;
+          const y = pdfHeight - coords.y;
+
+          page1.drawText(value, {
+            x: x,
+            y: y,
+            size: fontSize,
+            font: isBold ? helveticaBoldFont : helveticaFont,
+            color: rgb(0, 0, 0),
+            opacity: 1,
+          });
+        }
+      }
+
+      if (pages.length > 2) {
+        const page3 = pages[2];
+        const { height: page3Height } = page3.getSize();
+
+        for (const [fieldId, coords] of Object.entries(coordinatesOfW4.page3)) {
+          const input = document.getElementById(fieldId);
+          if (!input) continue;
+
+          const value = input.value || '';
+          if (value) {
+            const x = coords.x;
+            const y = page3Height - coords.y;
+
+            page3.drawText(value, {
+              x: x,
+              y: y,
+              size: 10,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+              opacity: 1,
+            });
+          }
+        }
+      }
+
+      const signatureScaleFactor = 0.3;
+      const signatureCanvas = document.getElementById('employeeSignature');
+      if (signatureCanvas) {
+        try {
+          const ctx = signatureCanvas.getContext('2d');
+          const imageData = ctx.getImageData(0, 0, signatureCanvas.width, signatureCanvas.height);
+          const hasSignature = imageData.data.some(channel => channel !== 0);
+
+          if (hasSignature) {
+            const dataUrl = signatureCanvas.toDataURL('image/png');
+            const pngImage = await pdfDoc.embedPng(dataUrl);
+
+            const coords = coordinatesOfW4.page1.employeeSignature;
+            const x = coords.x;
+            const y = pdfHeight - coords.y;
+
+            const originalWidth = signatureCanvas.width;
+            const originalHeight = signatureCanvas.height;
+            const scaledWidth = originalWidth * signatureScaleFactor;
+            const scaledHeight = originalHeight * signatureScaleFactor;
+
+            page1.drawImage(pngImage, {
+              x: x,
+              y: y - scaledHeight, 
+              width: scaledWidth,
+              height: scaledHeight,
+              opacity: 1,
+            });
+          }
+        } catch (e) {
+          console.warn('Failed to embed signature:', e);
+        }
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      saveAs(new Blob([pdfBytes], { type: 'application/pdf' }), 'W-4-Filled.pdf');
+
+      uploadPdfToBackend(new Blob([pdfBytes], { type: 'application/pdf' }), 'w4');
+    } catch (error) {
+      console.error('Error filling PDF:', error);
+      alert('Error filling PDF: ' + error.message);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const validateAndPrint = async () => {
+    const printButton = document.querySelector('.btn-primary');
+    if (printButton) {
+      const originalText = printButton.textContent;
+      printButton.textContent = 'Generating PDF...';
+      printButton.disabled = true;
+
+      try {
+        await fillOriginalPdf();
+      } catch (error) {
+        console.error('PDF generation failed:', error);
+        alert('Failed to generate PDF. Please try again.');
+      } finally {
+        printButton.textContent = originalText;
+        printButton.disabled = false;
+      }
+    } else {
+      await fillOriginalPdf();
+    }
+  };
+
+  const addSignatureRef = (el) => {
+    if (el && !signaturePadsRef.current.includes(el)) {
+      signaturePadsRef.current.push(el);
+    }
+  };
   return (
     <>
+      {/* <style jsx>{`
+        .signature-wrapper {
+          display: inline-block;
+          position: relative;
+          margin-bottom: 10px;
+        }
+        .signature-pad {
+          border: 1px solid #000;
+          background: #fff;
+          cursor: crosshair;
+        }
+        .clear-signature {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          font-size: 10px;
+          outline: none;
+          border: none;
+          color: #fff;
+          background: rgb(194, 61, 38);
+          border-radius: 50%;
+          width: 20px;
+          height: 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      `}</style> */}
+
+
       <div className="pdfPageOuter">
         <div
           style={{ paddingRight: "0px" }}
@@ -66,17 +376,17 @@ const W4Form = () => {
                       className="col border-end border-black"
                       style={{ padding: "2px" }}
                     >
-                      <label htmlFor="first-name">
+                      <label htmlFor="firstName">
                         (a) First name and middle initial
                       </label>
 
-                      <input id="first-name" className="pdfInput" type="text" />
+                      <input id="firstName" className="pdfInput" type="text" />
                     </div>
 
                     <div className="col" style={{ padding: "2px" }}>
-                      <label htmlFor="last-name">Last name</label>
+                      <label htmlFor="lastName">Last name</label>
 
-                      <input id="last-name" className="pdfInput" type="text" />
+                      <input id="lastName" className="pdfInput" type="text" />
                     </div>
                   </div>
 
@@ -90,12 +400,12 @@ const W4Form = () => {
                   </div>
 
                   <div className="col" style={{ padding: "2px" }}>
-                    <label htmlFor="city-state-zip">
+                    <label htmlFor="cityStateZip">
                       City or town, state, and ZIP code
                     </label>
 
                     <input
-                      id="city-state-zip"
+                      id="cityStateZip"
                       className="pdfInput"
                       type="text"
                     />
@@ -104,12 +414,12 @@ const W4Form = () => {
 
                 <div className="col-3 d-flex flex-column p-0">
                   <div style={{ padding: "2px" }}>
-                    <label htmlFor="social-security-number">
+                    <label htmlFor="socialSecurityNumber">
                       (b) Social security number
                     </label>
                     <input
                       type="text"
-                      id="social-security-number"
+                      id="socialSecurityNumber"
                       className="pdfInput"
                     />
                   </div>
@@ -143,7 +453,7 @@ const W4Form = () => {
 
               <div>
                 <div className="d-flex gap-1">
-                  <input type="checkbox" id="single" name="" />
+                  <input type="checkbox" id="single" name="filingStatus" />
                   <label htmlFor="single">
                     <strong>Single</strong> or{" "}
                     <strong> Married filing separately</strong>
@@ -151,17 +461,17 @@ const W4Form = () => {
                 </div>
 
                 <div className="d-flex  gap-1">
-                  <input type="checkbox" id="married-jointly" name="" />
+                  <input type="checkbox" id="marriedJointly" name="filingStatus" />
 
-                  <label htmlFor="married-jointly">
+                  <label htmlFor="marriedJointly">
                     <strong>Married filing jointly spouse</strong> or{" "}
                     <strong>Qualifying surviving spouse</strong>
                   </label>
                 </div>
 
                 <div className="d-flex gap-1">
-                  <input type="checkbox" id="head-of-household" name="" />
-                  <label htmlFor="head-of-household">
+                  <input type="checkbox" id="headOfHousehold" name="filingStatus" />
+                  <label htmlFor="headOfHousehold">
                     <strong>Head of household</strong> (Check only if you're
                     unmarried and pay more than half the costs of keeping up a
                     home for yourself and a qualifying individual.)
@@ -239,7 +549,7 @@ const W4Form = () => {
                   className="d-flex align-items-center gap-2"
                   style={{ border: 0, margin: 0 }}
                 >
-                  <label htmlFor="two-jobs">
+                  <label htmlFor="twoJobs">
                     (c) If there are only two jobs total, you may check this
                     box. Do the same on Form W-4 for the other job. This option
                     is generally more accurate than (b) if pay at the lower
@@ -247,7 +557,7 @@ const W4Form = () => {
                     job. Otherwise, (b) is more accurate{" "}
                   </label>
 
-                  <input type="checkbox" id="two-jobs" />
+                  <input type="checkbox" id="twoJobs" />
                 </li>
               </ol>
             </div>
@@ -283,7 +593,7 @@ const W4Form = () => {
                 $2,000:
                 <input
                   type="text"
-                  id="qualifying-children"
+                  id="qualifyingChildren"
                   className="pdfInput"
                   style={{ maxWidth: "110px", marginLeft: "5px" }}
                 />
@@ -293,7 +603,7 @@ const W4Form = () => {
                 Multiply the number of other dependents by $500:
                 <input
                   type="text"
-                  id="other-dependents"
+                  id="otherDependents"
                   className="pdfInput mt-1"
                   style={{ maxWidth: "110px", marginLeft: "5px" }}
                 />
@@ -305,7 +615,7 @@ const W4Form = () => {
                 Enter the total here:
                 <input
                   type="text"
-                  id="total-credits"
+                  id="totalCredits"
                   className="pdfInput mt-1"
                   style={{ maxWidth: "110px", marginLeft: "5px" }}
                 />
@@ -333,7 +643,7 @@ const W4Form = () => {
                 </p>
                 <input
                   type="text"
-                  id="other-income"
+                  id="otherIncome"
                   className="pdfInput"
                   style={{ maxWidth: "110px", marginLeft: "5px" }}
                 />
@@ -361,7 +671,7 @@ const W4Form = () => {
                 </p>
                 <input
                   type="text"
-                  id="extra-withholding"
+                  id="extraWithholding"
                   className="pdfInput"
                   style={{ maxWidth: "110px", marginLeft: "5px" }}
                 />
@@ -391,14 +701,25 @@ const W4Form = () => {
                 style={{ paddingRight: "0px" }}
                 className="row g-0 gap-2 justify-content-between"
               >
-                <div className="col-9">
-                  <textarea
-                    id="employee-signature"
+                <div className="col-9" style={{ padding: "2px" }}>
+                  {/* <textarea
+                    id="employeeSignature"
                     className="pdfInput"
                     name=""
-                  ></textarea>
+                  ></textarea> */}
 
-                  <label htmlFor="employee-signature">
+                  <div className="signature-wrapper">
+                    <canvas
+                      ref={addSignatureRef}
+                      className="signature-pad"
+                      width="300"
+                      height="100"
+                      id="employeeSignature"
+                    ></canvas>
+                    <button type="button" className="clear-signature">Clear</button>
+                  </div>
+
+                  <label htmlFor="employeeSignature">
                     <strong> Employee's signature </strong> (This form is not
                     valid unless you sign it.)
                   </label>
@@ -406,13 +727,13 @@ const W4Form = () => {
 
                 <div className="col-2">
                   <input
-                    type="date"
-                    id="signature-date"
+                    type="text"
+                    id="signatureDate"
                     name=""
                     className="pdfInput"
                   />
 
-                  <label htmlFor="signature-date">
+                  <label htmlFor="signatureDate">
                     <strong> Date</strong>
                   </label>
                 </div>
@@ -439,12 +760,12 @@ const W4Form = () => {
                   className="col-6 border-end border-black"
                   style={{ padding: "2px" }}
                 >
-                  <label htmlFor="employer-name-address">
+                  <label htmlFor="employerNameAddress">
                     Employer's name and address
                   </label>
 
                   <textarea
-                    id="employer-name-address"
+                    id="employerNameAddress"
                     className="pdfInput"
                     name=""
                   ></textarea>
@@ -454,26 +775,26 @@ const W4Form = () => {
                   className="col-3 border-end border-black"
                   style={{ padding: "2px" }}
                 >
-                  <label htmlFor="employment-date">
+                  <label htmlFor="employmentDate">
                     First date of employment
                   </label>
 
                   <input
-                    type="date"
-                    id="employment-date"
+                    type="text"
+                    id="employmentDate"
                     name=""
                     className="pdfInput"
                   />
                 </div>
 
                 <div className="col-3" style={{ padding: "2px" }}>
-                  <label htmlFor="employer-ein">
+                  <label htmlFor="employerEin">
                     Employer identification number (EIN)
                   </label>
 
                   <input
-                    type="number"
-                    id="employer-ein"
+                    type="text"
+                    id="employerEin"
                     name=""
                     className="pdfInput"
                   />
@@ -794,11 +1115,11 @@ const W4Form = () => {
           </p>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-1">
+            <label htmlFor="line1">
               <strong>1</strong>
             </label>
 
-            <input type="text" id="line-1" className="pdfInput" />
+            <input type="text" id="line1" className="pdfInput" />
           </div>
         </div>
 
@@ -827,11 +1148,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-2a">
+            <label htmlFor="line2a">
               <strong>2a</strong>
             </label>
 
-            <input type="text" id="line-2a" className="pdfInput" />
+            <input type="text" id="line2a" className="pdfInput" />
           </div>
         </div>
 
@@ -847,11 +1168,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-2b">
+            <label htmlFor="line2b">
               <strong>2b</strong>
             </label>
 
-            <input type="text" id="line-2b" className="pdfInput" />
+            <input type="text" id="line2b" className="pdfInput" />
           </div>
         </div>
 
@@ -864,11 +1185,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-2c">
+            <label htmlFor="line2c">
               <strong>2c</strong>
             </label>
 
-            <input type="text" id="line-2c" className="pdfInput" />
+            <input type="text" id="line2c" className="pdfInput" />
           </div>
         </div>
 
@@ -883,11 +1204,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-3">
+            <label htmlFor="line3">
               <strong>3</strong>
             </label>
 
-            <input type="text" id="line-3" className="pdfInput" />
+            <input type="text" id="line3" className="pdfInput" />
           </div>
         </div>
 
@@ -902,11 +1223,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="line-4">
+            <label htmlFor="line4">
               <strong>4</strong>
             </label>
 
-            <input type="text" id="line-4" className="pdfInput" />
+            <input type="text" id="line4" className="pdfInput" />
           </div>
         </div>
 
@@ -936,11 +1257,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="deductions-line-1">
+            <label htmlFor="deductionsLine1">
               <strong>1</strong>
             </label>
 
-            <input type="text" id="deductions-line-1" className="pdfInput" />
+            <input type="text" id="deductionsLine1" className="pdfInput" />
           </div>
         </div>
 
@@ -967,10 +1288,10 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="deductions-line-2">
+            <label htmlFor="deductionsLine2">
               <strong>2</strong>
             </label>
-            <input type="text" id="deductions-line-2" className="pdfInput" />
+            <input type="text" id="deductionsLine2" className="pdfInput" />
           </div>
         </div>
 
@@ -984,11 +1305,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="deductions-line-3">
+            <label htmlFor="deductionsLine3">
               <strong>3</strong>
             </label>
 
-            <input type="text" id="deductions-line-3" className="pdfInput" />
+            <input type="text" id="deductionsLine3" className="pdfInput" />
           </div>
         </div>
 
@@ -1003,11 +1324,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="deductions-line-4">
+            <label htmlFor="deductionsLine4">
               <strong>4</strong>
             </label>
 
-            <input type="text" id="deductions-line-4" className="pdfInput" />
+            <input type="text" id="deductionsLine4" className="pdfInput" />
           </div>
         </div>
 
@@ -1023,11 +1344,11 @@ const W4Form = () => {
           </div>
 
           <div className="col-2 d-flex align-items-center gap-1">
-            <label htmlFor="deductions-line-5">
+            <label htmlFor="deductionsLine5">
               <strong>5</strong>
             </label>
 
-            <input type="text" id="deductions-line-5" className="pdfInput" />
+            <input type="text" id="deductionsLine5" className="pdfInput" />
           </div>
         </div>
 
@@ -1085,6 +1406,28 @@ const W4Form = () => {
           style={{ width: "100%", height: "100%" }}
           alt=""
         />
+      </div>
+
+      <div className="container mt-3 mb-3">
+        <div className="row justify-content-center">
+          <div className="col-auto">
+            {/* <button
+              type="button"
+              className="btn btn-secondary me-2"
+              onClick={fillDummyData}
+            >
+              Fill Dummy Data
+            </button> */}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={validateAndPrint}
+              disabled={isGenerating}
+            >
+              {isGenerating ? 'Generating PDF...' : 'Generate PDF'}
+            </button>
+          </div>
+        </div>
       </div>
     </>
   );
