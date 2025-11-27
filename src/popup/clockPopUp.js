@@ -102,7 +102,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
+        Notification.requestPermission().catch(() => { });
       }
     }
   };
@@ -167,7 +167,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
   }, []);
 
@@ -488,34 +488,34 @@ const ClockPopUp = ({ popupClose }) => {
               )}
             </div>
 
-            <div className="w-75 attendence-time-table">
+            <div className="w-100 attendence-time-table">
               <table className="table table-bordered">
                 <thead>
                   <tr>
-                    <th scope="col">In</th>
-                    <th scope="col">Out</th>
-                    <th scope="col">Time(m)</th>
+                    <th scope="col" style={{ fontSize: '13px' }}>In</th>
+                    <th scope="col" style={{ fontSize: '13px' }}>Out</th>
+                    <th scope="col" style={{ fontSize: '13px' }}>Total Time</th>
                   </tr>
                 </thead>
                 {clockOutData && clockOutData.length > 0 ? (
                   <tbody>
-                    {clockOutData.map((item) => (
+                    {clockOutData?.slice()?.reverse()?.map((item) => (
                       <tr key={item?.id}>
-                        <td>
+                        <td style={{ fontSize: '13px' }}>
                           {item?.inDateLocal
                             ? moment(item?.inDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )
+                              "MMM D, YYYY, h:mm:ss A"
+                            )
                             : "-"}
                         </td>
-                        <td>
+                        <td style={{ fontSize: '13px' }}>
                           {item?.outDateLocal
                             ? moment(item?.outDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )
+                              "MMM D, YYYY, h:mm:ss A"
+                            )
                             : "In Progress"}
                         </td>
-                        <td>{item?.minutesBetween}</td>
+                        <td style={{ fontSize: '13px' }}>{item?.hoursBetween}</td>
                       </tr>
                     ))}
                   </tbody>
