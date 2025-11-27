@@ -20,7 +20,7 @@ const VacationRequestReview = () => {
   }, []);
 
   const formatDate = (date) => {
-    return date ? moment(date).format("MM/DD/YYYY hh:mm:ss A") : "N/A";
+    return date ? moment(date).format("MMM D, YYYY") : "N/A";
   };
 
   const getStatusBadgeStyle = (status) => {
@@ -104,7 +104,7 @@ const VacationRequestReview = () => {
                 <p>
                   <b>Date Entered: </b>
                   {log.updatedAt
-                    ? moment(log.updatedAt).format("MM/DD/YYYY hh:mm:ss A")
+                    ? moment(log.updatedAt).format("MMM D, YYYY")
                     : "N/A"}
                 </p>
                 <p>

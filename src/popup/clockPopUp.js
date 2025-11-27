@@ -35,7 +35,6 @@ const ClockPopUp = ({ popupClose }) => {
   const breakTimeoutRef = useRef(null);
   const breakNotifiedRef = useRef(false);
 
-
   const applyShiftStatus = (status) => {
     if (status === "shiftStarted") {
       setShiftEnd(true);
@@ -96,7 +95,6 @@ const ClockPopUp = ({ popupClose }) => {
       "You have been on break for more than 10 minutes. Please clock in again."
     );
 
-
     if ("Notification" in window) {
       if (Notification.permission === "granted") {
         new Notification("Break Time Alert", {
@@ -121,7 +119,7 @@ const ClockPopUp = ({ popupClose }) => {
     clearBreakMonitor();
     if (!breakStartAt) return;
 
-    const limitMs = 10 * 60 * 1000; 
+    const limitMs = 10 * 60 * 1000;
     const now = Date.now();
     const elapsed = now - breakStartAt;
 
@@ -172,7 +170,6 @@ const ClockPopUp = ({ popupClose }) => {
       Notification.requestPermission().catch(() => {});
     }
   }, []);
-
 
   const getForAttendence = () => {
     if (navigator.geolocation) {
@@ -507,14 +504,14 @@ const ClockPopUp = ({ popupClose }) => {
                         <td>
                           {item?.inDateLocal
                             ? moment(item?.inDateLocal).format(
-                                "MM/DD/YYYY, hh:mm:ss A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )
                             : "-"}
                         </td>
                         <td>
                           {item?.outDateLocal
                             ? moment(item?.outDateLocal).format(
-                                "MM/DD/YYYY, hh:mm:ss A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )
                             : "In Progress"}
                         </td>
