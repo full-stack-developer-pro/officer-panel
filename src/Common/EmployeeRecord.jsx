@@ -2712,7 +2712,6 @@ input, textarea { outline: none; }
                   id="p36ReportingOfficerSignature"
                 ></canvas>
                 <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Employee Signature</div>
               </div>
             </p>
           </div>
@@ -2728,7 +2727,6 @@ input, textarea { outline: none; }
                   id="p36SupervisorSignature"
                 ></canvas>
                 <button type="button" className="clear-signature">Clear</button>
-                <div className="signature-label">Employee Signature</div>
               </div>
             </p>
           </div>

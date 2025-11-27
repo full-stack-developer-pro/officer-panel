@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import OfficerPop from "../popup/officerPop";
 import { useNavigate } from "react-router-dom";
 import TextField from "@mui/material/TextField";
+import { useUser } from "../contexts/UserContext";
 
 const Login = () => {
   const [userName, setUserName] = useState("");
@@ -17,6 +18,7 @@ const Login = () => {
   const token = JSON.stringify(localStorage.getItem("token"));
   const userId = JSON.stringify(localStorage.getItem("userId"));
   const wTestI = JSON.parse(localStorage.getItem("wTestI"));
+  const { updateUser } = useUser();
 
   useEffect(() => {
     document.title = "Login";
@@ -51,7 +53,7 @@ const Login = () => {
       return;
     }
 
-    AuthService.login(userName, password).then(
+    AuthService.login(userName, password, updateUser).then(
       () => {
         // setOfficerPopUp(true);
         navigate("/dashboard/edit-profile");
