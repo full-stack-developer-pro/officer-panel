@@ -8,10 +8,11 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import Dataservice from "../services/data.service";
 import ReplayIcon from "@mui/icons-material/Replay";
 import fontkit from "@pdf-lib/fontkit";
+import { useUser } from "../contexts/UserContext";
 
 const Handbook = ({ onSignComplete }) => {
     const userId = JSON.parse(localStorage.getItem('userId'));
-    const user = JSON.parse(localStorage.getItem('user'));
+    const { user, updateUser } = useUser()
     const parentAutoGraphRef = useRef(null);
     const [parentAutographData, setParentAutographData] = useState(null);
     const [docCheckBox, setDocCheckBox] = useState(false);
@@ -162,6 +163,20 @@ const Handbook = ({ onSignComplete }) => {
         } catch (error) {
             console.error('Error uploading Handbook PDF:', error);
             toast.error('Handbook PDF generated but upload failed. Please try again.');
+        } finally {
+            getUser()
+        }
+    };
+
+    const getUser = async () => {
+        try {
+            const res = await Dataservice.getOfficersById(userId);
+
+            localStorage.setItem("user", JSON.stringify(res?.data?.data));
+            updateUser(res?.data?.data)
+        } catch (error) {
+            console.error('Error getting officer:', error);
+            toast.error('Failed to fetch updated user data.');
         }
     };
 
