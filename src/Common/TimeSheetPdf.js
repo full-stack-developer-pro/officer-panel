@@ -4,8 +4,17 @@ import "../customCss/TimeSheet.css";
 import dayjs from "dayjs";
 import Loader from "./Loader";
 import Logo from "../images/logo.png";
+import { IconButton } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 
-const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
+const TimeSheetPDF = ({
+  officerData,
+  timesheetData,
+  startDate,
+  endDate,
+  signature,
+  onEdit,
+}) => {
   console.log(startDate, endDate);
   const printRef = useRef();
   const [loading, setLoading] = useState(false);
@@ -20,9 +29,8 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
 
       const opt = {
         margin: [10, 10, 10, 10],
-        filename: `SBG-Officer-Timesheet-${
-          officerData?.firstName || "Unknown"
-        }.pdf`,
+        filename: `SBG-Officer-Timesheet-${officerData?.firstName || "Unknown"
+          }.pdf`,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: {
           scale: 2,
@@ -43,8 +51,11 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
     }
   };
 
-  const formatDate = (date) => (date ? dayjs(date).format("MM-DD-YYYY") : "");
+  const formatDate = (date) => (date ? dayjs(date).format("MMM D, YYYY") : "");
   const formatTime = (date) => (date ? dayjs(date).format("hh:mm A") : "");
+
+  // Use passed signature or fallback to officer's stored signature
+  const displaySignature = signature || officerData?.officerSign;
 
   return (
     <div className="timesheet-container">
@@ -125,6 +136,7 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
                 <th>Time Off Duty</th>
                 <th>Total Hours</th>
                 <th>Signature</th>
+                <th className="no-print">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -166,9 +178,9 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
                     />
                   </td>
                   <td className="text-center">
-                    {officerData?.officerSign ? (
+                    {displaySignature ? (
                       <img
-                        src={officerData.officerSign}
+                        src={displaySignature}
                         alt="Signature"
                         style={{
                           width: "100px",
@@ -180,20 +192,29 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
                       <span>—</span>
                     )}
                   </td>
+                  <td className="text-center no-print">
+                    <IconButton
+                      size="small"
+                      color="primary"
+                      onClick={() => onEdit && onEdit(row)}
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div class="row">
-          <div class="col-sm-8 d-flex align-items-center">
+        <div className="row">
+          <div className="col-sm-8 d-flex align-items-center">
             {/* <input type="checkbox" id="mail" class="me-2" />
             <label for="mail" class="p_label">
               PLEASE CHECK BOX IF YOUR MAILING ADDRESS HAS CHANGED
             </label> */}
           </div>
-          <div class="col-sm-4 d-flex justify-content-end pt-lg-0 pt-2">
-            <p class="l_input d-flex m-0">
+          <div className="col-sm-4 d-flex justify-content-end pt-lg-0 pt-2">
+            <p className="l_input d-flex m-0">
               Total Hours Worked:
               <input
                 className="b_input mb-0"
@@ -208,7 +229,7 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
             </p>
           </div>
         </div>
-        <p class="longText">
+        <p className="longText">
           To all employees: You must
           <strong>
             {" "}
@@ -234,7 +255,7 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
           mailed on Friday. If it falls on Sunday the check will be mailed on
           Monday. Please allow three business days for delivery by U.S. Mail.
           <br />
-          <span class="spacer"></span>I hereby certify that the time and hours
+          <span className="spacer"></span>I hereby certify that the time and hours
           recorded on this time record accurately and fully identify all the
           time that I have worked during the designated pay period. I further
           acknowledge that I have taken all meal and rest periods to which I am
@@ -268,9 +289,9 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
           <div className="col-sm-9 d-flex justify-content-end pt-lg-0 pt-3">
             <div className="signature-wrapper d-flex">
               <div className="signature-label me-3">Signature:</div>
-              {officerData?.officerSign ? (
+              {displaySignature ? (
                 <img
-                  src={officerData.officerSign}
+                  src={displaySignature}
                   alt="Signature"
                   style={{
                     width: "300px",
