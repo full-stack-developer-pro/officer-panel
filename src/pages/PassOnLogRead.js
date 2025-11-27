@@ -133,7 +133,7 @@ const PassOnLogRead = () => {
                 <b>Date: </b>
               </p>
               <p className="label-para">
-                {moment(dataById?.createdAt).format("MM/DD/YYYY hh:mm:ss A")}
+                {moment(dataById?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
               </p>
               <p>
                 <b>Post/Shift: </b>
