@@ -97,6 +97,12 @@ const Sidebar = () => {
       submenu: [],
     },
     {
+      title: "TimeSheet Files",
+      icon: TimeSheet,
+      link: "/dashboard/time-sheet-files",
+      submenu: [],
+    },
+    {
       title: "Documents",
       icon: TimeIcon,
       link: "#",
@@ -192,11 +198,10 @@ const Sidebar = () => {
               {item?.submenu?.length > 0 && (
                 <span className="down_arrow">
                   <i
-                    className={`fas ${
-                      openMenus.includes(item.title)
+                    className={`fas ${openMenus.includes(item.title)
                         ? "fa-chevron-down"
                         : "fa-chevron-right"
-                    }`}
+                      }`}
                   />
                 </span>
               )}
@@ -204,9 +209,8 @@ const Sidebar = () => {
 
             {item?.submenu?.length > 0 && (
               <div
-                className={`submenuSec ${
-                  openMenus.includes(item.title) ? "open" : ""
-                }`}
+                className={`submenuSec ${openMenus.includes(item.title) ? "open" : ""
+                  }`}
               >
                 {item.submenu.map((sub, subIndex) => (
                   <div
@@ -222,20 +226,18 @@ const Sidebar = () => {
                           <span>{sub.title}</span>
                           <span className="down_arrow">
                             <i
-                              className={`fas ${
-                                openInnerMenus.includes(sub.title)
+                              className={`fas ${openInnerMenus.includes(sub.title)
                                   ? "fa-chevron-down"
                                   : "fa-chevron-right"
-                              }`}
+                                }`}
                             />
                           </span>
                         </div>
 
                         {sub.submenu && (
                           <ul
-                            className={`innerSubmenuSec ${
-                              openInnerMenus.includes(sub.title) ? "open" : ""
-                            }`}
+                            className={`innerSubmenuSec ${openInnerMenus.includes(sub.title) ? "open" : ""
+                              }`}
                           >
                             {sub.submenu.map((inner, innerIndex) => (
                               <li

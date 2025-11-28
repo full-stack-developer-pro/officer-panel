@@ -30,6 +30,7 @@ import I9Form from "./Common/I9Form";
 import W4Form from "./Common/W4Form";
 import EmployeeRecord from "./Common/EmployeeRecord";
 import HandBook from "./Common/HandBook";
+import OfficerTimeSheetFiles from "./pages/OfficerTimeSheetFiles";
 
 export default function App() {
   return (
@@ -47,11 +48,12 @@ export default function App() {
             <Route exact path="view-schedule" element={<ViewSchedule />} />
             <Route exact path="edit-profile" element={<EditProfile />} />
             <Route exact path="time-sheet" element={<ViewTimeSheet />} />
+            <Route exact path="time-sheet-files" element={<OfficerTimeSheetFiles />} />
 
-            <Route exact path="documents/hand-book" element={< HandBook/>} />
-            <Route exact path="documents/i-9" element={< I9Form/>} />
-            <Route exact path="documents/w-4" element={< W4Form/>} />
-            <Route exact path="documents/employee-record" element={< EmployeeRecord/>} />
+            <Route exact path="documents/hand-book" element={< HandBook />} />
+            <Route exact path="documents/i-9" element={< I9Form />} />
+            <Route exact path="documents/w-4" element={< W4Form />} />
+            <Route exact path="documents/employee-record" element={< EmployeeRecord />} />
           </Route>
 
           <Route

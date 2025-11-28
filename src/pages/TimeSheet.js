@@ -107,7 +107,7 @@ const ViewTimeSheet = () => {
     setShowEditModal(true);
   };
 
-  const handleUpdateEntry = () => {
+  const handleUpdateEntry = async () => {
     if (!editingEntry) return;
 
     const start = editFormData.startTime;
@@ -123,24 +123,53 @@ const ViewTimeSheet = () => {
       return;
     }
 
-    // Calculate new total hours (simple difference for now)
-    const duration = end.diff(start, "hour", true); // float hours
+    try {
+      setDataLoading(true);
+      const payload = {
+        startDateTime: start.toISOString(),
+        endDateTime: end.toISOString(),
+      };
 
-    const updatedData = timesheetData.map((item) => {
-      if (item._id === editingEntry._id) {
-        return {
-          ...item,
-          startDateTime: start.toISOString(),
-          endDateTime: end.toISOString(),
-          totalHours: duration.toFixed(2), // Update total hours based on new times
-        };
-      }
-      return item;
-    });
+      await DataService.updateTimeSheetEntry(editingEntry._id, payload);
 
-    setTimesheetData(updatedData);
-    setShowEditModal(false);
-    toast.success("Entry updated locally. (Backend update pending)");
+      toast.success("Entry updated successfully.");
+      setShowEditModal(false);
+
+      // Refetch data to get updated calculations from backend
+      await handleFetchTimeSheet();
+
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update entry.");
+    } finally {
+      setDataLoading(false);
+    }
+  };
+
+  const pdfRef = useRef();
+
+  const handleUploadPdf = async () => {
+    try {
+      setDataLoading(true);
+      const pdfBlob = await pdfRef.current.getPdfBlob();
+      const formData = new FormData();
+      formData.append("userId", officerId);
+      formData.append("file", pdfBlob, `TimeSheet_${officerId}.pdf`);
+
+      await DataService.uploadTimeSheetPdf(formData);
+      toast.success("Timesheet PDF uploaded successfully.");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to upload Timesheet PDF.");
+    } finally {
+      setDataLoading(false);
+    }
+  };
+
+  const handleDownloadPdf = () => {
+    if (pdfRef.current) {
+      pdfRef.current.downloadPdf();
+    }
   };
 
   return (
@@ -217,16 +246,8 @@ const ViewTimeSheet = () => {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <div className="d-flex justify-content-end mb-3">
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={() => setShowSignatureModal(true)}
-            >
-              {signature ? "Update Signature" : "Sign Timesheet"}
-            </Button>
-          </div>
           <TimeSheetPDF
+            ref={pdfRef}
             officerData={officer}
             timesheetData={timesheetData}
             startDate={startDate}
@@ -236,9 +257,53 @@ const ViewTimeSheet = () => {
           />
         </Modal.Body>
         <Modal.Footer>
+
           <Button
             variant="contained"
-            color="secondary"
+            sx={{
+              width: { xs: "100%", sm: "auto" },
+              mr: { xs: 0, sm: 2 },
+              my: 1,
+            }}
+            onClick={() => setShowSignatureModal(true)}
+          >
+            {signature ? "Update Signature" : "Sign Timesheet"}
+          </Button>
+          {signature && (
+            <>
+              <Button
+                variant="contained"
+                sx={{
+                  width: { xs: "100%", sm: "auto" },
+                  mr: { xs: 0, sm: 2 },
+                  my: 1,
+                }}
+                onClick={handleUploadPdf}
+              >
+                Upload Timesheet
+              </Button>
+              <Button
+                variant="contained"
+                sx={{
+                  width: { xs: "100%", sm: "auto" },
+                  mr: { xs: 0, sm: 2 },
+                  my: 1,
+                }}
+                onClick={handleDownloadPdf}
+                style={{ color: "white" }}
+              >
+                Download PDF
+              </Button>
+            </>
+          )}
+          <Button
+            variant="outlined"
+            sx={{
+              width: { xs: "100%", sm: "auto" },
+              mr: { xs: 0, sm: 2 },
+              my: 1,
+            }}
+            color="error"
             onClick={() => setShowPdfModal(false)}
           >
             Close
@@ -249,6 +314,7 @@ const ViewTimeSheet = () => {
         show={showSignatureModal}
         onHide={() => setShowSignatureModal(false)}
         centered
+        dialogClassName="signature-modal"
       >
         <Modal.Header closeButton>
           <Modal.Title>Sign Timesheet</Modal.Title>
@@ -274,7 +340,7 @@ const ViewTimeSheet = () => {
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="outlined" color="error" onClick={clearSignature}>
+          <Button variant="outlined" sx={{ mr: 2 }} color="error" onClick={clearSignature}>
             Clear
           </Button>
           <Button variant="contained" color="primary" onClick={saveSignature}>
@@ -284,7 +350,7 @@ const ViewTimeSheet = () => {
       </Modal>
 
       {/* Edit Entry Modal */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered>
+      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered dialogClassName="signature-modal">
         <Modal.Header closeButton>
           <Modal.Title>Edit Timesheet Entry</Modal.Title>
         </Modal.Header>
@@ -316,12 +382,12 @@ const ViewTimeSheet = () => {
         </Modal.Body>
         <Modal.Footer>
           <Button
-            variant="secondary"
+            variant="outlined" sx={{ mr: 2 }} color="error"
             onClick={() => setShowEditModal(false)}
           >
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleUpdateEntry}>
+          <Button variant="contained" color="primary" onClick={handleUpdateEntry}>
             Update
           </Button>
         </Modal.Footer>

@@ -211,6 +211,19 @@ const getTimeSheet = (startDate, endDate, userId) => {
 const uploadDocument = (id, data) => {
   return axios.put(`${API_URL}api/officer/update/${id}`, data);
 };
+
+const updateTimeSheetEntry = (id, data) => {
+  return axios.put(`${API_URL}api/time-sheet/update/${id}`, data);
+};
+
+const uploadTimeSheetPdf = (data) => {
+  return axios.post(`${API_URL}api/time-sheet/upload-file`, data);
+};
+
+const getTimeSheetFiles = (userId) => {
+  return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -266,6 +279,9 @@ const DataService = {
   checkLocation,
   getTimeSheet,
   uploadDocument,
+  updateTimeSheetEntry,
+  uploadTimeSheetPdf,
+  getTimeSheetFiles,
 };
 
 export default DataService;

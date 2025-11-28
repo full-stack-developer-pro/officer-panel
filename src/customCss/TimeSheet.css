@@ -285,6 +285,21 @@ input {
   width: 100%;
   overflow: visible !important;
 }
+
+
+.print-mode .pageHeadFlexL {
+  display: none !important
+}
+.print-mode br{
+  display: none !important;
+}
+
+.print-mode .pageHeadFlexR {
+  width: 100%;
+  text-align: center;
+  padding-left: 0px;
+}
+
 .print-mode #printArea {
   width: 100%;
   max-width: 794px; /* standard A4 width in px */

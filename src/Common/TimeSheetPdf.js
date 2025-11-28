@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, forwardRef, useImperativeHandle } from "react";
 import html2pdf from "html2pdf.js";
 import "../customCss/TimeSheet.css";
 import dayjs from "dayjs";
@@ -7,55 +7,94 @@ import Logo from "../images/logo.png";
 import { IconButton } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 
-const TimeSheetPDF = ({
+const TimeSheetPDF = forwardRef(({
   officerData,
   timesheetData,
   startDate,
   endDate,
   signature,
   onEdit,
-}) => {
-  console.log(startDate, endDate);
+}, ref) => {
   const printRef = useRef();
   const [loading, setLoading] = useState(false);
 
-  const handlePrint = async () => {
-    try {
-      setLoading(true);
-      const element = printRef.current;
-      document.body.classList.add("print-mode");
-      document.body.style.zoom = "100%";
-      window.scrollTo(0, 0);
+  const getPdfOptions = (element) => ({
+    margin: [10, 10, 10, 10],
+    filename: `SBG-Officer-Timesheet-${officerData?.firstName || "Unknown"}.pdf`,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      scrollY: 0,
+      windowWidth: element.scrollWidth,
+    },
+    jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+  });
 
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `SBG-Officer-Timesheet-${officerData?.firstName || "Unknown"
-          }.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          scrollY: 0,
-          windowWidth: element.scrollWidth,
-        },
-        jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
-      };
+  useImperativeHandle(ref, () => ({
+    downloadPdf: async () => {
+      try {
+        setLoading(true);
+        const element = printRef.current;
+        document.body.classList.add("print-mode");
+        document.body.style.zoom = "100%";
+        window.scrollTo(0, 0);
 
-      await html2pdf().set(opt).from(element).save();
-    } catch (err) {
-      console.error("Error generating PDF:", err);
-    } finally {
-      document.body.classList.remove("print-mode");
-      setLoading(false);
+        const opt = getPdfOptions(element);
+        await html2pdf().set(opt).from(element).save();
+      } catch (err) {
+        console.error("Error generating PDF:", err);
+      } finally {
+        document.body.classList.remove("print-mode");
+        setLoading(false);
+      }
+    },
+    getPdfBlob: async () => {
+      try {
+        setLoading(true);
+        const element = printRef.current;
+        document.body.classList.add("print-mode");
+        document.body.style.zoom = "100%";
+        window.scrollTo(0, 0);
+
+        const opt = getPdfOptions(element);
+        const pdfBlob = await html2pdf().set(opt).from(element).output("blob");
+        return pdfBlob;
+      } catch (err) {
+        console.error("Error generating PDF blob:", err);
+        throw err;
+      } finally {
+        document.body.classList.remove("print-mode");
+        setLoading(false);
+      }
     }
-  };
+  }));
 
   const formatDate = (date) => (date ? dayjs(date).format("MMM D, YYYY") : "");
   const formatTime = (date) => (date ? dayjs(date).format("hh:mm A") : "");
 
   // Use passed signature or fallback to officer's stored signature
   const displaySignature = signature || officerData?.officerSign;
+
+  // Calculate total hours and minutes
+  const calculateTotalDuration = () => {
+    let totalMinutes = 0;
+    timesheetData.forEach((row) => {
+      if (row.startDateTime && row.endDateTime) {
+        const start = dayjs(row.startDateTime);
+        const end = dayjs(row.endDateTime);
+        const diff = end.diff(start, "minute");
+        if (diff > 0) {
+          totalMinutes += diff;
+        }
+      }
+    });
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${hours} hr ${minutes} min`;
+  };
 
   return (
     <div className="timesheet-container">
@@ -67,9 +106,10 @@ const TimeSheetPDF = ({
             <img src={Logo} alt="Logo" />
           </div>
           <div className="pageHeadFlexR">
-            <h2>
+            <h2 className="mb-0">
               Security Base Group, Inc.
-              <br />
+            </h2>
+            <h2>
               Security Officer's Time Sheet
             </h2>
             <h4>(818)964-9174, Teamsupport@securitybasegroup.com</h4>
@@ -218,12 +258,8 @@ const TimeSheetPDF = ({
               Total Hours Worked:
               <input
                 className="b_input mb-0"
-                type="number"
                 style={{ width: "50%" }}
-                value={timesheetData?.reduce(
-                  (total, row) => total + Number(row?.totalHours || 0),
-                  0
-                )}
+                value={calculateTotalDuration()}
                 readOnly
               />
             </p>
@@ -281,7 +317,7 @@ const TimeSheetPDF = ({
               Date:{" "}
               <input
                 className="b_input noMax mb-0"
-                value={dayjs().format("MM-DD-YYYY")}
+                value={dayjs().format("MMM D, YYYY")}
                 readOnly
               />
             </p>
@@ -307,13 +343,8 @@ const TimeSheetPDF = ({
           </div>
         </div>
       </div>
-      <div className="col-12 text-center mt-3">
-        <button className="btn btn-primary" onClick={handlePrint}>
-          Print to PDF
-        </button>
-      </div>
     </div>
   );
-};
+});
 
 export default TimeSheetPDF;
