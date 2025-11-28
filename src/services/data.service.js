@@ -224,6 +224,10 @@ const getTimeSheetFiles = (userId) => {
   return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
 };
 
+const getSessionStatus = (userId) => {
+  return axios.get(`${API_URL}api/clockInOut/session/${userId}`);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -282,6 +286,7 @@ const DataService = {
   updateTimeSheetEntry,
   uploadTimeSheetPdf,
   getTimeSheetFiles,
+  getSessionStatus,
 };
 
 export default DataService;
