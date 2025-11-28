@@ -9,8 +9,7 @@ import BreakEnd from "../images/BreakIn.png";
 import { toast } from "react-toastify";
 import moment from "moment";
 
-const getShiftKey = (userId, siteId) =>
-  userId && siteId ? `shiftState_${userId}_${siteId}` : null;
+
 
 const ClockPopUp = ({ popupClose }) => {
   const [data, setData] = useState([]);
@@ -26,6 +25,8 @@ const ClockPopUp = ({ popupClose }) => {
   const [breakEnd, setBreakEnd] = useState(false);
   const [lunchEnd, setLunchEnd] = useState(false);
 
+  const [sessionToken, setSessionToken] = useState(null);
+
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const siteId = storedClientData?.testI;
@@ -36,21 +37,21 @@ const ClockPopUp = ({ popupClose }) => {
   const breakNotifiedRef = useRef(false);
 
   const applyShiftStatus = (status) => {
-    if (status === "shiftStarted") {
+    if (status === "start-shift" || status === "end-lunch" || status === "end-break") {
       setShiftEnd(true);
       setLunchStart(true);
       setBreakStart(true);
       setShiftStart(false);
       setLunchEnd(false);
       setBreakEnd(false);
-    } else if (status === "lunchStarted") {
+    } else if (status === "start-lunch") {
       setShiftEnd(false);
       setLunchStart(false);
       setBreakStart(false);
       setShiftStart(false);
       setLunchEnd(true);
       setBreakEnd(false);
-    } else if (status === "breakStarted") {
+    } else if (status === "start-break") {
       setShiftEnd(false);
       setLunchStart(false);
       setBreakStart(false);
@@ -58,32 +59,13 @@ const ClockPopUp = ({ popupClose }) => {
       setLunchEnd(false);
       setBreakEnd(true);
     } else {
+      // Default or end-shift
       setShiftStart(true);
       setShiftEnd(false);
       setLunchStart(false);
       setLunchEnd(false);
       setBreakStart(false);
       setBreakEnd(false);
-    }
-  };
-
-  const saveShiftStatus = (status, opts = {}) => {
-    const key = getShiftKey(userId, siteId);
-    if (!key) return;
-
-    const payload = {
-      status,
-      updatedAt: Date.now(),
-    };
-
-    if (opts.breakStartAt) {
-      payload.breakStartAt = opts.breakStartAt;
-    }
-
-    try {
-      localStorage.setItem(key, JSON.stringify(payload));
-    } catch (err) {
-      console.error("Failed to save shift status", err);
     }
   };
 
@@ -133,42 +115,43 @@ const ClockPopUp = ({ popupClose }) => {
     }
   };
 
-  const loadShiftStatus = () => {
-    const key = getShiftKey(userId, siteId);
-    if (!key) {
-      applyShiftStatus("shiftEnd");
-      clearBreakMonitor();
-      return;
-    }
+  const fetchSessionStatus = () => {
+    if (!userId) return;
+    DataService.getSessionStatus(userId)
+      .then((res) => {
+        if (res.data.success) {
+          if (res.data.hasActiveSession && res.data.data) {
+            const { sessionToken, lastClockType, shift } = res.data.data;
+            setSessionToken(sessionToken);
+            applyShiftStatus(lastClockType);
 
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) {
-        applyShiftStatus("shiftEnd");
-        clearBreakMonitor();
-        return;
-      }
-
-      const parsed = JSON.parse(raw);
-      const status = parsed?.status || "shiftEnd";
-      applyShiftStatus(status);
-
-      if (status === "breakStarted" && parsed.breakStartAt) {
-        setupBreakMonitor(parsed.breakStartAt);
-      } else {
-        clearBreakMonitor();
-      }
-    } catch (err) {
-      console.error("Failed to load shift status", err);
-      applyShiftStatus("shiftEnd");
-      clearBreakMonitor();
-    }
+            // Handle break monitoring if needed
+            if (lastClockType === "start-break") {
+              // We might need breakStartAt from shift data if available, 
+              // but the API response example shows 'updatedAt' which might be the start time of the last action.
+              // Let's assume updatedAt is the time.
+              const breakStartAt = new Date(shift.updatedAt).getTime();
+              setupBreakMonitor(breakStartAt);
+            } else {
+              clearBreakMonitor();
+            }
+          } else {
+            setSessionToken(null);
+            applyShiftStatus("end-shift");
+            clearBreakMonitor();
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch session status", err);
+      });
   };
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission().catch(() => { });
     }
+    fetchSessionStatus();
   }, []);
 
   const getForAttendence = () => {
@@ -223,6 +206,7 @@ const ClockPopUp = ({ popupClose }) => {
           latitude,
           longitude,
           deviceType: "Desktop",
+          sessionToken: sessionToken,
         };
         DataService.startShift(data)
           .then((res) => {
@@ -238,10 +222,7 @@ const ClockPopUp = ({ popupClose }) => {
               setLoading(false);
               setBtnloading(false);
               getClockInOut();
-
-              applyShiftStatus("shiftStarted");
-              saveShiftStatus("shiftStarted");
-              clearBreakMonitor();
+              fetchSessionStatus();
             } else {
               toast.error(res?.data?.message);
               setBtnloading(false);
@@ -273,7 +254,6 @@ const ClockPopUp = ({ popupClose }) => {
   const handleEndSubmit = (num) => {
     setLoading(true);
     setBtnloading(true);
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -284,6 +264,7 @@ const ClockPopUp = ({ popupClose }) => {
           clockOutType: num,
           outLatitude: latitude,
           outLongitude: longitude,
+          sessionToken: sessionToken,
         };
         DataService.endShift(data)
           .then(() => {
@@ -298,21 +279,7 @@ const ClockPopUp = ({ popupClose }) => {
             setLoading(false);
             setBtnloading(false);
             getClockInOut();
-
-            if (num === 1) {
-              applyShiftStatus("shiftEnd");
-              saveShiftStatus("shiftEnd");
-              clearBreakMonitor();
-            } else if (num === 2) {
-              applyShiftStatus("lunchStarted");
-              saveShiftStatus("lunchStarted");
-              clearBreakMonitor();
-            } else if (num === 3) {
-              const breakStartAt = Date.now();
-              applyShiftStatus("breakStarted");
-              saveShiftStatus("breakStarted", { breakStartAt });
-              setupBreakMonitor(breakStartAt);
-            }
+            fetchSessionStatus();
           })
           .catch((error) => {
             setLoading(false);
@@ -377,7 +344,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     getClockInOut();
-    loadShiftStatus();
+
 
     return () => {
       if (locationIntervalRef.current) {
