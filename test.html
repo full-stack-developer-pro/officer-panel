@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Live Location Tracking - Test Dashboard</title>
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY&callback=initMap&libraries=places" async defer></script>
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff4757;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: #2ed573;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            height: fit-content;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: #667eea;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, #2ed573, #1dd1a1);
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, #ff4757, #ff3838);
+        }
+
+        .btn-warning {
+            background: linear-gradient(to right, #ff9f43, #ffa502);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(to right, #667eea, #764ba2);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        #map {
+            height: 600px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .officer-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .officer-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .officer-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .officer-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .officer-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #2ed573;
+            animation: pulse 2s infinite;
+        }
+
+        .status-offline {
+            background: #ff4757;
+        }
+
+        .log-container {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            color: #333;
+        }
+
+        .log-entry.success {
+            color: #2ed573;
+        }
+
+        .log-entry.error {
+            color: #ff4757;
+        }
+
+        .log-entry.warning {
+            color: #ff9f43;
+        }
+
+        .log-entry.info {
+            color: #3742fa;
+        }
+
+        .coordinates {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .simulation-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sim-control {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                min-width: 100%;
+                margin: 5px 0;
+            }
+            
+            .simulation-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚔 Officer Live Location Tracking</h1>
+            <p>Test Dashboard for Real-time Officer Monitoring System</p>
+            <div class="status-bar">
+                <div class="status-indicator">
+                    <div class="status-dot" id="connectionStatus"></div>
+                    <span id="connectionText">Connecting to server...</span>
+                </div>
+                <div id="serverInfo">Server: Loading...</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- Left Column: Controls -->
+            <div class="left-column">
+                <!-- Connection Controls -->
+                <div class="card">
+                    <h2><span class="icon">🔌</span> Connection Settings</h2>
+                    
+                    <div class="input-group">
+                        <label for="serverUrl">Server URL:</label>
+                        <input type="text" id="serverUrl" value="http://localhost:8000" placeholder="Enter server URL">
+                    </div>
+
+                    <div class="simulation-controls">
+                        <div class="sim-control">
+                            <label>Role Selection:</label>
+                            <select id="roleSelect" class="btn">
+                                <option value="admin">👮‍♂️ Admin Dashboard</option>
+                                <option value="officer1">👮 Officer 1 (ID: officer_001)</option>
+                                <option value="officer2">👮 Officer 2 (ID: officer_002)</option>
+                                <option value="officer3">👮 Officer 3 (ID: officer_003)</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-success" onclick="connectSocket()">
+                            <span class="icon">🔗</span> Connect to Server
+                        </button>
+                        
+                        <button class="btn btn-danger" onclick="disconnectSocket()">
+                            <span class="icon">🔴</span> Disconnect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Officer Simulation Controls -->
+                <div class="card">
+                    <h2><span class="icon">🎮</span> Officer Simulation</h2>
+                    
+                    <div class="input-group">
+                        <label for="officerId">Officer ID:</label>
+                        <input type="text" id="officerId" value="officer_001" placeholder="Enter officer ID">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="siteId">Site ID:</label>
+                        <input type="text" id="siteId" value="site_001" placeholder="Enter site ID">
+                    </div>
+
+                    <div class="section">
+                        <h3>Shift Controls:</h3>
+                        <button class="btn btn-success" onclick="startShift()">
+                            <span class="icon">▶️</span> Start Shift (Clock In)
+                        </button>
+                        <button class="btn btn-danger" onclick="endShift()">
+                            <span class="icon">⏹️</span> End Shift (Clock Out)
+                        </button>
+                    </div>
+
+                    <div class="section">
+                        <h3>Location Simulation:</h3>
+                        <div class="toggle-switch">
+                            <label class="switch">
+                                <input type="checkbox" id="autoUpdateToggle" onchange="toggleAutoUpdate()">
+                                <span class="slider"></span>
+                            </label>
+                            <span>Auto-update Location</span>
+                        </div>
+                        
+                        <button class="btn btn-warning" onclick="sendRandomLocation()">
+                            <span class="icon">📍</span> Send Random Location
+                        </button>
+                        
+                        <button class="btn" onclick="sendCurrentLocation()">
+                            <span class="icon">📱</span> Use Real Location
+                        </button>
+                    </div>
+
+                    <div class="coordinates">
+                        <h3>Current Coordinates:</h3>
+                        <div>Latitude: <span id="currentLat">37.7749</span></div>
+                        <div>Longitude: <span id="currentLng">-122.4194</span></div>
+                    </div>
+                </div>
+
+                <!-- Active Officers List -->
+                <div class="card">
+                    <h2><span class="icon">👥</span> Active Officers</h2>
+                    <div class="officer-list" id="officerList">
+                        <p class="log-entry info">No active officers connected yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Map and Logs -->
+            <div class="right-column">
+                <!-- Map Container -->
+                <div class="card">
+                    <h2><span class="icon">🗺️</span> Live Tracking Map</h2>
+                    <div id="map"></div>
+                </div>
+
+                <!-- Event Logs -->
+                <div class="card">
+                    <h2><span class="icon">📋</span> Event Logs</h2>
+                    <div class="log-container" id="eventLogs">
+                        <div class="log-entry info">Waiting for connection...</div>
+                    </div>
+                    <button class="btn" onclick="clearLogs()" style="margin-top: 15px; width: 100%;">
+                        <span class="icon">🧹</span> Clear Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let socket = null;
+        let map = null;
+        let markers = {};
+        let autoUpdateInterval = null;
+        let currentRole = 'admin';
+        let currentOfficerId = 'officer_001';
+        let currentSiteId = 'site_001';
+        let currentPosition = { lat: 37.7749, lng: -122.4194 };
+        let sessionToken = null;
+
+        // Initialize Google Map
+        function initMap() {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: currentPosition,
+                zoom: 14,
+                mapTypeId: 'roadmap',
+                styles: [
+                    {
+                        "featureType": "administrative",
+                        "elementType": "labels.text.fill",
+                        "stylers": [{"color": "#444444"}]
+                    },
+                    {
+                        "featureType": "landscape",
+                        "elementType": "all",
+                        "stylers": [{"color": "#f2f2f2"}]
+                    },
+                    {
+                        "featureType": "poi",
+                        "elementType": "all",
+                        "stylers": [{"visibility": "off"}]
+                    },
+                    {
+                        "featureType": "road",
+                        "elementType": "all",
+                        "stylers": [{"saturation": -100}, {"lightness": 45}]
+                    },
+                    {
+                        "featureType": "road.highway",
+                        "elementType": "all",
+                        "stylers": [{"visibility": "simplified"}]
+                    },
+                    {
+                        "featureType": "road.arterial",
+                        "elementType": "labels.icon",
+                        "stylers": [{"visibility": "off"}]
+                    },
+                    {
+                        "featureType": "transit",
+                        "elementType": "all",
+                        "stylers": [{"visibility": "off"}]
+                    },
+                    {
+                        "featureType": "water",
+                        "elementType": "all",
+                        "stylers": [{"color": "#667eea"}, {"visibility": "on"}]
+                    }
+                ]
+            });
+            
+            logEvent('Map initialized successfully', 'success');
+        }
+
+        // Connect to Socket.IO server
+        function connectSocket() {
+            const serverUrl = document.getElementById('serverUrl').value;
+            currentRole = document.getElementById('roleSelect').value;
+            
+            if (socket && socket.connected) {
+                logEvent('Already connected to server', 'warning');
+                return;
+            }
+
+            logEvent(`Connecting to ${serverUrl}...`, 'info');
+            
+            socket = io(serverUrl, {
+                transports: ['websocket', 'polling'],
+                reconnection: true,
+                reconnectionAttempts: 5,
+                reconnectionDelay: 1000
+            });
+
+            // Socket event handlers
+            socket.on('connect', () => {
+                updateConnectionStatus(true);
+                logEvent('Connected to server successfully!', 'success');
+                
+                // Join based on role
+                if (currentRole === 'admin') {
+                    joinAsAdmin();
+                } else {
+                    joinAsOfficer();
+                }
+            });
+
+            socket.on('disconnect', (reason) => {
+                updateConnectionStatus(false);
+                logEvent(`Disconnected from server: ${reason}`, 'error');
+            });
+
+            socket.on('connect_error', (error) => {
+                logEvent(`Connection error: ${error.message}`, 'error');
+            });
+
+            // Admin events
+            socket.on('active-officers-list', (data) => {
+                updateOfficerList(data);
+                updateOfficerMarkers(data);
+                logEvent(`Received ${data.length} active officers`, 'info');
+            });
+
+            socket.on('officer-location-updated', (data) => {
+                updateOfficerMarker(data);
+                logEvent(`Officer ${data.officerId} location updated`, 'info');
+            });
+
+            socket.on('officer-clocked-in-live', (data) => {
+                logEvent(`Officer ${data.officerName} clocked in at ${data.siteName}`, 'success');
+            });
+
+            socket.on('officer-clocked-out-live', (data) => {
+                logEvent(`Officer ${data.officerId} clocked out`, 'warning');
+            });
+
+            socket.on('officer-disconnected', (data) => {
+                logEvent(`Officer ${data.officerId} disconnected`, 'error');
+                removeOfficerMarker(data.officerId);
+            });
+        }
+
+        // Join as admin
+        function joinAsAdmin() {
+            socket.emit('admin-join', 'admin_' + Date.now());
+            logEvent('Joined as admin, waiting for officer updates...', 'success');
+        }
+
+        // Join as officer
+        function joinAsOfficer() {
+            currentOfficerId = document.getElementById('officerId').value;
+            currentSiteId = document.getElementById('siteId').value;
+            
+            socket.emit('officer-join', currentOfficerId);
+            logEvent(`Joined as officer: ${currentOfficerId}`, 'success');
+        }
+
+        // Start shift (clock in)
+        function startShift() {
+            if (!socket || !socket.connected) {
+                logEvent('Not connected to server', 'error');
+                return;
+            }
+
+            const shiftData = {
+                userId: "691301ec9d75384244e0b941",  //currentOfficerId,
+                clientSiteId: "68ef202f6cae5bf9f3add72c", //currentSiteId,
+                clockInType: 1,
+                latitude: currentPosition.lat,
+                longitude: currentPosition.lng,
+                deviceType: 'web-test',
+                timestamp: new Date().toISOString()
+            };
+
+            // In real app, this would be an API call. For testing, we'll simulate it
+            logEvent(`Starting shift for officer ${currentOfficerId}...`, 'info');
+            
+            // Simulate API call to your backend
+            fetch(`${document.getElementById('serverUrl').value}/api/clockInOut/shift-start`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(shiftData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    sessionToken = data.data.sessionToken;
+                    logEvent(`Shift started successfully! Token: ${sessionToken}`, 'success');
+                } else {
+                    logEvent(`Failed to start shift: ${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                logEvent(`API error: ${error.message}`, 'error');
+                // Simulate success for testing
+                sessionToken = 'test_token_' + Date.now();
+                logEvent(`[SIMULATED] Shift started with token: ${sessionToken}`, 'warning');
+            });
+        }
+
+        // End shift (clock out)
+        function endShift() {
+            if (!sessionToken) {
+                logEvent('No active session. Start a shift first.', 'error');
+                return;
+            }
+
+            const shiftEndData = {
+                userId: currentOfficerId,
+                clockOutType: 1,
+                clientSiteId: currentSiteId,
+                outLatitude: currentPosition.lat,
+                outLongitude: currentPosition.lng,
+                sessionToken: sessionToken
+            };
+
+            logEvent(`Ending shift for officer ${currentOfficerId}...`, 'info');
+            
+            // Simulate API call
+            fetch(`${document.getElementById('serverUrl').value}/api/clockInOut/shift-end`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(shiftEndData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    logEvent('Shift ended successfully!', 'success');
+                    sessionToken = null;
+                } else {
+                    logEvent(`Failed to end shift: ${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                logEvent(`API error: ${error.message}`, 'error');
+                // Simulate success for testing
+                logEvent('[SIMULATED] Shift ended successfully', 'warning');
+                sessionToken = null;
+            });
+        }
+
+        // Send random location update
+        function sendRandomLocation() {
+            if (!socket || !socket.connected) {
+                logEvent('Not connected to server', 'error');
+                return;
+            }
+
+            // Generate random location near current position
+            const randomLat = currentPosition.lat + (Math.random() - 0.5) * 0.01;
+            const randomLng = currentPosition.lng + (Math.random() - 0.5) * 0.01;
+            
+            updateCurrentLocation(randomLat, randomLng);
+            
+            const locationData = {
+                officerId: currentOfficerId,
+                latitude: randomLat,
+                longitude: randomLng,
+                timestamp: new Date().toISOString(),
+                accuracy: Math.random() * 50 + 10
+            };
+
+            socket.emit('update-location', locationData);
+            logEvent(`Sent location: ${randomLat.toFixed(6)}, ${randomLng.toFixed(6)}`, 'info');
+        }
+
+        // Send real location from browser
+        function sendCurrentLocation() {
+            if (!navigator.geolocation) {
+                logEvent('Geolocation not supported by browser', 'error');
+                return;
+            }
+
+            logEvent('Getting current location...', 'info');
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    updateCurrentLocation(lat, lng);
+                    
+                    if (socket && socket.connected) {
+                        const locationData = {
+                            officerId: currentOfficerId,
+                            latitude: lat,
+                            longitude: lng,
+                            timestamp: new Date().toISOString(),
+                            accuracy: position.coords.accuracy
+                        };
+                        
+                        socket.emit('update-location', locationData);
+                        logEvent(`Sent real location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`, 'success');
+                    }
+                },
+                (error) => {
+                    logEvent(`Geolocation error: ${error.message}`, 'error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 5000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Toggle auto location updates
+        function toggleAutoUpdate() {
+            const toggle = document.getElementById('autoUpdateToggle');
+            
+            if (toggle.checked) {
+                autoUpdateInterval = setInterval(sendRandomLocation, 3000);
+                logEvent('Auto location updates enabled (every 3s)', 'success');
+            } else {
+                if (autoUpdateInterval) {
+                    clearInterval(autoUpdateInterval);
+                    autoUpdateInterval = null;
+                    logEvent('Auto location updates disabled', 'warning');
+                }
+            }
+        }
+
+        // Update connection status UI
+        function updateConnectionStatus(connected) {
+            const statusDot = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('connectionText');
+            const serverInfo = document.getElementById('serverInfo');
+            
+            if (connected) {
+                statusDot.className = 'status-dot connected';
+                statusText.textContent = 'Connected to server';
+                serverInfo.textContent = `Server: ${document.getElementById('serverUrl').value}`;
+            } else {
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'Disconnected';
+                serverInfo.textContent = 'Server: Offline';
+            }
+        }
+
+        // Update officer list in UI
+        function updateOfficerList(officers) {
+            const officerList = document.getElementById('officerList');
+            officerList.innerHTML = '';
+            
+            if (officers.length === 0) {
+                officerList.innerHTML = '<p class="log-entry info">No active officers connected yet.</p>';
+                return;
+            }
+            
+            officers.forEach(officer => {
+                const officerItem = document.createElement('div');
+                officerItem.className = 'officer-item';
+                officerItem.innerHTML = `
+                    <h4>
+                        <span>
+                            <span class="officer-status ${officer.isOnline ? 'status-online' : 'status-offline'}"></span>
+                            ${officer.officerName}
+                        </span>
+                        <span style="font-size: 0.9em; color: #666;">ID: ${officer.officerId}</span>
+                    </h4>
+                    <div>Site: ${officer.siteName}</div>
+                    <div>Clock In: ${new Date(officer.clockInTime).toLocaleTimeString()}</div>
+                    <div>Location: ${officer.currentLocation.latitude.toFixed(6)}, ${officer.currentLocation.longitude.toFixed(6)}</div>
+                `;
+                officerList.appendChild(officerItem);
+            });
+        }
+
+        // Update officer markers on map
+        function updateOfficerMarkers(officers) {
+            // Clear existing markers
+            Object.values(markers).forEach(marker => marker.setMap(null));
+            markers = {};
+            
+            officers.forEach(officer => {
+                if (officer.isOnline) {
+                    const position = {
+                        lat: officer.currentLocation.latitude,
+                        lng: officer.currentLocation.longitude
+                    };
+                    
+                    const marker = new google.maps.Marker({
+                        position: position,
+                        map: map,
+                        title: officer.officerName,
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 10,
+                            fillColor: '#2ed573',
+                            fillOpacity: 1,
+                            strokeColor: '#ffffff',
+                            strokeWeight: 2
+                        }
+                    });
+                    
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `
+                            <div style="padding: 10px;">
+                                <h3 style="margin: 0 0 10px 0;">${officer.officerName}</h3>
+                                <p><strong>Site:</strong> ${officer.siteName}</p>
+                                <p><strong>Clock In:</strong> ${new Date(officer.clockInTime).toLocaleTimeString()}</p>
+                                <p><strong>Location:</strong> ${officer.currentLocation.latitude.toFixed(6)}, ${officer.currentLocation.longitude.toFixed(6)}</p>
+                                <p><strong>Status:</strong> <span style="color: #2ed573;">● Online</span></p>
+                            </div>
+                        `
+                    });
+                    
+                    marker.addListener('click', () => {
+                        infoWindow.open(map, marker);
+                    });
+                    
+                    markers[officer.officerId] = marker;
+                }
+            });
+            
+            // Update map center if needed
+            if (officers.length > 0 && officers[0].currentLocation) {
+                map.setCenter({
+                    lat: officers[0].currentLocation.latitude,
+                    lng: officers[0].currentLocation.longitude
+                });
+            }
+        }
+
+        // Update single officer marker
+        function updateOfficerMarker(data) {
+            const position = {
+                lat: data.latitude,
+                lng: data.longitude
+            };
+            
+            if (markers[data.officerId]) {
+                // Move existing marker
+                markers[data.officerId].setPosition(position);
+            } else {
+                // Create new marker
+                const marker = new google.maps.Marker({
+                    position: position,
+                    map: map,
+                    title: `Officer ${data.officerId}`,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: '#667eea',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 2
+                    }
+                });
+                markers[data.officerId] = marker;
+            }
+            
+            // Add a small animation
+            markers[data.officerId].setAnimation(google.maps.Animation.BOUNCE);
+            setTimeout(() => {
+                if (markers[data.officerId]) {
+                    markers[data.officerId].setAnimation(null);
+                }
+            }, 750);
+        }
+
+        // Remove officer marker
+        function removeOfficerMarker(officerId) {
+            if (markers[officerId]) {
+                markers[officerId].setMap(null);
+                delete markers[officerId];
+            }
+        }
+
+        // Update current location display
+        function updateCurrentLocation(lat, lng) {
+            currentPosition = { lat, lng };
+            document.getElementById('currentLat').textContent = lat.toFixed(6);
+            document.getElementById('currentLng').textContent = lng.toFixed(6);
+        }
+
+        // Log events to UI
+        function logEvent(message, type = 'info') {
+            const logContainer = document.getElementById('eventLogs');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Clear all logs
+        function clearLogs() {
+            document.getElementById('eventLogs').innerHTML = 
+                '<div class="log-entry info">Logs cleared. Waiting for new events...</div>';
+        }
+
+        // Disconnect from server
+        function disconnectSocket() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+            }
+            
+            if (autoUpdateInterval) {
+                clearInterval(autoUpdateInterval);
+                autoUpdateInterval = null;
+            }
+            
+            updateConnectionStatus(false);
+            logEvent('Disconnected from server', 'warning');
+        }
+
+        // Role change handler
+        document.getElementById('roleSelect').addEventListener('change', function() {
+            currentRole = this.value;
+            
+            if (currentRole === 'admin') {
+                document.getElementById('officerId').value = 'officer_001';
+                document.getElementById('siteId').value = 'site_001';
+            } else {
+                const officerNum = currentRole.replace('officer', '');
+                document.getElementById('officerId').value = `officer_00${officerNum}`;
+                document.getElementById('siteId').value = `site_00${officerNum}`;
+            }
+            
+            logEvent(`Switched to ${currentRole} role`, 'info');
+        });
+
+        // Auto-connect on page load (optional)
+        window.onload = function() {
+            logEvent('Test dashboard loaded. Ready to connect.', 'success');
+            // Uncomment to auto-connect
+            // setTimeout(connectSocket, 1000);
+        };
+
+        // Prevent form submission
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
