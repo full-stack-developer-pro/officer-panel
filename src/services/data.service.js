@@ -123,6 +123,10 @@ const addVacation = (data) => {
 const getVacationById = (id) => {
   return axios.get(`${API_URL}api/vacation/getByUserId/${id}`);
 };
+
+const deleteVacationRequest = (id) => {
+  return axios.delete(`${API_URL}api/vacation/delete/${id}`);
+};
 const getPassOnLogWrite = (id) => {
   return axios.get(`${API_URL}api/passOnLogWrite/getByUserId/${id}`);
 };
@@ -224,8 +228,8 @@ const getTimeSheetFiles = (userId) => {
   return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
 };
 
-const getSessionStatus = (userId) => {
-  return axios.get(`${API_URL}api/clockInOut/session/${userId}`);
+const getSessionStatus = (userId, siteId) => {
+  return axios.get(`${API_URL}api/clockInOut/session/${userId}/${siteId}`);
 };
 
 const DataService = {
@@ -258,6 +262,7 @@ const DataService = {
   updateVisitorCheckOut,
   addVacation,
   getVacationById,
+  deleteVacationRequest,
   getPassOnLogWrite,
   getPassOnLogWriteById,
   serachFilter,

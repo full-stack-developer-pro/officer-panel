@@ -7,10 +7,13 @@ import Routes from "./Routes";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.min.js";
 import { UserProvider } from "./contexts/UserContext";
+import LocationTracker from "./components/LocationTracker";
+
 function App() {
   return (
     <>
       <UserProvider>
+        <LocationTracker />
         <ToastContainer />
         <Routes />
       </UserProvider>

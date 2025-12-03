@@ -117,7 +117,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   const fetchSessionStatus = () => {
     if (!userId) return;
-    DataService.getSessionStatus(userId)
+    DataService.getSessionStatus(userId, siteId)
       .then((res) => {
         if (res.data.success) {
           if (res.data.hasActiveSession && res.data.data) {
@@ -223,6 +223,7 @@ const ClockPopUp = ({ popupClose }) => {
               setBtnloading(false);
               getClockInOut();
               fetchSessionStatus();
+              window.dispatchEvent(new Event("session-change"));
             } else {
               toast.error(res?.data?.message);
               setBtnloading(false);
@@ -280,6 +281,7 @@ const ClockPopUp = ({ popupClose }) => {
             setBtnloading(false);
             getClockInOut();
             fetchSessionStatus();
+            window.dispatchEvent(new Event("session-change"));
           })
           .catch((error) => {
             setLoading(false);
