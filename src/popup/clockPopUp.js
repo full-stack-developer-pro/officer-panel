@@ -488,7 +488,7 @@ const ClockPopUp = ({ popupClose }) => {
                       ?.reverse()
                       ?.map((item) => (
                         <tr key={item?.id}>
-                          <td style={{ fontSize: "13px" }}>
+                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
                             {item?.clockInType && (
                               <img
                                 src={
@@ -510,7 +510,7 @@ const ClockPopUp = ({ popupClose }) => {
                                 )
                               : "-"}
                           </td>
-                          <td style={{ fontSize: "13px" }}>
+                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
                             {item?.clockOutType && (
                               <img
                                 src={
@@ -532,7 +532,7 @@ const ClockPopUp = ({ popupClose }) => {
                                 )
                               : "In Progress"}
                           </td>
-                          <td style={{ fontSize: "13px" }}>
+                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
                             {item?.hoursBetween}
                           </td>
                         </tr>
