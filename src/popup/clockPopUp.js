@@ -5,11 +5,12 @@ import ShiftEnd from "../images/ShiftEnd.png";
 import LunchStart from "../images/LunchGo.png";
 import LunchEnd from "../images/LunchIn.png";
 import BreakStart from "../images/BreakGo.png";
+import ShiftIcon from "../images/IconShift.png";
+import LunchIcon from "../images/IconLunch.png";
+import BreakIcon from "../images/IconBreak.png";
 import BreakEnd from "../images/BreakIn.png";
 import { toast } from "react-toastify";
 import moment from "moment";
-
-
 
 const ClockPopUp = ({ popupClose }) => {
   const [data, setData] = useState([]);
@@ -37,7 +38,11 @@ const ClockPopUp = ({ popupClose }) => {
   const breakNotifiedRef = useRef(false);
 
   const applyShiftStatus = (status) => {
-    if (status === "start-shift" || status === "end-lunch" || status === "end-break") {
+    if (
+      status === "start-shift" ||
+      status === "end-lunch" ||
+      status === "end-break"
+    ) {
       setShiftEnd(true);
       setLunchStart(true);
       setBreakStart(true);
@@ -84,7 +89,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => { });
+        Notification.requestPermission().catch(() => {});
       }
     }
   };
@@ -127,7 +132,7 @@ const ClockPopUp = ({ popupClose }) => {
 
             // Handle break monitoring if needed
             if (lastClockType === "start-break") {
-              // We might need breakStartAt from shift data if available, 
+              // We might need breakStartAt from shift data if available,
               // but the API response example shows 'updatedAt' which might be the start time of the last action.
               // Let's assume updatedAt is the time.
               const breakStartAt = new Date(shift.updatedAt).getTime();
@@ -149,7 +154,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => { });
+      Notification.requestPermission().catch(() => {});
     }
     fetchSessionStatus();
   }, []);
@@ -268,20 +273,25 @@ const ClockPopUp = ({ popupClose }) => {
           sessionToken: sessionToken,
         };
         DataService.endShift(data)
-          .then(() => {
-            if (num === 1) {
-              toast.success("Shift End successfully!");
-            } else if (num === 2) {
-              toast.success("Lunch Started & Shift Paused successfully!");
-            } else if (num === 3) {
-              toast.success("Break Started & Shift Paused successfully!");
-            }
+          .then((res) => {
+            if (res?.data?.data) {
+              if (num === 1) {
+                toast.success("Shift End successfully!");
+              } else if (num === 2) {
+                toast.success("Lunch Started & Shift Paused successfully!");
+              } else if (num === 3) {
+                toast.success("Break Started & Shift Paused successfully!");
+              }
 
-            setLoading(false);
-            setBtnloading(false);
-            getClockInOut();
-            fetchSessionStatus();
-            window.dispatchEvent(new Event("session-change"));
+              setLoading(false);
+              setBtnloading(false);
+              getClockInOut();
+              fetchSessionStatus();
+              window.dispatchEvent(new Event("session-change"));
+            } else {
+              toast.error(res?.data?.message);
+              setBtnloading(false);
+            }
           })
           .catch((error) => {
             setLoading(false);
@@ -346,7 +356,6 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     getClockInOut();
-
 
     return () => {
       if (locationIntervalRef.current) {
@@ -461,32 +470,73 @@ const ClockPopUp = ({ popupClose }) => {
               <table className="table table-bordered">
                 <thead>
                   <tr>
-                    <th scope="col" style={{ fontSize: '13px' }}>In</th>
-                    <th scope="col" style={{ fontSize: '13px' }}>Out</th>
-                    <th scope="col" style={{ fontSize: '13px' }}>Total Time</th>
+                    <th scope="col" style={{ fontSize: "13px" }}>
+                      In
+                    </th>
+                    <th scope="col" style={{ fontSize: "13px" }}>
+                      Out
+                    </th>
+                    <th scope="col" style={{ fontSize: "13px" }}>
+                      Total Time
+                    </th>
                   </tr>
                 </thead>
                 {clockOutData && clockOutData.length > 0 ? (
                   <tbody>
-                    {clockOutData?.slice()?.reverse()?.map((item) => (
-                      <tr key={item?.id}>
-                        <td style={{ fontSize: '13px' }}>
-                          {item?.inDateLocal
-                            ? moment(item?.inDateLocal).format(
-                              "MMM D, YYYY, h:mm:ss A"
-                            )
-                            : "-"}
-                        </td>
-                        <td style={{ fontSize: '13px' }}>
-                          {item?.outDateLocal
-                            ? moment(item?.outDateLocal).format(
-                              "MMM D, YYYY, h:mm:ss A"
-                            )
-                            : "In Progress"}
-                        </td>
-                        <td style={{ fontSize: '13px' }}>{item?.hoursBetween}</td>
-                      </tr>
-                    ))}
+                    {clockOutData
+                      ?.slice()
+                      ?.reverse()
+                      ?.map((item) => (
+                        <tr key={item?.id}>
+                          <td style={{ fontSize: "13px" }}>
+                            {item?.clockInType && (
+                              <img
+                                src={
+                                  item?.clockInType === 1
+                                    ? ShiftIcon
+                                    : item?.clockInType === 2
+                                    ? LunchIcon
+                                    : item?.clockInType === 3
+                                    ? BreakIcon
+                                    : undefined
+                                }
+                                className="me-2"
+                                alt="Clock In Type Icon"
+                              />
+                            )}
+                            {item?.inDateLocal
+                              ? moment(item?.inDateLocal).format(
+                                  "MMM D, YYYY, h:mm:ss A"
+                                )
+                              : "-"}
+                          </td>
+                          <td style={{ fontSize: "13px" }}>
+                            {item?.clockOutType && (
+                              <img
+                                src={
+                                  item?.clockOutType === 1
+                                    ? ShiftIcon
+                                    : item?.clockOutType === 2
+                                    ? LunchIcon
+                                    : item?.clockOutType === 3
+                                    ? BreakIcon
+                                    : undefined
+                                }
+                                className="me-2"
+                                alt="Clock Out Type Icon"
+                              />
+                            )}
+                            {item?.outDateLocal
+                              ? moment(item?.outDateLocal).format(
+                                  "MMM D, YYYY, h:mm:ss A"
+                                )
+                              : "In Progress"}
+                          </td>
+                          <td style={{ fontSize: "13px" }}>
+                            {item?.hoursBetween}
+                          </td>
+                        </tr>
+                      ))}
                   </tbody>
                 ) : (
                   <tbody>
