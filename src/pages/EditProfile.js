@@ -170,12 +170,6 @@ const EditProfile = () => {
         return;
       }
 
-      if (!addressTwo?.trim()) {
-        toast.error("Address Line 2 is required.");
-        setBtnLoading(false);
-        return;
-      }
-
       if (!city?.trim()) {
         toast.error("City is required.");
         setBtnLoading(false);
@@ -194,14 +188,7 @@ const EditProfile = () => {
         return;
       }
 
-      if (!country || !country.name || !country.name.common) {
-        toast.error("Country is required.");
-        setBtnLoading(false);
-        return;
-      }
-
       const formData = new FormData();
-
       formData.append("firstName", firstName);
       formData.append("lastName", lastName);
       formData.append("emailAddress", email);
@@ -211,10 +198,9 @@ const EditProfile = () => {
       formData.append("address2", addressTwo || "");
       formData.append("city", city);
       formData.append("state", addState);
-      formData.append("country", country.name.common || "");
+      formData.append("country", country?.name?.common || "");
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
-
       if (documents.length > 0) {
         const hasInvalidDocument = documents.some((doc) => {
           if (doc.isExisting && !doc.documentFile) {
@@ -491,19 +477,6 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Employee ID*"
-                      variant="outlined"
-                      fullWidth
-                      type="text"
-                      size="small"
-                      value={empId}
-                      onChange={(e) => setEmpId(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="col-sm-4">
-                  <div className="mb-4">
-                    <TextField
                       label="Username*"
                       variant="outlined"
                       fullWidth
@@ -532,7 +505,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Address2*"
+                      label="Address2"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -568,28 +541,6 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-4">
-                  <div className="mb-4">
-                    <Autocomplete
-                      options={allCountry}
-                      getOptionLabel={(option) => option?.name?.common}
-                      value={country}
-                      size="small"
-                      sx={{ width: "100%", background: "#fff" }}
-                      onChange={(event, newValue) => {
-                        setCountry(newValue);
-                        setCountryName(newValue?.name?.common);
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Country*"
-                          variant="outlined"
-                        />
-                      )}
-                    />
-                  </div>
-                </div>
 
                 <div className="col-sm-4">
                   <div className="mb-4">
@@ -611,7 +562,7 @@ const EditProfile = () => {
                       options={[]}
                       //   getOptionLabel={(option) => option?.name?.common}
                       //   value={country}
-                      size="medium"
+                      size="small"
                       sx={{ width: "100%", background: "#fff" }}
                       // onChange={(event, newValue) => {
                       //   setCountry(newValue);
@@ -621,7 +572,7 @@ const EditProfile = () => {
                       renderInput={(params) => (
                         <TextField
                           {...params}
-                          label="Branch*"
+                          label="Branch"
                           variant="outlined"
                         />
                       )}
