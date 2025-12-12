@@ -504,11 +504,10 @@ const ClockPopUp = ({ popupClose }) => {
                                 alt="Clock In Type Icon"
                               />
                             )}
-                            {item?.inDateLocal
-                              ? moment(item?.inDateLocal).format(
-                                  "MMM D, YYYY, h:mm:ss A"
-                                )
-                              : "-"}
+                              {item?.inDateLocal ?
+                              moment
+                                .parseZone(item?.inDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A") : "-"}
                           </td>
                           <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
                             {item?.clockOutType && (
@@ -526,11 +525,10 @@ const ClockPopUp = ({ popupClose }) => {
                                 alt="Clock Out Type Icon"
                               />
                             )}
-                            {item?.outDateLocal
-                              ? moment(item?.outDateLocal).format(
-                                  "MMM D, YYYY, h:mm:ss A"
-                                )
-                              : "In Progress"}
+                              {item?.outDateLocal ?
+                              moment
+                                .parseZone(item?.outDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A") : "In Progress"}
                           </td>
                           <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
                             {item?.hoursBetween}
