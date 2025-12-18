@@ -97,6 +97,12 @@ const Sidebar = () => {
       submenu: [],
     },
     {
+      title: "Manual TimeSheet",
+      icon: TimeSheet,
+      link: "/dashboard/manual-time-sheet",
+      submenu: [],
+    },
+    {
       title: "TimeSheet Files",
       icon: TimeSheet,
       link: "/dashboard/time-sheet-files",
@@ -199,8 +205,8 @@ const Sidebar = () => {
                 <span className="down_arrow">
                   <i
                     className={`fas ${openMenus.includes(item.title)
-                        ? "fa-chevron-down"
-                        : "fa-chevron-right"
+                      ? "fa-chevron-down"
+                      : "fa-chevron-right"
                       }`}
                   />
                 </span>
@@ -227,8 +233,8 @@ const Sidebar = () => {
                           <span className="down_arrow">
                             <i
                               className={`fas ${openInnerMenus.includes(sub.title)
-                                  ? "fa-chevron-down"
-                                  : "fa-chevron-right"
+                                ? "fa-chevron-down"
+                                : "fa-chevron-right"
                                 }`}
                             />
                           </span>
