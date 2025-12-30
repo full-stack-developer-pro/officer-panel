@@ -82,7 +82,7 @@ const W4Form = () => {
       const pdfFile = new File([pdfBlob], 'w4.pdf', {
         type: 'application/pdf'
       });
-      
+
       formData.append('w4', pdfFile);
 
       const response = await DataService.uploadDocument(userId, formData);
@@ -233,7 +233,7 @@ const W4Form = () => {
 
             page1.drawImage(pngImage, {
               x: x,
-              y: y - scaledHeight, 
+              y: y - scaledHeight,
               width: scaledWidth,
               height: scaledHeight,
               opacity: 1,
@@ -256,7 +256,78 @@ const W4Form = () => {
     }
   };
 
+  const validateForm = () => {
+    const requiredFields = [
+      { id: 'firstName', label: 'First name and middle initial' },
+      { id: 'lastName', label: 'Last name' },
+      { id: 'socialSecurityNumber', label: 'Social security number' },
+      { id: 'address', label: 'Address' },
+      { id: 'cityStateZip', label: 'City or town, state, and ZIP code' },
+      { id: 'signatureDate', label: 'Date' },
+    ];
+
+    let isValid = true;
+    let firstErrorField = null;
+
+    requiredFields.forEach((field) => {
+      const input = document.getElementById(field.id);
+      if (input) {
+        if (!input.value.trim()) {
+          isValid = false;
+          input.style.border = '2px solid red';
+          input.style.backgroundColor = '#ffe6e6';
+          if (!firstErrorField) firstErrorField = input;
+        } else {
+          input.style.border = '';
+          input.style.backgroundColor = '';
+        }
+      }
+    });
+
+    const signatureId = 'employeeSignature';
+    const signatureCanvas = document.getElementById(signatureId);
+    if (signatureCanvas) {
+      const ctx = signatureCanvas.getContext('2d');
+      const canvasWidth = signatureCanvas.width;
+      const canvasHeight = signatureCanvas.height;
+      const imageData = ctx.getImageData(0, 0, canvasWidth, canvasHeight);
+      const data = imageData.data;
+      let hasSignature = false;
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 0) {
+          hasSignature = true;
+          break;
+        }
+      }
+
+      if (!hasSignature) {
+        isValid = false;
+        signatureCanvas.style.border = '2px solid red';
+        if (!firstErrorField) firstErrorField = signatureCanvas;
+      } else {
+        signatureCanvas.style.border = '';
+      }
+    }
+
+    if (!isValid) {
+      toast.error('Please fill in all required fields (highlighted in red).');
+      if (firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstErrorField.focus();
+      }
+    }
+
+    return isValid;
+  };
+
   const validateAndPrint = async () => {
+    if (isGenerating) return;
+
+    if (!validateForm()) {
+      return;
+    }
+
     const printButton = document.querySelector('.btn-primary');
     if (printButton) {
       const originalText = printButton.textContent;
