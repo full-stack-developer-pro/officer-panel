@@ -305,7 +305,233 @@ const EmployeeRecord = () => {
     }
   };
 
+  const validateForm = () => {
+    const requiredFields = [
+      { id: 'name', label: 'Name' },
+      { id: 'dayPhone', label: 'Day Phone' },
+      { id: 'address', label: 'Address' },
+      { id: 'birthDate', label: 'Birth Date' },
+      { id: 'socialSecurity', label: 'Social Security #' },
+      { id: 'guardCard', label: 'Guard Card #' },
+      { id: 'driverId', label: 'Driver License/ ID #' },
+      { id: 'p3Initial1', label: 'Initial 1' },
+      { id: 'p3Initial2', label: 'Initial 2' },
+      { id: 'p3Initial3', label: 'Initial 3' },
+      { id: 'p3Initial4', label: 'Initial 4' },
+      { id: 'p3Initial5', label: 'Initial 5' },
+      { id: 'p3Initial6', label: 'Initial 6' },
+      { id: 'p3Initial7', label: 'Initial 7' },
+      { id: 'p3Initial8', label: 'Initial 8' },
+      { id: 'p3Initial9', label: 'Initial 9' },
+      { id: 'p3Initial10', label: 'Initial 10' },
+      { id: 'p3Initial11', label: 'Initial 11' },
+      { id: 'p3Initial12', label: 'Initial 12' },
+      { id: 'p3Initial13', label: 'Initial 13' },
+      { id: 'p3Initial14', label: 'Initial 14' },
+      { id: 'p3Initial15', label: 'Initial 15' },
+      { id: 'p3Initial16', label: 'Initial 16' },
+      { id: 'p4Initial17', label: 'Initial 17' },
+      { id: 'p4Initial18', label: 'Initial 18' },
+      { id: 'p4Initial19', label: 'Initial 19' },
+      { id: 'p4Initial20', label: 'Initial 20' },
+      { id: 'p4Initial20a', label: 'Initial 20a' },
+      { id: 'p4Initial20b', label: 'Initial 20b' },
+      { id: 'p4Initial20c', label: 'Initial 20c' },
+      { id: 'p4Initial21', label: 'Initial 21' },
+      { id: 'p4Initial22', label: 'Initial 22' },
+      { id: 'p4Initiala1', label: 'Initial a1' },
+      { id: 'p4Initiala2', label: 'Initial a2' },
+      { id: 'p4Initiala3', label: 'Initial a3' },
+      { id: 'p4Initiala4', label: 'Initial a4' },
+      { id: 'p4Initiala5', label: 'Initial a5' },
+      { id: 'p5Initiala6', label: 'Initial a6' },
+      { id: 'p5Initiala7', label: 'Initial a7' },
+      { id: 'p5Initiala8', label: 'Initial a8' },
+      { id: 'p5Initiala9', label: 'Initial a9' },
+      { id: 'p5Initiala10', label: 'Initial a10' },
+      { id: 'p5Initiala11', label: 'Initial a11' },
+      { id: 'p5Initiala12', label: 'Initial a12' },
+      { id: 'p5Initiala13', label: 'Initial a13' },
+      { id: 'p5Initiala14', label: 'Initial a14' },
+      { id: 'p5Initiala15', label: 'Initial a15' },
+      { id: 'p5Initialb1', label: 'Initial b1' },
+      { id: 'p5Initialb2', label: 'Initial b2' },
+      { id: 'p5Initialb3', label: 'Initial b3' },
+      { id: 'p5Initialb4', label: 'Initial b4' },
+      { id: 'p6EmployeeDate', label: 'Date' },
+      { id: 'p6EmployeeDateRes', label: 'Date' },
+      { id: 'p6RestName', label: 'Name' },
+      { id: 'p6RestNameTwo', label: 'Name' },
+      { id: 'p7AtWillName', label: 'Name' },
+      { id: 'p7EmployeeDateAtWill', label: 'Date' },
+      { id: 'p9DrugTestDate', label: 'Date' },
+      { id: 'p9DrugTestPrintName', label: 'Print Name' },
+      { id: 'p10DrugFreeDate', label: 'Date' },
+      { id: 'p10DrugFreePrintName', label: 'Print Employee Name' },
+      { id: 'p11TelephonePolicyInitials', label: 'Initials' },
+      { id: 'p11TelephonePolicyName', label: 'Name' },
+      { id: 'p11TelephoneDate', label: 'Date' },
+      { id: 'p11ReportInjuryName', label: 'Name' },
+      { id: 'p11ReportInjuryDate', label: 'Date' },
+      { id: 'p13HarassPrintName', label: 'Print Name' },
+      { id: 'p13HarassDate', label: 'Date' },
+      { id: 'p14ProbName', label: 'Name' },
+      { id: 'p14ProbDate', label: 'Date' },
+      { id: 'p15PreMedName', label: 'Name' },
+      { id: 'p15PreMedDate', label: 'Date' },
+      { id: 'p17PreAuthorize', label: 'Name' },
+      { id: 'p17PreEmployeeDate', label: 'Date' },
+      { id: 'p18PayrollName', label: 'Name' },
+      { id: 'p18EmployeeDatePayroll', label: 'Date' },
+      { id: 'p20Initial1', label: 'Initial 1' },
+      { id: 'p20Initial2', label: 'Initial 2' },
+      { id: 'p20Initial3', label: 'Initial 3' },
+      { id: 'p20Initial4', label: 'Initial 4' },
+      { id: 'p20Initial5', label: 'Initial 5' },
+      { id: 'p20Initial7', label: 'Initial 7' },
+      { id: 'p20Initial8', label: 'Initial 8' },
+      { id: 'p20Initial9', label: 'Initial 9' },
+      { id: 'p20Initial10', label: 'Initial 10' },
+      { id: 'p20Initial11', label: 'Initial 11' },
+      { id: 'p20Initial12', label: 'Initial 12' },
+      { id: 'p20Initial13', label: 'Initial 13' },
+      { id: 'p20Initial14', label: 'Initial 14' },
+      { id: 'p20Initial15', label: 'Initial 15' },
+      { id: 'p20Initial16', label: 'Initial 16' },
+      { id: 'p20Initial17', label: 'Initial 17' },
+      { id: 'p20Initial18', label: 'Initial 18' },
+      { id: 'p20Initial19', label: 'Initial 19' },
+      { id: 'p20Initial20', label: 'Initial 20' },
+      { id: 'p20Initial21', label: 'Initial 21' },
+      { id: 'p20Initial22', label: 'Initial 22' },
+      { id: 'p22DisciplinaryName', label: 'Name' },
+      { id: 'p22EmployeeDateDisciplinary', label: 'Date' },
+      { id: 'p22ConfEmployeeName', label: 'Employee Name' },
+      { id: 'p22Initial1', label: 'Initial 1' },
+      { id: 'p22Initial11', label: 'Initial 1.1' },
+      { id: 'p23Initial12', label: 'Initial 1.2' },
+      { id: 'p23Initial13', label: 'Initial 1.3' },
+      { id: 'p23Initial2', label: 'Initial 2' },
+      { id: 'p23Initial21', label: 'Initial 2.1' },
+      { id: 'p23Initial3', label: 'Initial 3' },
+      { id: 'p23Initial31', label: 'Initial 3.1' },
+      { id: 'p23Initial32', label: 'Initial 3.2' },
+      { id: 'p23Initial33', label: 'Initial 3.3' },
+      { id: 'p23Initial34', label: 'Initial 3.4' },
+      { id: 'p23ConfidentialityName', label: 'Name' },
+      { id: 'p23EmployeeDateConfidentiality', label: 'Date' },
+      { id: 'p26MediationName', label: 'Name' },
+      { id: 'p26EmployeeDateMediation', label: 'Date' },
+      { id: 'p27OutsideName', label: 'Name' },
+      { id: 'p27EmployeeDateOutside', label: 'Date' },
+      { id: 'p27EmployeeDateOnDuty', label: 'Date' },
+      { id: 'p28UniformName', label: 'Name' },
+      { id: 'p28UniformDate', label: 'Date' },
+      { id: 'p28UniformEmployeeName', label: 'Employee Name' },
+      { id: 'p28UniformReadName', label: 'Name' },
+      { id: 'p28EmployeeDateUniform', label: 'Date' },
+      { id: 'p29PromAgreeName', label: 'Name' },
+      // { id: 'p29PromDate', label: 'Date' },
+      { id: 'p29IssuedDate', label: 'Issued Date' },
+      { id: 'p30IllegalDate', label: 'Date' },
+      { id: 'p31Initial1', label: 'Initial 1' },
+      { id: 'p31Initial2', label: 'Initial 2' },
+      { id: 'p31Initial3', label: 'Initial 3' },
+      { id: 'p31Initial4', label: 'Initial 4' },
+      { id: 'p31Initial5', label: 'Initial 5' },
+      { id: 'p31Initial6', label: 'Initial 6' },
+      { id: 'p31Initial7', label: 'Initial 7' },
+      { id: 'p32Initial1', label: 'Initial 1' },
+    ];
+
+    let isValid = true;
+    let firstErrorField = null;
+
+    requiredFields.forEach((field) => {
+      const input = document.getElementById(field.id);
+      if (input) {
+        if (!input.value.trim()) {
+          isValid = false;
+          input.style.setProperty('border', '2px solid red', 'important');
+          input.style.setProperty('background-color', '#ffe6e6', 'important');
+          if (!firstErrorField) firstErrorField = input;
+        } else {
+          input.style.removeProperty('border');
+          input.style.removeProperty('background-color');
+        }
+      }
+    });
+
+    const signatureIds = [
+      'p6EmployeeSignature',
+      'p6RestitutionEmployeeSignature',
+      'p7EmployeeSignature',
+      'p9DrugTestSignature',
+      'p10EmployeeSignature',
+      'p11EmployeeSignature',
+      'p11ReportInjurySignature',
+      'p13ReportInjurySignature',
+      'p14Signature',
+      'p17EmployeeSignature',
+      'p18EmployeeSignature',
+      'p22EmployeeSignature',
+      'p23EmployeeSignature',
+      'p26EmployeeSignature',
+      'p27EmployeeSignature',
+      'p27OnDutyEmployeeSignature',
+      'p28EmployeeSignature',
+      'p29TopSignature',
+      'p29BottomSignature',
+      'p30EmployeeSignature',
+    ];
+
+    signatureIds.forEach((signatureId) => {
+      const signatureCanvas = document.getElementById(signatureId);
+      if (signatureCanvas) {
+        const ctx = signatureCanvas.getContext('2d');
+        const canvasWidth = signatureCanvas.width;
+        const canvasHeight = signatureCanvas.height;
+        const imageData = ctx.getImageData(0, 0, canvasWidth, canvasHeight);
+        const data = imageData.data;
+        let hasSignature = false;
+
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > 0) {
+            hasSignature = true;
+            break;
+          }
+        }
+
+        if (!hasSignature) {
+          isValid = false;
+          signatureCanvas.style.setProperty('border', '2px solid red', 'important');
+          // Signatures usually don't get background color to avoid obscuring the grid or helper text if present, 
+          // matching I9/W4 pattern which usually only updates border for canvas.
+          if (!firstErrorField) firstErrorField = signatureCanvas;
+        } else {
+          signatureCanvas.style.removeProperty('border');
+        }
+      }
+    });
+
+    if (!isValid) {
+      toast.error('Please fill in all required fields (highlighted in red).');
+      if (firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstErrorField.focus();
+      }
+    }
+
+    return isValid;
+  };
+
   const validateAndPrint = async () => {
+    if (isGenerating) return;
+
+    if (!validateForm()) {
+      return;
+    }
+
     const printButton = document.querySelector('.btn-primary');
     if (printButton) {
       const originalText = printButton.textContent;
