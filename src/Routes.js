@@ -52,7 +52,7 @@ export default function App() {
             <Route exact path="time-sheet" element={<ViewTimeSheet />} />
             <Route exact path="manual-time-sheet" element={<ManualTimeSheet />} />
             <Route exact path="time-sheet-files" element={<OfficerTimeSheetFiles />} />
-
+            <Route exact path="chat" element={<OfficerChat />} />
             <Route exact path="documents/hand-book" element={< HandBook />} />
             <Route exact path="documents/i-9" element={< I9Form />} />
             <Route exact path="documents/w-4" element={< W4Form />} />
@@ -99,7 +99,7 @@ export default function App() {
           />
           <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
           <Route exact path="/field-inspection" element={<FieldInspection />} />
-          <Route exact path="/chat" element={<OfficerChat />} />
+
         </Route>
       </Routes>
     </BrowserRouter>

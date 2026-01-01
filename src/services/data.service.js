@@ -297,6 +297,9 @@ const DataService = {
   getTimeSheetFiles,
   getSessionStatus,
   getChatHistory,
+  uploadChatFile: (data) => {
+    return axios.post(API_URL + "api/chat/file-send", data);
+  },
 };
 
 export default DataService;
