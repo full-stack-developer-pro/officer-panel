@@ -1,29 +1,33 @@
 import React, { useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
+import io from "socket.io-client";
 import DataService from "../services/data.service";
 
-const SOCKET_URL = "https://sbgbackend.ingenioushitech.site/";
+const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
 
 const LocationTracker = () => {
     const socketRef = useRef(null);
     const intervalRef = useRef(null);
     const [isTracking, setIsTracking] = useState(false);
-    const userId = JSON.parse(localStorage.getItem("userId"));
-    const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
-    const siteId = storedClientData?.testI;
+
     const checkSessionAndTrack = async () => {
-        const storedUserId = JSON.parse(localStorage.getItem("userId"));
-        if (!storedUserId) {
+        const userIdStr = localStorage.getItem("userId");
+        const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
+        const siteId = storedClientData?.testI;
+
+        if (!userIdStr || !siteId) {
             stopTracking();
             return;
         }
 
+        let userId = userIdStr;
+        try { userId = JSON.parse(userIdStr); } catch (e) { userId = userIdStr; }
+
         try {
-            const res = await DataService.getSessionStatus(storedUserId, siteId);
+            const res = await DataService.getSessionStatus(userId, siteId);
             if (res.data.success && res.data.hasActiveSession) {
                 const lastClockType = res.data.data.lastClockType;
                 if (["start-shift", "end-lunch", "end-break"].includes(lastClockType)) {
-                    startTracking(storedUserId);
+                    startTracking(userId);
                 } else {
                     stopTracking();
                 }
@@ -38,22 +42,26 @@ const LocationTracker = () => {
 
     const startTracking = (officerId) => {
         if (isTracking) return;
+
+        console.log("📍 LocationTracker starting standalone tracking for:", officerId);
+
         if (!socketRef.current) {
-            socketRef.current = io(SOCKET_URL, {
+            socketRef.current = io(SOCKET_SERVER_URL, {
                 transports: ["websocket", "polling"],
                 reconnection: true,
             });
+
             socketRef.current.on("connect", () => {
+                console.log("🔌 Location Socket Connected:", socketRef.current.id);
                 socketRef.current.emit("officer-join", officerId);
-            });
-            socketRef.current.on("disconnect", () => {
             });
         } else if (!socketRef.current.connected) {
             socketRef.current.connect();
-            socketRef.current.emit("officer-join", officerId);
         }
+
         setIsTracking(true);
         if (intervalRef.current) clearInterval(intervalRef.current);
+
         sendLocationUpdate(officerId);
         intervalRef.current = setInterval(() => {
             sendLocationUpdate(officerId);

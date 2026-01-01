@@ -32,6 +32,7 @@ import EmployeeRecord from "./Common/EmployeeRecord";
 import HandBook from "./Common/HandBook";
 import OfficerTimeSheetFiles from "./pages/OfficerTimeSheetFiles";
 import ManualTimeSheet from "./pages/ManualTimeSheet";
+import OfficerChat from "./pages/chat/OfficerChat";
 
 export default function App() {
   return (
@@ -96,12 +97,9 @@ export default function App() {
             path="/vacation-request-review"
             element={<VacationRequestReview />}
           />
-          <Route
-            exact
-            path="/parking-violation-search"
-            element={<ParkingViolationSearch />}
-          />
+          <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
           <Route exact path="/field-inspection" element={<FieldInspection />} />
+          <Route exact path="/chat" element={<OfficerChat />} />
         </Route>
       </Routes>
     </BrowserRouter>
