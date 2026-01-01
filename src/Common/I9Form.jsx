@@ -19,10 +19,22 @@ const I9Form = () => {
   const loadOriginalPdf = async () => {
     try {
       const response = await fetch('/i9.pdf');
+      if (!response.ok) {
+        throw new Error(`Failed to load PDF: ${response.status}`);
+      }
       const pdfBytes = await response.arrayBuffer();
+
+      const header = new Uint8Array(pdfBytes.slice(0, 4));
+      const headerStr = String.fromCharCode(...header);
+      if (headerStr !== '%PDF') {
+        throw new Error('Invalid PDF file format');
+      }
+
       setOriginalPdf(pdfBytes);
+      // console.log('PDF loaded successfully');
     } catch (error) {
       console.error('Error loading original PDF:', error);
+      alert('Failed to load I-9 template PDF. Please ensure the file exists in the public folder.');
     }
   };
 
@@ -37,6 +49,7 @@ const I9Form = () => {
 
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = '#000000';
 
       const startDrawing = (e) => {
@@ -99,92 +112,23 @@ const I9Form = () => {
     };
   }, []);
 
-  const compressPdf = async (pdfBlob) => {
-    try {
-      console.log('Starting PDF compression...');
-      console.log('Original PDF size:', (pdfBlob.size / 1024).toFixed(2), 'KB');
-
-      const pdfDoc = await PDFDocument.load(await pdfBlob.arrayBuffer());
-
-      const compressedPdfBytes = await pdfDoc.save({
-        useObjectStreams: true,
-        addDefaultPage: false,
-        objectsPerTick: 100,
-        updateFieldAppearances: false,
-        compress: true, 
-      });
-
-      const compressedBlob = new Blob([compressedPdfBytes], { type: 'application/pdf' });
-
-      console.log('Compressed PDF size:', (compressedBlob.size / 1024).toFixed(2), 'KB');
-      console.log('Size reduction:', ((1 - compressedBlob.size / pdfBlob.size) * 100).toFixed(1) + '%');
-
-      return compressedBlob;
-    } catch (error) {
-      console.error('Error compressing PDF:', error);
-      return pdfBlob;
-    }
-  };
-
-  const advancedCompressPdf = async (pdfBlob) => {
-    try {
-      console.log('Starting advanced PDF compression...');
-      const originalSize = pdfBlob.size;
-      console.log('Original size:', (originalSize / 1024).toFixed(2), 'KB');
-
-      let compressedBlob = pdfBlob;
-
-      compressedBlob = await compressPdf(compressedBlob);
-
-      if (compressedBlob.size > 500 * 1024) { // If larger than 500KB
-        console.log('PDF still large, applying additional compression...');
-
-        const pdfDoc = await PDFDocument.load(await compressedBlob.arrayBuffer());
-        const furtherCompressedBytes = await pdfDoc.save({
-          useObjectStreams: true,
-          addDefaultPage: false,
-          objectsPerTick: 150, 
-          updateFieldAppearances: false,
-          compress: true,
-          forcePDFVersion: '1.4', 
-        });
-
-        compressedBlob = new Blob([furtherCompressedBytes], { type: 'application/pdf' });
-        console.log('After additional compression:', (compressedBlob.size / 1024).toFixed(2), 'KB');
-      }
-
-      const finalSize = compressedBlob.size;
-      console.log('Final compression result:');
-      console.log('- Original:', (originalSize / 1024).toFixed(2), 'KB');
-      console.log('- Compressed:', (finalSize / 1024).toFixed(2), 'KB');
-      console.log('- Reduction:', ((1 - finalSize / originalSize) * 100).toFixed(1) + '%');
-
-      return compressedBlob;
-    } catch (error) {
-      console.error('Error in advanced compression:', error);
-      return pdfBlob;
-    }
-  };
-
   const uploadPdfToBackend = async (pdfBlob) => {
     try {
-      console.log('Uploading PDF to backend...');
-
-      const compressedPdfBlob = await advancedCompressPdf(pdfBlob);
+      // console.log('Uploading PDF to backend...');
 
       const formData = new FormData();
-      const pdfFile = new File([compressedPdfBlob], 'i9.pdf', {
+      const pdfFile = new File([pdfBlob], 'i9.pdf', {
         type: 'application/pdf'
       });
 
       formData.append('i9', pdfFile);
 
-      console.log('Upload file size:', (compressedPdfBlob.size / 1024).toFixed(2), 'KB');
+      // console.log('Upload file size:', (pdfBlob.size / 1024).toFixed(2), 'KB');
 
       const response = await DataService.uploadDocument(userId, formData);
 
       if (response.status === 200) {
-        console.log('I-9 PDF uploaded successfully:', response.data);
+        // console.log('I-9 PDF uploaded successfully:', response.data);
         toast.success('I-9 PDF saved successfully!');
       }
     } catch (error) {
@@ -193,60 +137,61 @@ const I9Form = () => {
     }
   };
 
-  const embedSignature = async (pdfDoc, page, signatureId, coords, pageHeight, signatureScaleFactor = 0.15) => {
+  const embedSignature = async (pdfDoc, page, signatureId, coords, pageHeight) => {
     const signatureCanvas = document.getElementById(signatureId);
     if (!signatureCanvas) {
-      console.log(`Signature canvas not found: ${signatureId}`);
+      // console.log(`Signature canvas not found: ${signatureId}`);
       return false;
     }
 
     try {
       const tempCanvas = document.createElement('canvas');
-      const scale = 0.3;
-      tempCanvas.width = Math.max(signatureCanvas.width * scale, 50);
-      tempCanvas.height = Math.max(signatureCanvas.height * scale, 20);
+      tempCanvas.width = signatureCanvas.width;
+      tempCanvas.height = signatureCanvas.height;
       const tempCtx = tempCanvas.getContext('2d');
 
       tempCtx.fillStyle = 'white';
       tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
 
-      tempCtx.imageSmoothingEnabled = true;
-      tempCtx.imageSmoothingQuality = 'low';
-      tempCtx.drawImage(signatureCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+      tempCtx.drawImage(signatureCanvas, 0, 0);
 
       const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
       const data = imageData.data;
       let hasSignature = false;
 
-      for (let i = 0; i < data.length; i += 16) {
-        if (data[i] !== 255 || data[i + 1] !== 255 || data[i + 2] !== 255) {
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] < 250 || data[i + 1] < 250 || data[i + 2] < 250) {
           hasSignature = true;
           break;
         }
       }
 
+      // console.log(`Signature check for ${signatureId}:`, hasSignature);
+
       if (hasSignature) {
-        const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.4);
-        const jpegImage = await pdfDoc.embedJpg(dataUrl);
+        const dataUrl = tempCanvas.toDataURL('image/png');
+        const pngImage = await pdfDoc.embedPng(dataUrl);
 
         const x = coords.x;
         const y = pageHeight - coords.y;
 
-        const scaledWidth = tempCanvas.width * signatureScaleFactor;
-        const scaledHeight = tempCanvas.height * signatureScaleFactor;
+        const signatureWidth = 50;
+        const signatureHeight = (tempCanvas.height / tempCanvas.width) * signatureWidth;
 
-        page.drawImage(jpegImage, {
+        page.drawImage(pngImage, {
           x: x,
-          y: y - scaledHeight,
-          width: scaledWidth,
-          height: scaledHeight,
+          y: y - signatureHeight,
+          width: signatureWidth,
+          height: signatureHeight,
           opacity: 1,
         });
 
-        console.log(`Signature embedded: ${signatureId} (${scaledWidth.toFixed(1)}x${scaledHeight.toFixed(1)})`);
+        // console.log(`Signature embedded successfully: ${signatureId}`);
         return true;
+      } else {
+        // console.log(`No signature content found on canvas: ${signatureId}`);
+        return false;
       }
-      return false;
     } catch (e) {
       console.error(`Failed to embed signature ${signatureId}:`, e);
       return false;
@@ -264,7 +209,6 @@ const I9Form = () => {
     try {
       const pdfDoc = await PDFDocument.load(originalPdf);
       const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-      const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
       const pages = pdfDoc.getPages();
 
       const drawCheckmark = (page, x, y, size = 8) => {
@@ -284,20 +228,19 @@ const I9Form = () => {
       };
 
       const page1 = pages[0];
-      const { width: pdfWidth, height: pdfHeight } = page1.getSize();
+      const { height: page1Height } = page1.getSize();
 
-      console.log('Processing Page 1...');
       for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page1)) {
         const input = document.getElementById(fieldId);
         if (!input) {
-          console.log(`Input not found: ${fieldId}`);
+          // console.log(`Input not found: ${fieldId}`);
           continue;
         }
 
         if (input.type === 'checkbox' || input.type === 'radio') {
           if (input.checked) {
             const x = coords.x;
-            const y = pdfHeight - coords.y;
+            const y = page1Height - coords.y;
             drawCheckmark(page1, x, y, 8);
           }
           continue;
@@ -306,7 +249,7 @@ const I9Form = () => {
         let value = input.value || '';
         if (value) {
           const x = coords.x;
-          const y = pdfHeight - coords.y;
+          const y = page1Height - coords.y;
 
           if (input.type === 'textarea') {
             const lines = value.split('\n');
@@ -318,7 +261,6 @@ const I9Form = () => {
                   size: 10,
                   font: helveticaFont,
                   color: rgb(0, 0, 0),
-                  opacity: 1,
                 });
               }
             });
@@ -329,7 +271,6 @@ const I9Form = () => {
               size: 10,
               font: helveticaFont,
               color: rgb(0, 0, 0),
-              opacity: 1,
             });
           }
         }
@@ -338,7 +279,8 @@ const I9Form = () => {
       const page1SignatureIds = ['s1SignatureOfEmployee', 's2SignatureOfEmployer'];
       for (const signatureId of page1SignatureIds) {
         if (coordinatesOfI9.page1[signatureId]) {
-          await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+          const embedded = await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], page1Height);
+          // console.log(`Page 1 signature ${signatureId} embedded:`, embedded);
         }
       }
 
@@ -346,7 +288,6 @@ const I9Form = () => {
         const page3 = pages[2];
         const { height: page3Height } = page3.getSize();
 
-        console.log('Processing Page 3...');
         for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page3)) {
           const input = document.getElementById(fieldId);
           if (!input) continue;
@@ -362,12 +303,10 @@ const I9Form = () => {
               size: 10,
               font: helveticaFont,
               color: rgb(0, 0, 0),
-              opacity: 1,
             });
           }
         }
 
-        console.log('Embedding signatures on Page 3...');
         const page3SignatureIds = [
           's3P1SignatureOfPreparer',
           's3P2SignatureOfPreparer',
@@ -377,7 +316,7 @@ const I9Form = () => {
 
         for (const signatureId of page3SignatureIds) {
           if (coordinatesOfI9.page3[signatureId]) {
-            await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+            await embedSignature(pdfDoc, page3, signatureId, coordinatesOfI9.page3[signatureId], page3Height);
           }
         }
       }
@@ -386,7 +325,6 @@ const I9Form = () => {
         const page4 = pages[3];
         const { height: page4Height } = page4.getSize();
 
-        console.log('Processing Page 4...');
         for (const [fieldId, coords] of Object.entries(coordinatesOfI9.page4)) {
           const input = document.getElementById(fieldId);
           if (!input) continue;
@@ -411,12 +349,10 @@ const I9Form = () => {
               size: 10,
               font: helveticaFont,
               color: rgb(0, 0, 0),
-              opacity: 1,
             });
           }
         }
 
-        console.log('Embedding signatures on Page 4...');
         const page4SignatureIds = [
           's4P1SignatureOfEmployer',
           's4P2SignatureOfEmployer',
@@ -425,27 +361,17 @@ const I9Form = () => {
 
         for (const signatureId of page4SignatureIds) {
           if (coordinatesOfI9.page4[signatureId]) {
-            await embedSignature(pdfDoc, page1, signatureId, coordinatesOfI9.page1[signatureId], pdfHeight, 0.2);
+            await embedSignature(pdfDoc, page4, signatureId, coordinatesOfI9.page4[signatureId], page4Height);
           }
         }
       }
 
-      console.log('PDF generation completed, saving...');
 
-      const pdfBytes = await pdfDoc.save({
-        useObjectStreams: true,
-        addDefaultPage: false,
-        objectsPerTick: 100,
-        updateFieldAppearances: false,
-        compress: true,
-      });
-
+      const pdfBytes = await pdfDoc.save();
       const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
-      console.log('Generated PDF size:', (pdfBlob.size / 1024).toFixed(2), 'KB');
 
-      const compressedForDownload = await compressPdf(pdfBlob);
-      saveAs(compressedForDownload, 'I-9-Filled.pdf');
 
+      saveAs(pdfBlob, 'I-9-Filled.pdf');
       uploadPdfToBackend(pdfBlob);
 
     } catch (error) {
@@ -456,9 +382,91 @@ const I9Form = () => {
     }
   };
 
+  const validateForm = () => {
+    const requiredFields = [
+      { id: 's1LastName', label: 'Last Name' },
+      { id: 's1FirstName', label: 'First Name' },
+      { id: 's1Address', label: 'Address' },
+      { id: 's1UsSSN', label: 'U.S. Social Security Number' },
+      { id: 's1City', label: 'City or Town' },
+      { id: 's1State', label: 'State' },
+      { id: 's1ZipCode', label: 'ZIP Code' },
+      { id: 's1Telephone', label: "Employee's Telephone Number" },
+      { id: 's1Dob', label: 'Date of Birth' },
+      { id: 's1DateToday', label: "Today's Date" },
+    ];
+
+    let isValid = true;
+    let firstErrorField = null;
+
+    requiredFields.forEach((field) => {
+      const input = document.getElementById(field.id);
+      if (input) {
+        if (!input.value.trim()) {
+          isValid = false;
+          input.style.border = '2px solid red';
+          input.style.backgroundColor = '#ffe6e6';
+          if (!firstErrorField) firstErrorField = input;
+        } else {
+          input.style.border = '';
+          input.style.backgroundColor = '';
+        }
+      }
+    });
+
+    const signatureId = 's1SignatureOfEmployee';
+    const signatureCanvas = document.getElementById(signatureId);
+    if (signatureCanvas) {
+      const ctx = signatureCanvas.getContext('2d');
+      const canvasWidth = signatureCanvas.width;
+      const canvasHeight = signatureCanvas.height;
+
+
+      const imageData = ctx.getImageData(0, 0, canvasWidth, canvasHeight);
+      const data = imageData.data;
+      let hasSignature = false;
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 0) {
+          hasSignature = true;
+          break;
+        }
+      }
+
+      const signatureWrapper = signatureCanvas.closest('.signature-wrapper');
+
+      if (!hasSignature) {
+        isValid = false;
+        if (signatureCanvas) {
+          signatureCanvas.style.border = '2px solid red';
+        }
+        if (!firstErrorField) firstErrorField = signatureCanvas;
+      } else {
+        if (signatureCanvas) {
+          signatureCanvas.style.border = '';
+        }
+      }
+    }
+
+    if (!isValid) {
+      toast.error('Please fill in all required fields (highlighted in red).');
+      if (firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstErrorField.focus();
+      }
+    }
+
+    return isValid;
+  };
+
   const validateAndPrint = async () => {
     if (isGenerating) {
       toast.info('PDF generation in progress...');
+      return;
+    }
+
+    // Run validation
+    if (!validateForm()) {
       return;
     }
 
