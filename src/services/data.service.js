@@ -232,6 +232,10 @@ const getSessionStatus = (userId, siteId) => {
   return axios.get(`${API_URL}api/clockInOut/session/${userId}/${siteId}`);
 };
 
+const getChatHistory = (from, to) => {
+  return axios.get(`${API_URL}api/chat/get?from=${from}&to=${to}`);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -292,6 +296,7 @@ const DataService = {
   uploadTimeSheetPdf,
   getTimeSheetFiles,
   getSessionStatus,
+  getChatHistory,
 };
 
 export default DataService;

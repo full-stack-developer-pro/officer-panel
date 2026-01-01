@@ -89,7 +89,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
+        Notification.requestPermission().catch(() => { });
       }
     }
   };
@@ -122,6 +122,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   const fetchSessionStatus = () => {
     if (!userId) return;
+    if (!siteId) return;
     DataService.getSessionStatus(userId, siteId)
       .then((res) => {
         if (res.data.success) {
@@ -154,7 +155,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
     fetchSessionStatus();
   }, []);
@@ -495,16 +496,16 @@ const ClockPopUp = ({ popupClose }) => {
                                   item?.clockInType === 1
                                     ? ShiftIcon
                                     : item?.clockInType === 2
-                                    ? LunchIcon
-                                    : item?.clockInType === 3
-                                    ? BreakIcon
-                                    : undefined
+                                      ? LunchIcon
+                                      : item?.clockInType === 3
+                                        ? BreakIcon
+                                        : undefined
                                 }
                                 className="me-2"
                                 alt="Clock In Type Icon"
                               />
                             )}
-                              {item?.inDateLocal ?
+                            {item?.inDateLocal ?
                               moment
                                 .parseZone(item?.inDateLocal)
                                 .format("MMM D, YYYY, h:mm:ss A") : "-"}
@@ -516,16 +517,16 @@ const ClockPopUp = ({ popupClose }) => {
                                   item?.clockOutType === 1
                                     ? ShiftIcon
                                     : item?.clockOutType === 2
-                                    ? LunchIcon
-                                    : item?.clockOutType === 3
-                                    ? BreakIcon
-                                    : undefined
+                                      ? LunchIcon
+                                      : item?.clockOutType === 3
+                                        ? BreakIcon
+                                        : undefined
                                 }
                                 className="me-2"
                                 alt="Clock Out Type Icon"
                               />
                             )}
-                              {item?.outDateLocal ?
+                            {item?.outDateLocal ?
                               moment
                                 .parseZone(item?.outDateLocal)
                                 .format("MMM D, YYYY, h:mm:ss A") : "In Progress"}

@@ -79,6 +79,12 @@ const Sidebar = () => {
       submenu: [],
     },
     {
+      title: "Chat",
+      icon: EditUser, // Reusing an icon for now, or import a better one if available
+      link: "/dashboard/chat",
+      submenu: [],
+    },
+    {
       title: "View Sites",
       icon: Sites,
       link: "#",
