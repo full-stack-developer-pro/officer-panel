@@ -20,6 +20,7 @@ import io from "socket.io-client";
 import moment from "moment";
 import DataService from "../../services/data.service";
 import "./OfficerChat.css";
+import AuthService from "../../services/auth.service";
 
 const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
 const ADMIN_ID = "66c46fc68451a4160d829af4"; // Correct Admin ID provided by user
@@ -59,9 +60,11 @@ const OfficerChat = () => {
         }
 
         // Socket Connection (Mirrored from AdminChat.js)
+        const token = AuthService.getCurrentUserTokken();
         socketRef.current = io(SOCKET_SERVER_URL, {
             transports: ["websocket", "polling"],
             reconnection: true,
+            query: { token }
         });
 
         socketRef.current.on("connect", () => {
