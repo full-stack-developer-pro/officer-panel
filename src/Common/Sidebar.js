@@ -78,12 +78,12 @@ const Sidebar = () => {
       link: "/dashboard/edit-profile",
       submenu: [],
     },
-    // {
-    //   title: "Chat",
-    //   icon: EditUser, 
-    //   link: "/dashboard/chat",
-    //   submenu: [],
-    // },
+    {
+      title: "Chat",
+      icon: EditUser,
+      link: "/dashboard/chat",
+      submenu: [],
+    },
     {
       title: "View Sites",
       icon: Sites,
