@@ -59,12 +59,9 @@ const OfficerChat = () => {
             console.error("Error reading user from localStorage:", err);
         }
 
-        // Socket Connection (Mirrored from AdminChat.js)
-        const token = AuthService.getCurrentUserTokken();
         socketRef.current = io(SOCKET_SERVER_URL, {
             transports: ["websocket", "polling"],
             reconnection: true,
-            query: { token }
         });
 
         socketRef.current.on("connect", () => {
