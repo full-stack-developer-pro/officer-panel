@@ -15,6 +15,8 @@ import SendIcon from "@mui/icons-material/Send";
 import InsertEmoticonIcon from "@mui/icons-material/InsertEmoticon";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import DescriptionIcon from "@mui/icons-material/Description";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
+import DoneIcon from "@mui/icons-material/Done";
 import EmojiPicker from "emoji-picker-react";
 import io from "socket.io-client";
 import moment from "moment";
@@ -35,10 +37,51 @@ const OfficerChat = () => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
 
     const socketRef = useRef();
     const messagesEndRef = useRef(null);
     const fileInputRef = useRef(null);
+
+    useEffect(() => {
+        if ("Notification" in window) {
+            Notification.requestPermission();
+        }
+    }, []);
+
+    useEffect(() => {
+        const handleFocus = () => {
+            setUnreadCount(0);
+            document.title = "SBG Officer Chat"; // Reset title
+        };
+
+        window.addEventListener("focus", handleFocus);
+        return () => window.removeEventListener("focus", handleFocus);
+    }, []);
+
+    useEffect(() => {
+        if (unreadCount > 0) {
+            document.title = `(${unreadCount}) New Message - SBG Chat`;
+        } else {
+            document.title = "SBG Officer Chat";
+        }
+    }, [unreadCount]);
+
+    const showNotification = (title, body) => {
+        if ("Notification" in window && Notification.permission === "granted" && !document.hasFocus()) {
+            try {
+                const notification = new Notification(title, {
+                    body: body,
+                    icon: "/favicon.ico"
+                });
+                notification.onclick = () => {
+                    window.focus();
+                };
+            } catch (err) {
+                console.error("Error showing notification:", err);
+            }
+        }
+    };
 
     // Initial Setup
     useEffect(() => {
@@ -65,53 +108,99 @@ const OfficerChat = () => {
         });
 
         socketRef.current.on("connect", () => {
-            console.log("🔌 Officer Socket Connected:", socketRef.current.id);
             setSocketConnected(true);
 
             const currentId = user?.id || user?._id;
             if (currentId) {
-                console.log("📤 Officer joining with ID:", currentId);
-                // Updated registration event name as per backend corrections
+                // Updated registration event
                 socketRef.current.emit("officer-chat-join", currentId);
+
+                // Mark any pending messages as read
+                socketRef.current.emit("mark-messages-read", {
+                    fromUserId: ADMIN_ID,
+                    toUserId: currentId
+                });
             }
         });
 
         socketRef.current.on("disconnect", () => {
-            console.log("❌ Officer Socket Disconnected");
             setSocketConnected(false);
         });
 
         // Listen for incoming messages
         socketRef.current.on("receive-admin-message", (payload) => {
-            console.log("📩 Officer RECEIVED admin message (Specific Event):", payload);
             setMessages((prev) => [
                 ...prev,
                 { ...payload, createdAt: payload.createdAt || new Date().toISOString() }
             ]);
+
+            // Trigger notification
+            showNotification("SBG Admin", payload.message || "Sent a message");
+
+            // Update Unread Count if not focused
+            if (!document.hasFocus()) {
+                setUnreadCount(prev => prev + 1);
+            }
+
+            // Mark received message as read
+            if (socketRef.current) {
+                const officerId = user?.id || user?._id;
+                socketRef.current.emit("mark-messages-read", {
+                    fromUserId: ADMIN_ID,
+                    toUserId: officerId
+                });
+            }
         });
 
         // Listen for incoming files
+        // Listen for incoming files
         socketRef.current.on("receive-admin-file", (payload) => {
-            console.log("📩 Officer RECEIVED admin FILE:", payload);
             setMessages((prev) => [
                 ...prev,
                 { ...payload, createdAt: payload.createdAt || new Date().toISOString() }
             ]);
+
+            // Trigger notification
+            showNotification("SBG Admin", "Sent a file");
+
+            // Update Unread Count if not focused
+            if (!document.hasFocus()) {
+                setUnreadCount(prev => prev + 1);
+            }
+
+            // Mark received file as read
+            if (socketRef.current) {
+                const officerId = user?.id || user?._id;
+                socketRef.current.emit("mark-messages-read", {
+                    fromUserId: ADMIN_ID,
+                    toUserId: officerId
+                });
+            }
+        });
+
+        // Listen for message read status
+        socketRef.current.on("messages-read", ({ from, to }) => {
+            setMessages((prev) =>
+                prev.map((msg) => {
+                    const msgToId = msg.to?._id || msg.to;
+                    // Match msg.to (Receiver) with event.to (Receiver)
+                    if (msgToId === to) {
+                        return { ...msg, isRead: true };
+                    }
+                    return msg;
+                })
+            );
         });
 
         // Fallback for generic receive-message
         socketRef.current.on("receive-message", (payload) => {
-            console.log("📩 Officer RECEIVED message (Generic Event):", payload);
             setMessages((prev) => [
                 ...prev,
                 { ...payload, createdAt: payload.createdAt || new Date().toISOString() }
             ]);
         });
 
-        // Catch-all for extreme debugging
-        socketRef.current.onAny((event, ...args) => {
-            console.warn(`📡 [EVENT_DEBUG] Received "${event}":`, args);
-        });
+
 
         // Fetch History
         if (user) {
@@ -131,7 +220,6 @@ const OfficerChat = () => {
     const fetchChatHistory = async (officerId) => {
         setLoadingHistory(true);
         try {
-            console.log("📜 Fetching history for:", officerId, "with Admin:", ADMIN_ID);
             const res = await DataService.getChatHistory(ADMIN_ID, officerId);
             if (res.data) {
                 setMessages(res.data.messages || res.data || []);
@@ -153,8 +241,6 @@ const OfficerChat = () => {
             to: { _id: ADMIN_ID },
             createdAt: new Date().toISOString()
         };
-
-        console.log("📤 Officer sending message to Admin:", payload);
 
         // Emit socket event (Exact name from user screenshot)
         socketRef.current.emit("officer-send-message", {
@@ -377,8 +463,15 @@ const OfficerChat = () => {
                             className={`message-bubble ${isMe ? 'outgoing' : 'incoming'}`}
                         >
                             {renderMessageContent(msg)}
-                            <div className="message-time">
-                                {moment(msg?.createdAt).fromNow()}
+                            <div className="message-meta d-flex justify-content-end align-items-center gap-1" style={{ marginTop: '4px' }}>
+                                <div className="message-time" style={{ fontSize: '10px', color: '#999' }}>
+                                    {moment(msg?.createdAt).fromNow()}
+                                </div>
+                                {isMe && (
+                                    msg.isRead ?
+                                        <DoneAllIcon sx={{ fontSize: 16, color: '#34b7f1' }} /> :
+                                        <DoneAllIcon sx={{ fontSize: 16, color: 'grey' }} />
+                                )}
                             </div>
                         </div>
                     );
