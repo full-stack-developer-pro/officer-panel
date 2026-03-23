@@ -2,8 +2,8 @@ import axios from "axios";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+    ? "https://sbg.ingenioushitech.com/"
+    : "https://sbg.ingenioushitech.com/";
 
 // const register = (username, email, password) => {
 //   return axios.post(API_URL + "api/users/register", {

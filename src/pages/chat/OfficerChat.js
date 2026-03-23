@@ -24,7 +24,7 @@ import DataService from "../../services/data.service";
 import "./OfficerChat.css";
 import AuthService from "../../services/auth.service";
 
-const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
+const SOCKET_SERVER_URL = "https://sbg.ingenioushitech.com/";
 const ADMIN_ID = "66c46fc68451a4160d829af4"; // Correct Admin ID provided by user
 
 const OfficerChat = () => {
