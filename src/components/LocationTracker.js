@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import io from "socket.io-client";
 import DataService from "../services/data.service";
 
-const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
+const SOCKET_SERVER_URL = "https://sbg.ingenioushitech.com/";
 
 const LocationTracker = () => {
     const socketRef = useRef(null);
