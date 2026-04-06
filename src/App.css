@@ -1649,6 +1649,12 @@ span.signedPopCloser i {
     width: 90%;
     max-width: 90%;
   }
+  .inner-Officer-details-sec {
+    padding: 5px 10px !important;
+  }
+  .officer-detail-table {
+    width: 100%;
+  }
   .clock-pop-img img {
     width: 70px;
     height: 70px;
@@ -1730,8 +1736,14 @@ span.signedPopCloser i {
     width: 100%;
   }
   .remove-file-btn {
-    left: 255px;
-    top: 0;
+    left: auto !important;
+    right: 5px !important;
+    top: 5px !important;
+  }
+  .inner-sec-select-files img, .inner-sec-select-files video {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
   }
   .security-guard-logout-div {
     font-size: 14px;

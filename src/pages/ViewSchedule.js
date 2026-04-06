@@ -60,7 +60,7 @@ const ViewSchedule = () => {
           allDay: false,
           resourceId: item._id,
         };
-      })
+      }),
     );
 
     setEvents(formattedEvents);
@@ -249,19 +249,19 @@ const ViewSchedule = () => {
                         "Sunday",
                       ].map((day) => {
                         const dayData = selectedEvent.schedule?.dates?.find(
-                          (d) => d.day === day
+                          (d) => d.day === day,
                         );
                         if (dayData) {
                           return (
                             <td key={day}>
                               <p>
                                 {moment(
-                                  dayData.startDateTime.replace(/Z$/, "")
+                                  dayData.startDateTime.replace(/Z$/, ""),
                                 ).format("h:mm A")}
                               </p>
                               <p>
                                 {moment(
-                                  dayData.endDateTime.replace(/Z$/, "")
+                                  dayData.endDateTime.replace(/Z$/, ""),
                                 ).format("h:mm A")}
                               </p>
                             </td>
@@ -275,7 +275,7 @@ const ViewSchedule = () => {
                             const diff = moment(d.endDateTime).diff(
                               moment(d.startDateTime),
                               "hours",
-                              true
+                              true,
                             );
                             return acc + diff;
                           }, 0)
@@ -318,20 +318,20 @@ const ViewSchedule = () => {
                             d.day === day &&
                             moment(d.startDateTime).isSame(
                               selectedEvent.start,
-                              "day"
-                            )
+                              "day",
+                            ),
                         );
                         if (dayData) {
                           return (
                             <td key={day}>
                               <p>
                                 {moment(
-                                  dayData.startDateTime.replace(/Z$/, "")
+                                  dayData.startDateTime.replace(/Z$/, ""),
                                 ).format("h:mm A")}
                               </p>
                               <p>
                                 {moment(
-                                  dayData.endDateTime.replace(/Z$/, "")
+                                  dayData.endDateTime.replace(/Z$/, ""),
                                 ).format("h:mm A")}
                               </p>
                             </td>

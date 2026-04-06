@@ -28,7 +28,7 @@ axios.interceptors.response.use(
       window.location.href = "/";
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 const getSites = () => {
@@ -157,7 +157,7 @@ const addFieldInspection = (data) => {
 };
 const getForAttendence = (id, lat, long) => {
   return axios.get(
-    `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`
+    `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`,
   );
 };
 const startShift = (data) => {
@@ -209,7 +209,7 @@ const checkLocation = (data) => {
 };
 const getTimeSheet = (startDate, endDate, userId) => {
   return axios.get(
-    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
+    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`,
   );
 };
 const uploadDocument = (id, data) => {
@@ -228,12 +228,20 @@ const getTimeSheetFiles = (userId) => {
   return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
 };
 
+const createHourlyReport = (data) => {
+  return axios.post(API_URL + "api/hourly-report/create", data);
+};
+
 const getSessionStatus = (userId, siteId) => {
   return axios.get(`${API_URL}api/clockInOut/session/${userId}/${siteId}`);
 };
 
 const getChatHistory = (from, to) => {
   return axios.get(`${API_URL}api/chat/get?from=${from}&to=${to}`);
+};
+
+const uploadChatFile = (data) => {
+  return axios.post(API_URL + "api/chat/file-send", data);
 };
 
 const DataService = {
@@ -297,9 +305,8 @@ const DataService = {
   getTimeSheetFiles,
   getSessionStatus,
   getChatHistory,
-  uploadChatFile: (data) => {
-    return axios.post(API_URL + "api/chat/file-send", data);
-  },
+  createHourlyReport,
+  uploadChatFile,
 };
 
 export default DataService;

@@ -88,6 +88,11 @@ const SiteDetails = () => {
       Link: "/maintenance-request",
     },
     {
+      title: "Hourly Report",
+      image: daily,
+      Link: "/hourly-report",
+    },
+    {
       title: "Parking Violation",
       image: Parking,
       Link: "/parking-violation",
