@@ -132,58 +132,14 @@ const EditProfile = () => {
       e.preventDefault();
       setBtnLoading(true);
 
-      if (!firstName?.trim()) {
-        toast.error("First Name is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!lastName?.trim()) {
-        toast.error("Last Name is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!email?.trim()) {
-        toast.error("Email Address is required.");
-        setBtnLoading(false);
-        return;
-      } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+      if (email?.trim() && !/^\S+@\S+\.\S+$/.test(email)) {
         toast.error("Invalid email format.");
         setBtnLoading(false);
         return;
       }
 
-      if (!phoneNumber?.trim()) {
-        toast.error("Phone Number is required.");
-        setBtnLoading(false);
-        return;
-      } else if (!/^\d{10}$/.test(phoneNumber)) {
+      if (phoneNumber?.trim() && !/^\d{10}$/.test(phoneNumber)) {
         toast.error("Phone Number must be 10 digits.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!addressOne?.trim()) {
-        toast.error("Address Line 1 is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!city?.trim()) {
-        toast.error("City is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!addState?.trim()) {
-        toast.error("State is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!postalCode?.trim()) {
-        toast.error("Postal Code is required.");
         setBtnLoading(false);
         return;
       }
@@ -424,7 +380,7 @@ const EditProfile = () => {
                   <div className="mb-4">
                     <TextField
                       sx={{ fontWeight: 800 }}
-                      label="First Name*"
+                      label="First Name"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -438,7 +394,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Last Name*"
+                      label="Last Name"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -451,7 +407,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Email*"
+                      label="Email"
                       variant="outlined"
                       fullWidth
                       type="email"
@@ -464,7 +420,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Phone Number*"
+                      label="Phone Number"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -492,7 +448,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Address1*"
+                      label="Address1"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -518,7 +474,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="City*"
+                      label="City"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -531,7 +487,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="State / Province / Region*"
+                      label="State / Province / Region"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -545,7 +501,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Postal Code*"
+                      label="Postal Code"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -624,7 +580,7 @@ const EditProfile = () => {
 
                       <div style={{ display: "flex", gap: 10 }}>
                         <TextField
-                          label="Document name*"
+                          label="Document name"
                           value={document.documentName}
                           onChange={(e) =>
                             updateDocumentField(
@@ -639,7 +595,7 @@ const EditProfile = () => {
                         />
 
                         <TextField
-                          label="Document number*"
+                          label="Document number"
                           variant="outlined"
                           fullWidth
                           type="number"
@@ -751,7 +707,7 @@ const EditProfile = () => {
                     onChange={(e) => setPermission(e.target.checked)}
                   />
                 }
-                label="Apply Permission for Officer to Access Customer Portal*"
+                label="Apply Permission for Officer to Access Customer Portal"
               />
             </div>
 
@@ -763,7 +719,7 @@ const EditProfile = () => {
                     onChange={(e) => setIsSuper(e.target.checked)}
                   />
                 }
-                label="Is supervisor*"
+                label="Is supervisor"
               />
             </div>
 
