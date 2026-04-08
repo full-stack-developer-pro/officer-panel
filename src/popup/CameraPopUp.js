@@ -30,8 +30,8 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
       const constraints = {
         video: {
           facingMode: "environment",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 4096 },
+          height: { ideal: 2160 },
         },
       };
 
