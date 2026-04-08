@@ -41,7 +41,6 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
-        // Ensure the video plays
         videoRef.current.onloadedmetadata = () => {
           videoRef.current
             .play()
@@ -51,8 +50,6 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
     } catch (err) {
       console.error("Camera access error:", err);
       toast.error(`Error: ${err.message || "Unable to access camera"}`);
-      // Don't close immediately so user can see the error
-      // popupClose(false);
     } finally {
       setLoading(false);
     }

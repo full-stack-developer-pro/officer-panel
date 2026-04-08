@@ -67,6 +67,7 @@ const HourlyReport = () => {
         setFileData([]);
         toast.success("Hourly report submitted successfully!");
         setBtnloading(false);
+        window.scrollTo(0, 0);
       })
       .catch((error) => {
         console.error("Error submitting hourly report:", error);
@@ -76,6 +77,11 @@ const HourlyReport = () => {
         );
         setBtnloading(false);
       });
+  };
+
+  const handleClearAll = () => {
+    setNotes("");
+    setFileData([]);
   };
 
   return (
@@ -229,6 +235,12 @@ const HourlyReport = () => {
                 ) : (
                   "Submit"
                 )}
+              </button>
+              <button
+                className="form-btn-submit pointer"
+                onClick={handleClearAll}
+              >
+                Clear Form
               </button>
             </div>
           </div>
