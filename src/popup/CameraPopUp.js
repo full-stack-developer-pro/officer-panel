@@ -11,7 +11,6 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
   const [locationInfo, setLocationInfo] = useState({
     address: "Fetching address...",
     coords: null,
-    mapUrl: "",
   });
 
   useEffect(() => {
@@ -78,12 +77,10 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
-        const mapUrl = `https://static-maps.yandex.ru/1.x/?ll=${longitude},${latitude}&z=15&l=map&size=250,250`;
 
         setLocationInfo((prev) => ({
           ...prev,
           coords: { latitude, longitude },
-          mapUrl: mapUrl,
         }));
 
         try {
@@ -112,28 +109,6 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
       },
       { enableHighAccuracy: true },
     );
-  };
-
-  const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
-    const words = text.split(" ");
-    let line = "";
-    let lines = 0;
-
-    for (let n = 0; n < words.length; n++) {
-      let testLine = line + words[n] + " ";
-      let metrics = ctx.measureText(testLine);
-      let testWidth = metrics.width;
-      if (testWidth > maxWidth && n > 0) {
-        ctx.fillText(line, x, y);
-        line = words[n] + " ";
-        y += lineHeight;
-        lines++;
-      } else {
-        line = testLine;
-      }
-    }
-    ctx.fillText(line, x, y);
-    return lines;
   };
 
   const takePhoto = async () => {
@@ -169,55 +144,54 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
       ctx.closePath();
       ctx.fill();
 
-      if (locationInfo.mapUrl) {
-        const mapImg = new Image();
-        mapImg.crossOrigin = "anonymous";
-        mapImg.src = locationInfo.mapUrl;
-
-        await new Promise((resolve) => {
-          mapImg.onload = () => {
-            const mapSize = overlayHeight - padding * 2;
-            const mapX = padding;
-            const mapY = overlayY + padding;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(mapX, mapY, mapSize, mapSize, 12);
-            ctx.clip();
-            ctx.drawImage(mapImg, mapX, mapY, mapSize, mapSize);
-            ctx.restore();
-            resolve();
-          };
-          mapImg.onerror = () => resolve();
-        });
-      }
-
-      const textX = overlayHeight + padding;
+      const textX = padding;
       let textY = overlayY + padding + 30;
-      const maxWidth = canvas.width - textX - padding;
+      const maxWidth = canvas.width - padding * 2;
 
       const titleSize = Math.max(24, canvas.width / 40);
       const detailSize = Math.max(16, canvas.width / 65);
       const lineHeight = detailSize * 1.4;
 
+      // 1. Site Name (Title)
       ctx.fillStyle = "#ffffff";
       ctx.font = `bold ${titleSize}px Arial`;
       ctx.fillText(siteName || "Unknown Site", textX, textY);
-      textY += lineHeight + 5;
+      textY += lineHeight + 10;
 
+      // 2. Address (First)
       ctx.font = `${detailSize}px Arial`;
       ctx.fillStyle = "#e0e0e0";
-      textY +=
-        wrapText(
-          ctx,
-          locationInfo.address,
-          textX,
-          textY,
-          maxWidth,
-          lineHeight,
-        ) * lineHeight;
-      textY += 10;
 
+      const drawWrappedText = (text, x, y, maxW, lineH) => {
+        const words = text.split(" ");
+        let line = "";
+        let currentY = y;
+        for (let n = 0; n < words.length; n++) {
+          let testLine = line + words[n] + " ";
+          let metrics = ctx.measureText(testLine);
+          let testWidth = metrics.width;
+          if (testWidth > maxW && n > 0) {
+            ctx.fillText(line, x, currentY);
+            line = words[n] + " ";
+            currentY += lineH;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line, x, currentY);
+        return currentY + lineH;
+      };
+
+      textY = drawWrappedText(
+        locationInfo.address,
+        textX,
+        textY,
+        maxWidth,
+        lineHeight,
+      );
+      textY += 5;
+
+      // 3. Date & Time (Second)
       const now = new Date();
       const dayName = now.toLocaleDateString(undefined, { weekday: "long" });
       const dateStr = now.toLocaleDateString(undefined, {
@@ -227,8 +201,9 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
       });
       const timeStr = now.toLocaleTimeString();
       ctx.fillText(`${dayName}, ${dateStr} ${timeStr}`, textX, textY);
-      textY += lineHeight;
+      textY += lineHeight + 5;
 
+      // 4. Coordinates (Third)
       if (locationInfo.coords) {
         const lat = locationInfo.coords.latitude.toFixed(6);
         const lon = locationInfo.coords.longitude.toFixed(6);
