@@ -251,6 +251,8 @@ const HourlyReport = () => {
         <CameraPopUp
           popupClose={setCameraPopUp}
           onCapture={handleCameraCapture}
+          notes={notes}
+          siteName={storedClientData?.tstN}
         />
       )}
     </>

@@ -1,13 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 
-const CameraPopUp = ({ popupClose, onCapture }) => {
+const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [isCaptured, setIsCaptured] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [stream, setStream] = useState(null);
+  const [locationInfo, setLocationInfo] = useState({
+    address: "Fetching address...",
+    coords: null,
+    mapUrl: "",
+  });
 
   useEffect(() => {
     startCamera();
@@ -24,8 +29,6 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
           "Camera API not supported in this browser/context. Ensure you are using HTTPS.",
         );
       }
-
-      stopCamera();
 
       const constraints = {
         video: {
@@ -47,6 +50,8 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
             .catch((e) => console.error("Video play error:", e));
         };
       }
+
+      fetchMetadata();
     } catch (err) {
       console.error("Camera access error:", err);
       toast.error(`Error: ${err.message || "Unable to access camera"}`);
@@ -61,23 +66,79 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
     }
   };
 
-  const getLocation = () => {
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) {
-        reject("Geolocation not supported");
+  const fetchMetadata = () => {
+    if (!navigator.geolocation) {
+      setLocationInfo((prev) => ({
+        ...prev,
+        address: "Geolocation not supported",
+      }));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const mapUrl = `https://static-maps.yandex.ru/1.x/?ll=${longitude},${latitude}&z=15&l=map&size=250,250`;
+
+        setLocationInfo((prev) => ({
+          ...prev,
+          coords: { latitude, longitude },
+          mapUrl: mapUrl,
+        }));
+
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+          );
+          const data = await response.json();
+          setLocationInfo((prev) => ({
+            ...prev,
+            address: data.display_name || "Address not found",
+          }));
+        } catch (err) {
+          console.error("Address fetch error:", err);
+          setLocationInfo((prev) => ({
+            ...prev,
+            address: "Error fetching address",
+          }));
+        }
+      },
+      (err) => {
+        console.error("Geolocation error:", err);
+        setLocationInfo((prev) => ({
+          ...prev,
+          address: "Location permission denied",
+        }));
+      },
+      { enableHighAccuracy: true },
+    );
+  };
+
+  const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
+    const words = text.split(" ");
+    let line = "";
+    let lines = 0;
+
+    for (let n = 0; n < words.length; n++) {
+      let testLine = line + words[n] + " ";
+      let metrics = ctx.measureText(testLine);
+      let testWidth = metrics.width;
+      if (testWidth > maxWidth && n > 0) {
+        ctx.fillText(line, x, y);
+        line = words[n] + " ";
+        y += lineHeight;
+        lines++;
+      } else {
+        line = testLine;
       }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve(pos.coords),
-        (err) => reject(err),
-        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 },
-      );
-    });
+    }
+    ctx.fillText(line, x, y);
+    return lines;
   };
 
   const takePhoto = async () => {
     setLoading(true);
     try {
-      const coords = await getLocation().catch(() => null);
       const video = videoRef.current;
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
@@ -87,23 +148,94 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
 
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      const now = new Date();
-      const dateStr = now.toLocaleDateString();
-      const timeStr = now.toLocaleTimeString();
-      let locationStr = "Location: Not Available";
-      if (coords) {
-        locationStr = `Lat: ${coords.latitude.toFixed(4)}, Long: ${coords.longitude.toFixed(4)}`;
+      const overlayHeight = canvas.height * 0.28;
+      const overlayY = canvas.height - overlayHeight;
+      const padding = canvas.width * 0.02;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+      ctx.beginPath();
+      const radius = 20;
+      ctx.moveTo(0, overlayY + radius);
+      ctx.quadraticCurveTo(0, overlayY, radius, overlayY);
+      ctx.lineTo(canvas.width - radius, overlayY);
+      ctx.quadraticCurveTo(
+        canvas.width,
+        overlayY,
+        canvas.width,
+        overlayY + radius,
+      );
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+
+      if (locationInfo.mapUrl) {
+        const mapImg = new Image();
+        mapImg.crossOrigin = "anonymous";
+        mapImg.src = locationInfo.mapUrl;
+
+        await new Promise((resolve) => {
+          mapImg.onload = () => {
+            const mapSize = overlayHeight - padding * 2;
+            const mapX = padding;
+            const mapY = overlayY + padding;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(mapX, mapY, mapSize, mapSize, 12);
+            ctx.clip();
+            ctx.drawImage(mapImg, mapX, mapY, mapSize, mapSize);
+            ctx.restore();
+            resolve();
+          };
+          mapImg.onerror = () => resolve();
+        });
       }
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-      ctx.fillRect(0, canvas.height - 80, canvas.width, 80);
+      const textX = overlayHeight + padding;
+      let textY = overlayY + padding + 30;
+      const maxWidth = canvas.width - textX - padding;
 
-      ctx.fillStyle = "white";
-      ctx.font = `${Math.max(16, canvas.width / 40)}px Arial`;
-      ctx.fillText(`${dateStr} ${timeStr}`, 20, canvas.height - 50);
-      ctx.fillText(locationStr, 20, canvas.height - 20);
+      const titleSize = Math.max(24, canvas.width / 40);
+      const detailSize = Math.max(16, canvas.width / 65);
+      const lineHeight = detailSize * 1.4;
 
-      const dataUrl = canvas.toDataURL("image/jpeg");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${titleSize}px Arial`;
+      ctx.fillText(siteName || "Unknown Site", textX, textY);
+      textY += lineHeight + 5;
+
+      ctx.font = `${detailSize}px Arial`;
+      ctx.fillStyle = "#e0e0e0";
+      textY +=
+        wrapText(
+          ctx,
+          locationInfo.address,
+          textX,
+          textY,
+          maxWidth,
+          lineHeight,
+        ) * lineHeight;
+      textY += 10;
+
+      const now = new Date();
+      const dayName = now.toLocaleDateString(undefined, { weekday: "long" });
+      const dateStr = now.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      const timeStr = now.toLocaleTimeString();
+      ctx.fillText(`${dayName}, ${dateStr} ${timeStr}`, textX, textY);
+      textY += lineHeight;
+
+      if (locationInfo.coords) {
+        const lat = locationInfo.coords.latitude.toFixed(6);
+        const lon = locationInfo.coords.longitude.toFixed(6);
+        ctx.fillText(`Latitude: ${lat}, Longitude: ${lon}`, textX, textY);
+      }
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
       setCapturedImage(dataUrl);
       setIsCaptured(true);
       stopCamera();
@@ -142,10 +274,10 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
     <div className="main-popup-sec">
       <div
         className="inner-main-popup-sec"
-        style={{ width: "90%", maxWidth: "600px" }}
+        style={{ width: "95%", maxWidth: "800px" }}
       >
         <div className="top-bar-pop-up">
-          <h6 className="heading-color">Capture Hourly Photo</h6>
+          <h6 className="heading-color">Premium Hourly Capture</h6>
         </div>
         <div className="cross-icon-sec-pop" onClick={() => popupClose(false)}>
           <i className="fas fa-times"></i>
@@ -153,7 +285,7 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
 
         <div
           className="pop-up-content"
-          style={{ padding: "20px", textAlign: "center" }}
+          style={{ padding: "10px", textAlign: "center" }}
         >
           {!isCaptured ? (
             <div
@@ -178,7 +310,7 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
                   onClick={takePhoto}
                   disabled={loading}
                 >
-                  {loading ? "Capturing..." : "Take Photo"}
+                  {loading ? "Processing Metadata..." : "Take Photo"}
                 </button>
               </div>
             </div>
@@ -201,14 +333,14 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
                   className="form-btn-submit pointer"
                   onClick={handleSave}
                 >
-                  Save Photo
+                  Save & Attach
                 </button>
                 <button
                   className="form-btn-submit pointer"
                   style={{ background: "#6c757d" }}
                   onClick={handleRetake}
                 >
-                  Retake
+                  Retake Photo
                 </button>
               </div>
             </div>
