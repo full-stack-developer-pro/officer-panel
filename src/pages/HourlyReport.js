@@ -234,6 +234,13 @@ const HourlyReport = () => {
           </div>
         </div>
       </div>
+
+      {cameraPopUp && (
+        <CameraPopUp
+          popupClose={setCameraPopUp}
+          onCapture={handleCameraCapture}
+        />
+      )}
     </>
   );
 };

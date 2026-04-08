@@ -17,20 +17,44 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
   }, []);
 
   const startCamera = async () => {
+    setLoading(true);
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error(
+          "Camera API not supported in this browser/context. Ensure you are using HTTPS.",
+        );
+      }
+
+      stopCamera();
+
       const constraints = {
-        video: { facingMode: "environment" },
+        video: {
+          facingMode: "environment",
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
       };
+
       const mediaStream =
         await navigator.mediaDevices.getUserMedia(constraints);
       setStream(mediaStream);
+
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        // Ensure the video plays
+        videoRef.current.onloadedmetadata = () => {
+          videoRef.current
+            .play()
+            .catch((e) => console.error("Video play error:", e));
+        };
       }
     } catch (err) {
       console.error("Camera access error:", err);
-      toast.error("Unable to access camera. Please check permissions.");
-      popupClose(false);
+      toast.error(`Error: ${err.message || "Unable to access camera"}`);
+      // Don't close immediately so user can see the error
+      // popupClose(false);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -148,6 +172,7 @@ const CameraPopUp = ({ popupClose, onCapture }) => {
                 ref={videoRef}
                 autoPlay
                 playsInline
+                muted
                 style={{ width: "100%", display: "block" }}
               />
               <div style={{ padding: "15px" }}>
