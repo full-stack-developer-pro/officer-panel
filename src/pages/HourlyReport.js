@@ -1,14 +1,15 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
+import CameraPopUp from "../popup/CameraPopUp";
 
 const HourlyReport = () => {
-  const fileInputRef = useRef(null);
   const [notes, setNotes] = useState("");
   const [fileData, setFileData] = useState([]);
   const [btnloading, setBtnloading] = useState(false);
+  const [cameraPopUp, setCameraPopUp] = useState(false);
 
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
   const storedUserData = JSON.parse(localStorage.getItem("user"));
@@ -18,42 +19,16 @@ const HourlyReport = () => {
   }, []);
 
   const handleButtonClick = () => {
-    fileInputRef.current.click();
-  };
-
-  const onFileChangeCapture = (e) => {
-    const selectedFiles = Array.from(e.target.files);
-
-    const imageFiles = selectedFiles.filter((file) =>
-      file.type.startsWith("image/"),
-    );
-
-    if (imageFiles.length === 0) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const remaining = 5 - fileData.length;
-    if (remaining <= 0) {
+    if (fileData.length >= 5) {
       toast.error("Maximum 5 images allowed.");
       return;
     }
+    setCameraPopUp(true);
+  };
 
-    const filesToAdd = imageFiles.slice(0, remaining);
-    if (imageFiles.length > remaining) {
-      toast.warning(`Only ${remaining} more image(s) can be added.`);
-    }
-
-    filesToAdd.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = (event) => {
-        setFileData((prevData) => [
-          ...prevData,
-          { file, url: event.target.result },
-        ]);
-      };
-      reader.readAsDataURL(file);
-    });
+  const handleCameraCapture = (file, url) => {
+    setFileData((prevData) => [...prevData, { file, url }]);
+    toast.success("Photo captured and watermarked!");
   };
 
   const handleRemove = (index) => {
@@ -101,11 +76,6 @@ const HourlyReport = () => {
         );
         setBtnloading(false);
       });
-  };
-
-  const handleClearAll = () => {
-    setNotes("");
-    setFileData([]);
   };
 
   return (
@@ -164,7 +134,7 @@ const HourlyReport = () => {
         </div>
 
         <div className="Officer-details-bar">
-          <p>Attachments (Images Only - Max 5)</p>
+          <p>Attachments (Camera Only - Max 5)</p>
         </div>
         <div
           className="observation-sec-officer Photos-Videos-sec"
@@ -229,7 +199,7 @@ const HourlyReport = () => {
             disabled={fileData.length >= 5}
             style={{ margin: "0 auto" }}
           >
-            <i className="fas fa-plus-circle"></i> Add Photo
+            <i className="fas fa-camera"></i> Capture Photo
           </button>
           {fileData.length >= 5 && (
             <p
@@ -244,14 +214,6 @@ const HourlyReport = () => {
             </p>
           )}
         </div>
-        <input
-          type="file"
-          ref={fileInputRef}
-          style={{ display: "none" }}
-          accept="image/*"
-          multiple
-          onChangeCapture={onFileChangeCapture}
-        />
 
         <div className="inner-shift-start-sec">
           <div className="left-side-shift-sec main-label-field"></div>
