@@ -3,7 +3,7 @@ import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
-import CameraPopUp from "../popup/CameraPopUp";
+import CameraPopUp from "../components/CameraPopUp";
 
 const HourlyReport = () => {
   const [notes, setNotes] = useState("");

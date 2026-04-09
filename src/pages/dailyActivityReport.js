@@ -1,17 +1,18 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import TopBarMenu from "../Common/topbar";
 import logo from "../images/logo.png";
 import DataService from "../services/data.service";
 import moment from "moment";
 import { toast } from "react-toastify";
+import CameraPopUp from "../components/CameraPopUp";
 
 const DailyActivityReport = () => {
-  const fileInputRef = useRef(null);
   const [observationPop, setObservationPop] = useState(false);
   const [editObserPop, setEditObserPop] = useState(false);
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
-  const [obserVationData, setObserVationData] = useState([]); // Local list of observations
+  const [cameraPopUp, setCameraPopUp] = useState(false);
+  const [obserVationData, setObserVationData] = useState([]);
   const [obserVationTypeData, setObserVationTypeData] = useState([]);
   const [selectedObservationType, setSelectedObservationType] = useState("");
   const [comments, setComments] = useState("");
@@ -35,18 +36,16 @@ const DailyActivityReport = () => {
   }, []);
 
   const handleButtonClick = () => {
-    fileInputRef.current.click();
+    if (fileData.length >= 5) {
+      toast.error("Maximum 5 images allowed.");
+      return;
+    }
+    setCameraPopUp(true);
   };
 
-  const onFileChangeCapture = (e) => {
-    const selectedFiles = Array.from(e.target.files);
-    selectedFiles.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = (event) => {
-        setFileData((prev) => [...prev, { file, url: event.target.result }]);
-      };
-      reader.readAsDataURL(file);
-    });
+  const handleCameraCapture = (file, url) => {
+    setFileData((prevData) => [...prevData, { file, url }]);
+    toast.success("Photo captured and watermarked!");
   };
 
   const handleRemove = (index) => {
@@ -63,7 +62,6 @@ const DailyActivityReport = () => {
       });
   };
 
-  // Add or update local observation
   const handleSaveObservation = () => {
     if (!selectedObservationType || !comments) {
       alert("Please fill all required fields");
@@ -79,7 +77,7 @@ const DailyActivityReport = () => {
 
     if (editingIndex !== null) {
       setObserVationData((prev) =>
-        prev.map((obs, i) => (i === editingIndex ? newObservation : obs))
+        prev.map((obs, i) => (i === editingIndex ? newObservation : obs)),
       );
       setEditingIndex(null);
     } else {
@@ -108,12 +106,6 @@ const DailyActivityReport = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    // if (!shift || !postItems || !officerName || !officerLastName) {
-    //   toast.error("Please fill all required fields");
-    //   setBtnloading(false);
-    //   return;
-    // }
-
     const formData = new FormData();
     formData.append("postShift", shift);
     formData.append("specialInstructions", specialInstructions);
@@ -121,7 +113,7 @@ const DailyActivityReport = () => {
     obserVationData.forEach((item, index) => {
       formData.append(
         `observations[${index}][observationTypeId]`,
-        item.observationTypeId
+        item.observationTypeId,
       );
       formData.append(`observations[${index}][comment]`, item.comments);
     });
@@ -244,7 +236,7 @@ const DailyActivityReport = () => {
                   <div className="left-side-observation-get">
                     <h6>
                       {obserVationTypeData.find(
-                        (t) => t._id === item.observationTypeId
+                        (t) => t._id === item.observationTypeId,
                       )?.typeName || "No Title"}
                     </h6>
                     <h5>
@@ -278,63 +270,89 @@ const DailyActivityReport = () => {
 
         {/* Files Section */}
         <div className="Officer-details-bar">
-          <p>Photos, Videos, Audio</p>
+          <p>Attachments (Camera Only - Max 5)</p>
         </div>
-        <div className="observation-sec-officer Photos-Videos-sec">
-          <button
-            className="common-border pointer m-auto"
-            onClick={handleButtonClick}
-          >
-            <i className="fas fa-plus-circle"></i> Add Photo, <br /> video, or
-            Audio
-          </button>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          style={{ display: "none" }}
-          onChangeCapture={onFileChangeCapture}
-        />
-
-        {fileData.length > 0 && (
-          <div className="selected-file-sec">
-            {fileData.map((data, index) => (
-              <div key={index} className="inner-sec-select-files">
-                {data.file.type.startsWith("image/") && (
-                  <>
-                    <img src={data.url} alt="Selected" />
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                {data.file.type.startsWith("video/") && (
-                  <>
-                    <video controls width="500" src={data.url}></video>
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                {data.file.type.startsWith("audio/") && (
-                  <>
-                    <audio controls>
-                      <source src={data.url} type={data.file.type} />
-                    </audio>
-                    <hr className="under-line-sec" />
-                  </>
-                )}
-                <div className="remove-file-btn">
-                  <button
-                    onClick={() => handleRemove(index)}
-                    className="remove-button common-border"
+        <div
+          className="observation-sec-officer Photos-Videos-sec"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%",
+          }}
+        >
+          {fileData.length > 0 && (
+            <div
+              className="selected-file-sec"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "10px",
+                justifyContent: "center",
+                width: "100%",
+                marginBottom: "15px",
+              }}
+            >
+              {fileData.map((data, index) => (
+                <div
+                  key={index}
+                  className="inner-sec-select-files"
+                  style={{ marginBottom: "0px", position: "relative" }}
+                >
+                  <img
+                    src={data.url}
+                    alt="Selected"
+                    style={{ paddingBottom: "0px" }}
+                  />
+                  <div
+                    className="remove-file-btn"
+                    style={{
+                      position: "absolute",
+                      top: "-10px",
+                      right: "-10px",
+                      left: "auto",
+                      zIndex: "1",
+                    }}
                   >
-                    Remove
-                  </button>
+                    <i
+                      className="fas fa-times-circle"
+                      style={{
+                        color: "red",
+                        fontSize: "25px",
+                        cursor: "pointer",
+                        backgroundColor: "white",
+                        borderRadius: "50%",
+                      }}
+                      onClick={() => handleRemove(index)}
+                    ></i>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+          <button
+            className="common-border pointer"
+            onClick={handleButtonClick}
+            disabled={fileData.length >= 5}
+            style={{ margin: "0 auto" }}
+          >
+            <i className="fas fa-camera"></i> Capture Photo
+          </button>
+          {fileData.length >= 5 && (
+            <p
+              style={{
+                color: "red",
+                marginTop: "5px",
+                fontSize: "12px",
+                textAlign: "center",
+              }}
+            >
+              Maximum 5 images reached.
+            </p>
+          )}
+        </div>
 
-        {/* Officer Info & Notes */}
         <div className="Officer-details-bar">
           <p>Relieving Officer Information</p>
         </div>
@@ -489,6 +507,15 @@ const DailyActivityReport = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {cameraPopUp && (
+        <CameraPopUp
+          popupClose={setCameraPopUp}
+          onCapture={handleCameraCapture}
+          notes={additionalNotes}
+          siteName={storedClientData?.tstN}
+        />
       )}
     </>
   );
