@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
+import axios from "axios";
 
 const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
   const videoRef = useRef(null);
@@ -12,6 +13,7 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
     address: "Fetching address...",
     coords: null,
   });
+  const [isMetadataLoading, setIsMetadataLoading] = useState(false);
 
   useEffect(() => {
     startCamera();
@@ -74,6 +76,7 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
       return;
     }
 
+    setIsMetadataLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -84,13 +87,12 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
         }));
 
         try {
-          const response = await fetch(
+          const response = await axios.get(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
           );
-          const data = await response.json();
           setLocationInfo((prev) => ({
             ...prev,
-            address: data.display_name || "Address not found",
+            address: response.data.display_name || "Address not found",
           }));
         } catch (err) {
           console.error("Address fetch error:", err);
@@ -98,6 +100,8 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
             ...prev,
             address: "Error fetching address",
           }));
+        } finally {
+          setIsMetadataLoading(false);
         }
       },
       (err) => {
@@ -106,6 +110,7 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
           ...prev,
           address: "Location permission denied",
         }));
+        setIsMetadataLoading(false);
       },
       { enableHighAccuracy: true },
     );
@@ -114,6 +119,38 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
   const takePhoto = async () => {
     setLoading(true);
     try {
+      let retries = 0;
+      const maxRetries = 10;
+
+      while (
+        (isMetadataLoading || locationInfo.address === "Fetching address...") &&
+        retries < maxRetries
+      ) {
+        if (retries === 0) {
+          toast.info("Waiting for precise location address...");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        retries++;
+      }
+
+      if (locationInfo.address === "Fetching address...") {
+        toast.error(
+          "Please check your internet/GPS and try again in a moment.",
+        );
+        setLoading(false);
+        return;
+      }
+
+      if (
+        locationInfo.address === "Error fetching address" ||
+        locationInfo.address === "Location permission denied"
+      ) {
+        toast.error(
+          `Cannot capture photo: ${locationInfo.address}. Please ensure GPS is active.`,
+        );
+        setLoading(false);
+        return;
+      }
       const video = videoRef.current;
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
@@ -123,92 +160,145 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
 
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      const overlayHeight = canvas.height * 0.28;
-      const overlayY = canvas.height - overlayHeight;
-      const padding = canvas.width * 0.02;
+      const padding = canvas.width * 0.03;
+      const bottomY = canvas.height - padding;
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-      ctx.beginPath();
-      const radius = 20;
-      ctx.moveTo(0, overlayY + radius);
-      ctx.quadraticCurveTo(0, overlayY, radius, overlayY);
-      ctx.lineTo(canvas.width - radius, overlayY);
-      ctx.quadraticCurveTo(
-        canvas.width,
-        overlayY,
-        canvas.width,
-        overlayY + radius,
-      );
-      ctx.lineTo(canvas.width, canvas.height);
-      ctx.lineTo(0, canvas.height);
-      ctx.closePath();
-      ctx.fill();
-
-      const textX = padding;
-      let textY = overlayY + padding + 30;
-      const maxWidth = canvas.width - padding * 2;
-
-      const titleSize = Math.max(24, canvas.width / 40);
-      const detailSize = Math.max(16, canvas.width / 65);
-      const lineHeight = detailSize * 1.4;
-
-      // 1. Site Name (Title)
       ctx.fillStyle = "#ffffff";
-      ctx.font = `bold ${titleSize}px Arial`;
-      ctx.fillText(siteName || "Unknown Site", textX, textY);
-      textY += lineHeight + 10;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+      ctx.shadowBlur = 10;
 
-      // 2. Address (First)
-      ctx.font = `${detailSize}px Arial`;
-      ctx.fillStyle = "#e0e0e0";
+      const clockSize = Math.max(80, canvas.width / 12);
+      const dateSize = clockSize * 0.35;
+      const addressSize = clockSize * 0.25;
+      const spacing = addressSize * 0.5;
 
-      const drawWrappedText = (text, x, y, maxW, lineH) => {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      const timeStr = `${hours.toString().padStart(2, "0")}:${minutes}`;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+
+      const maxWidthForBackdrop = canvas.width - padding * 2;
+      const addressWords = locationInfo.address.split(" ");
+      let addrLines = 1;
+      let tempL = "";
+      ctx.font = `${addressSize}px Arial`;
+      addressWords.forEach((w) => {
+        let tStr = tempL + w + " ";
+        if (ctx.measureText(tStr).width > maxWidthForBackdrop) {
+          addrLines++;
+          tempL = w + " ";
+        } else {
+          tempL = tStr;
+        }
+      });
+
+      const backdropHeight =
+        padding +
+        (locationInfo.coords ? addressSize + spacing : 0) +
+        addrLines * addressSize * 1.3 +
+        (addressSize * 1.2 + spacing) +
+        clockSize +
+        padding;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(
+        0,
+        canvas.height - backdropHeight,
+        canvas.width,
+        backdropHeight,
+      );
+
+      ctx.fillStyle = "#ffffff";
+      let currentY = canvas.height - padding;
+      ctx.textBaseline = "bottom";
+
+      if (locationInfo.coords) {
+        ctx.font = `500 ${addressSize}px Arial`;
+        const lat = locationInfo.coords.latitude.toFixed(6);
+        const lon = locationInfo.coords.longitude.toFixed(6);
+        ctx.fillText(`Latitude: ${lat}, Longitude: ${lon}`, padding, currentY);
+        currentY -= addressSize + spacing;
+      }
+
+      const drawWrappedTextUpwards = (text, x, y, maxW, lineH) => {
         const words = text.split(" ");
+        let lines = [];
         let line = "";
-        let currentY = y;
         for (let n = 0; n < words.length; n++) {
           let testLine = line + words[n] + " ";
           let metrics = ctx.measureText(testLine);
-          let testWidth = metrics.width;
-          if (testWidth > maxW && n > 0) {
-            ctx.fillText(line, x, currentY);
+          if (metrics.width > maxW && n > 0) {
+            lines.push(line);
             line = words[n] + " ";
-            currentY += lineH;
           } else {
             line = testLine;
           }
         }
-        ctx.fillText(line, x, currentY);
-        return currentY + lineH;
+        lines.push(line);
+
+        let tempY = y;
+        for (let i = lines.length - 1; i >= 0; i--) {
+          ctx.fillText(lines[i], x, tempY);
+          tempY -= lineH;
+        }
+        return tempY;
       };
 
-      textY = drawWrappedText(
+      const maxWidth = canvas.width - padding * 2;
+      currentY = drawWrappedTextUpwards(
         locationInfo.address,
-        textX,
-        textY,
+        padding,
+        currentY,
         maxWidth,
-        lineHeight,
+        addressSize * 1.3,
       );
-      textY += 5;
+      currentY -= spacing;
 
-      // 3. Date & Time (Second)
-      const now = new Date();
-      const dayName = now.toLocaleDateString(undefined, { weekday: "long" });
+      ctx.font = `bold ${addressSize * 1.2}px Arial`;
+      ctx.fillText(siteName || "Unknown Site", padding, currentY);
+      currentY -= addressSize * 1.2 + spacing + 10;
+
+      ctx.font = `bold ${clockSize}px Arial`;
+      const timeMetrics = ctx.measureText(timeStr);
+      ctx.fillText(timeStr, padding, currentY);
+
+      ctx.font = `bold ${dateSize * 0.8}px Arial`;
+      ctx.fillText(
+        ampm,
+        padding + timeMetrics.width + 10,
+        currentY - clockSize * 0.1,
+      );
+
+      const separatorX = padding + timeMetrics.width + dateSize * 2.5;
+      ctx.strokeStyle = "#ffb300";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(separatorX, currentY);
+      ctx.lineTo(separatorX, currentY - clockSize * 0.8);
+      ctx.stroke();
+
+      const dateBlockX = separatorX + 20;
       const dateStr = now.toLocaleDateString(undefined, {
-        day: "numeric",
-        month: "long",
+        month: "short",
+        day: "2-digit",
         year: "numeric",
       });
-      const timeStr = now.toLocaleTimeString();
-      ctx.fillText(`${dayName}, ${dateStr} ${timeStr}`, textX, textY);
-      textY += lineHeight + 5;
+      const dayName = now.toLocaleDateString(undefined, { weekday: "short" });
+      ctx.font = `bold ${dateSize}px Arial`;
+      ctx.fillText(dateStr, dateBlockX, currentY - dateSize - 5);
+      ctx.fillText(dayName, dateBlockX, currentY);
 
-      // 4. Coordinates (Third)
-      if (locationInfo.coords) {
-        const lat = locationInfo.coords.latitude.toFixed(6);
-        const lon = locationInfo.coords.longitude.toFixed(6);
-        ctx.fillText(`Latitude: ${lat}, Longitude: ${lon}`, textX, textY);
-      }
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
       setCapturedImage(dataUrl);
@@ -248,60 +338,116 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
   return (
     <div className="main-popup-sec">
       <div
-        className="inner-main-popup-sec"
-        style={{ width: "95%", maxWidth: "800px" }}
+        style={{
+          width: "90%",
+          height: "95%",
+          maxWidth: "800px",
+          maxHeight: "95vh",
+          display: "flex",
+          flexDirection: "column",
+          position: "relative",
+          backgroundColor: "white",
+          borderRadius: "10px",
+        }}
       >
-        <div className="top-bar-pop-up">
-          <h6 className="heading-color">Premium Hourly Capture</h6>
-        </div>
-        <div className="cross-icon-sec-pop" onClick={() => popupClose(false)}>
+        <div
+          style={{
+            backgroundColor: "red",
+            color: "white",
+            borderRadius: "50%",
+            zIndex: "999",
+            height: "30px",
+            width: "30px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "absolute",
+            top: "15px",
+            right: "15px",
+            cursor: "pointer",
+          }}
+          onClick={() => popupClose(false)}
+        >
           <i className="fas fa-times"></i>
         </div>
 
         <div
-          className="pop-up-content"
-          style={{ padding: "10px", textAlign: "center" }}
+          style={{
+            padding: "10px",
+            textAlign: "center",
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+          }}
         >
           {!isCaptured ? (
-            <div
-              className="video-container"
-              style={{
-                position: "relative",
-                background: "#000",
-                borderRadius: "8px",
-                overflow: "hidden",
-              }}
-            >
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                style={{ width: "100%", display: "block" }}
-              />
-              <div style={{ padding: "15px" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+              <div
+                className="video-container"
+                style={{
+                  position: "relative",
+                  background: "#000",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    background: "black",
+                  }}
+                />
+              </div>
+
+              <div style={{ padding: "10px", flexShrink: 0 }}>
                 <button
                   className="form-btn-submit pointer"
                   onClick={takePhoto}
                   disabled={loading}
                 >
-                  {loading ? "Processing Metadata..." : "Take Photo"}
+                  {loading ? "Processing..." : "Take Photo"}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="preview-container">
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                overflow: "hidden",
+              }}
+            >
               <img
                 src={capturedImage}
                 alt="Captured"
-                style={{ width: "100%", borderRadius: "8px" }}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  borderRadius: "8px",
+                  flex: 1,
+                }}
               />
+
               <div
                 style={{
-                  marginTop: "15px",
+                  marginTop: "10px",
                   display: "flex",
                   gap: "10px",
                   justifyContent: "center",
+                  padding: "5px",
+                  flexShrink: 0,
                 }}
               >
                 <button
@@ -310,9 +456,10 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
                 >
                   Save & Attach
                 </button>
+
                 <button
                   className="form-btn-submit pointer"
-                  style={{ background: "#6c757d" }}
+                  style={{ background: "#6c757d", color: "white" }}
                   onClick={handleRetake}
                 >
                   Retake Photo

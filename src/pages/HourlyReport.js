@@ -39,12 +39,6 @@ const HourlyReport = () => {
     e.preventDefault();
     setBtnloading(true);
 
-    if (!notes.trim()) {
-      toast.error("Notes field is required.");
-      setBtnloading(false);
-      return;
-    }
-
     if (fileData.length === 0) {
       toast.error("At least one image attachment is required.");
       setBtnloading(false);
@@ -224,25 +218,27 @@ const HourlyReport = () => {
         <div className="inner-shift-start-sec">
           <div className="left-side-shift-sec main-label-field"></div>
           <div className="right-side-shift-sec">
-            <div className="bottom-form-btn">
-              <button
-                className="form-btn-submit pointer"
-                onClick={addHourlyReport}
-                disabled={btnloading}
-              >
-                {btnloading ? (
-                  <span className="spinner-border spinner-border-sm"></span>
-                ) : (
-                  "Submit"
-                )}
-              </button>
-              <button
-                className="form-btn-submit pointer"
-                onClick={handleClearAll}
-              >
-                Clear Form
-              </button>
-            </div>
+            {fileData.length > 0 && (
+              <div className="bottom-form-btn">
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={addHourlyReport}
+                  disabled={btnloading}
+                >
+                  {btnloading ? (
+                    <span className="spinner-border spinner-border-sm"></span>
+                  ) : (
+                    "Submit"
+                  )}
+                </button>
+                <button
+                  className="form-btn-submit pointer"
+                  onClick={handleClearAll}
+                >
+                  Clear Form
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
