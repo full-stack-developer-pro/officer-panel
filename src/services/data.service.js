@@ -216,6 +216,10 @@ const uploadDocument = (id, data) => {
   return axios.put(`${API_URL}api/officer/update/${id}`, data);
 };
 
+const uploadAppearance = (data) => {
+  return axios.post(API_URL + "api/officer/upload-photos", data);
+};
+
 const updateTimeSheetEntry = (id, data) => {
   return axios.put(`${API_URL}api/time-sheet/update/${id}`, data);
 };
@@ -307,6 +311,7 @@ const DataService = {
   getChatHistory,
   createHourlyReport,
   uploadChatFile,
+  uploadAppearance,
 };
 
 export default DataService;

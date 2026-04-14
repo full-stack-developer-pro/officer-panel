@@ -34,6 +34,7 @@ import OfficerTimeSheetFiles from "./pages/OfficerTimeSheetFiles";
 import ManualTimeSheet from "./pages/ManualTimeSheet";
 import OfficerChat from "./pages/chat/OfficerChat";
 import HourlyReport from "./pages/HourlyReport";
+import SubmitAppearance from "./pages/SubmitAppearance";
 
 export default function App() {
   return (
@@ -101,6 +102,7 @@ export default function App() {
           <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
           <Route exact path="/field-inspection" element={<FieldInspection />} />
           <Route exact path="/hourly-report" element={<HourlyReport />} />
+          <Route exact path="/submit-appearance" element={<SubmitAppearance />} />
 
         </Route>
       </Routes>

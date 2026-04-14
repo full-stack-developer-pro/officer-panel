@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import DataService from "../services/data.service";
 import ShiftStart from "../images/ShiftStart.png";
 import ShiftEnd from "../images/ShiftEnd.png";
@@ -9,10 +10,12 @@ import ShiftIcon from "../images/IconShift.png";
 import LunchIcon from "../images/IconLunch.png";
 import BreakIcon from "../images/IconBreak.png";
 import BreakEnd from "../images/BreakIn.png";
+import appearance from "../images/submit_appearance_button.png";
 import { toast } from "react-toastify";
 import moment from "moment";
 
 const ClockPopUp = ({ popupClose }) => {
+  const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [btnloading, setBtnloading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -79,7 +82,7 @@ const ClockPopUp = ({ popupClose }) => {
     breakNotifiedRef.current = true;
 
     toast.warning(
-      "You have been on break for more than 10 minutes. Please clock in again."
+      "You have been on break for more than 10 minutes. Please clock in again.",
     );
 
     if ("Notification" in window) {
@@ -89,7 +92,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => { });
+        Notification.requestPermission().catch(() => {});
       }
     }
   };
@@ -155,7 +158,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => { });
+      Notification.requestPermission().catch(() => {});
     }
     fetchSessionStatus();
   }, []);
@@ -172,7 +175,7 @@ const ClockPopUp = ({ popupClose }) => {
               handleStartSubmit(1);
               localStorage.setItem(
                 "attendanceData",
-                JSON.stringify(response?.data?.data?.clientId)
+                JSON.stringify(response?.data?.data?.clientId),
               );
             })
             .catch((error) => {
@@ -189,7 +192,7 @@ const ClockPopUp = ({ popupClose }) => {
         },
         () => {
           toast.error("Error getting location.");
-        }
+        },
       );
     } else {
       toast.error("Geolocation is not supported by this browser.");
@@ -251,10 +254,10 @@ const ClockPopUp = ({ popupClose }) => {
         setLoading(false);
         setBtnloading(false);
         toast.error(
-          "Unable to retrieve location. Please enable location services."
+          "Unable to retrieve location. Please enable location services.",
         );
         console.error("Geolocation error:", error);
-      }
+      },
     );
   };
 
@@ -310,10 +313,10 @@ const ClockPopUp = ({ popupClose }) => {
         setLoading(false);
         setBtnloading(false);
         toast.error(
-          "Unable to retrieve location. Please enable location services."
+          "Unable to retrieve location. Please enable location services.",
         );
         console.error("Geolocation error:", error);
-      }
+      },
     );
   };
 
@@ -351,7 +354,7 @@ const ClockPopUp = ({ popupClose }) => {
       },
       (error) => {
         console.error("Geolocation error:", error);
-      }
+      },
     );
   };
 
@@ -375,9 +378,12 @@ const ClockPopUp = ({ popupClose }) => {
 
     if (shiftEnd) {
       checkUserLocation();
-      const interval = setInterval(() => {
-        checkUserLocation();
-      }, 10 * 60 * 1000);
+      const interval = setInterval(
+        () => {
+          checkUserLocation();
+        },
+        10 * 60 * 1000,
+      );
       locationIntervalRef.current = interval;
     }
 
@@ -465,6 +471,16 @@ const ClockPopUp = ({ popupClose }) => {
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
+              {shiftEnd && (
+                <div
+                  className="appearance-btn-box"
+                  onClick={() => navigate("/submit-appearance")}
+                  style={{ pointerEvents: btnloading ? "none" : "auto" }}
+                >
+                  <i className="fas fa-camera"></i>
+                  <span style={{ color: "white" }}>Submit Appearance</span>
+                </div>
+              )}
             </div>
 
             <div className="w-100 attendence-time-table">
@@ -489,7 +505,9 @@ const ClockPopUp = ({ popupClose }) => {
                       ?.reverse()
                       ?.map((item) => (
                         <tr key={item?.id}>
-                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
+                          <td
+                            style={{ fontSize: "13px", whiteSpace: "nowrap" }}
+                          >
                             {item?.clockInType && (
                               <img
                                 src={
@@ -505,12 +523,15 @@ const ClockPopUp = ({ popupClose }) => {
                                 alt="Clock In Type Icon"
                               />
                             )}
-                            {item?.inDateLocal ?
-                              moment
-                                .parseZone(item?.inDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A") : "-"}
+                            {item?.inDateLocal
+                              ? moment
+                                  .parseZone(item?.inDateLocal)
+                                  .format("MMM D, YYYY, h:mm:ss A")
+                              : "-"}
                           </td>
-                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
+                          <td
+                            style={{ fontSize: "13px", whiteSpace: "nowrap" }}
+                          >
                             {item?.clockOutType && (
                               <img
                                 src={
@@ -526,12 +547,15 @@ const ClockPopUp = ({ popupClose }) => {
                                 alt="Clock Out Type Icon"
                               />
                             )}
-                            {item?.outDateLocal ?
-                              moment
-                                .parseZone(item?.outDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A") : "In Progress"}
+                            {item?.outDateLocal
+                              ? moment
+                                  .parseZone(item?.outDateLocal)
+                                  .format("MMM D, YYYY, h:mm:ss A")
+                              : "In Progress"}
                           </td>
-                          <td style={{ fontSize: "13px", whiteSpace: 'nowrap' }}>
+                          <td
+                            style={{ fontSize: "13px", whiteSpace: "nowrap" }}
+                          >
                             {item?.hoursBetween}
                           </td>
                         </tr>
