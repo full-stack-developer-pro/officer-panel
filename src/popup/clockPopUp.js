@@ -10,7 +10,7 @@ import ShiftIcon from "../images/IconShift.png";
 import LunchIcon from "../images/IconLunch.png";
 import BreakIcon from "../images/IconBreak.png";
 import BreakEnd from "../images/BreakIn.png";
-import appearance from "../images/submit_appearance_button.png";
+import SubmitAppereance from "../images/submitAppereance.png";
 import { toast } from "react-toastify";
 import moment from "moment";
 
@@ -67,7 +67,6 @@ const ClockPopUp = ({ popupClose }) => {
       setLunchEnd(false);
       setBreakEnd(true);
     } else {
-      // Default or end-shift
       setShiftStart(true);
       setShiftEnd(false);
       setLunchStart(false);
@@ -134,11 +133,7 @@ const ClockPopUp = ({ popupClose }) => {
             setSessionToken(sessionToken);
             applyShiftStatus(lastClockType);
 
-            // Handle break monitoring if needed
             if (lastClockType === "start-break") {
-              // We might need breakStartAt from shift data if available,
-              // but the API response example shows 'updatedAt' which might be the start time of the last action.
-              // Let's assume updatedAt is the time.
               const breakStartAt = new Date(shift.updatedAt).getTime();
               setupBreakMonitor(breakStartAt);
             } else {
@@ -472,14 +467,12 @@ const ClockPopUp = ({ popupClose }) => {
                 />
               )}
               {shiftEnd && (
-                <div
-                  className="appearance-btn-box"
+                <img
+                  src={SubmitAppereance}
+                  alt="Submit appereance"
                   onClick={() => navigate("/submit-appearance")}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
-                >
-                  <i className="fas fa-camera"></i>
-                  <span style={{ color: "white" }}>Submit Appearance</span>
-                </div>
+                />
               )}
             </div>
 

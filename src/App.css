@@ -813,29 +813,28 @@ button.date-bar-btn.active {
   margin-right: 10px;
   cursor: pointer;
 }
-.appearance-btn-box {
-  width: 120px;
-  height: 120px;
+/* .appearance-btn-box {
+  width: 70px;
+  height: 70px;
   background-color: #6a1b9a;
-  border-radius: 35px;
+  border-radius: 11px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: white;
   cursor: pointer;
-  padding: 5px;
   text-align: center;
 }
 .appearance-btn-box i {
-  font-size: 40px;
+  font-size: 27px;
   margin-bottom: 5px;
 }
 .appearance-btn-box span {
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1.2;
-}
+} */
 .clock-show-img-btn {
   color: #2e2e2e;
   border: 1px solid #c5c5c5;
