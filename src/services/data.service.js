@@ -248,6 +248,15 @@ const uploadChatFile = (data) => {
   return axios.post(API_URL + "api/chat/file-send", data);
 };
 
+const getWorkOrdersByOrgId = (organizationId) =>
+  axios.get(API_URL + `api/admin/workorder-content/${organizationId}`);
+
+const checkWorkOrderSignature = (workOrderId) =>
+  axios.get(API_URL + `api/officer/sign-workorder?workOrderId=${workOrderId}`);
+
+const submitWorkOrderSignature = (data) =>
+  axios.post(API_URL + "api/officer/sign-workorder", data);
+
 const DataService = {
   getSites,
   getSitesById,
@@ -312,6 +321,9 @@ const DataService = {
   createHourlyReport,
   uploadChatFile,
   uploadAppearance,
+  getWorkOrdersByOrgId,
+  checkWorkOrderSignature,
+  submitWorkOrderSignature,
 };
 
 export default DataService;

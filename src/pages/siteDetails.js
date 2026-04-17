@@ -21,18 +21,51 @@ import VisitorIn from "../images/visitor checkin.png";
 import VisitorOut from "../images/visitor-logout.png";
 import logOut from "../images/logout.png";
 import ClockPopUp from "../popup/clockPopUp";
+import WorkOrderSignatureModal from "../popup/WorkOrderSignatureModal";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
 
 const SiteDetails = () => {
   const [clockPopUp, setClockPopUp] = useState(false);
+  const [pendingWorkOrder, setPendingWorkOrder] = useState(null);
+  const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
   const params = useParams();
-  const userId = localStorage.getItem("userId");
+  const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
     document.title = "Site Details";
     getAllSites(userId);
+    checkForWorkOrders();
   }, [params]);
+
+  const checkForWorkOrders = () => {
+    if (!userId) return;
+
+    DataService.getOfficersById(userId)
+      .then((res) => {
+        const orgId = res.data?.data?.organizationId;
+        console.log(orgId, "orgId");
+        if (orgId) {
+          DataService.getWorkOrdersByOrgId(orgId)
+            .then((woRes) => {
+              console.log(woRes, "woRes");
+              const workOrder = woRes.data?.data || woRes.data;
+              if (workOrder && workOrder._id) {
+                DataService.checkWorkOrderSignature(workOrder._id)
+                  .then((signRes) => {
+                    console.log("Work order already signed by this officer.");
+                  })
+                  .catch((err) => {
+                    setPendingWorkOrder(workOrder);
+                    setShowWorkOrderModal(true);
+                  });
+              }
+            })
+            .catch((err) => console.error("Error fetching work orders:", err));
+        }
+      })
+      .catch((err) => console.error("Error fetching officer profile:", err));
+  };
 
   const getAllSites = () => {
     DataService.getSites(userId)
@@ -58,7 +91,7 @@ const SiteDetails = () => {
         toast.error(
           error.response.data.message ||
             error.message ||
-            "Failed to fetch site details"
+            "Failed to fetch site details",
         );
       });
   };
@@ -164,6 +197,8 @@ const SiteDetails = () => {
   const handleOptionClick = (title) => {
     if (title === "Sign Out") {
       logout();
+    } else if (title === "Clock In / Out") {
+      checkForWorkOrders();
     }
   };
 
@@ -186,7 +221,10 @@ const SiteDetails = () => {
             <>
               <div
                 className="inner-sec-site-details-list"
-                onClick={() => setClockPopUp(true)}
+                onClick={() => {
+                  setClockPopUp(true);
+                  checkForWorkOrders();
+                }}
               >
                 <h3>{detail.title}</h3>
                 <img src={detail.image} alt={`${detail.title} icon`} />
@@ -196,6 +234,12 @@ const SiteDetails = () => {
           )}
         </div>
       ))}
+      {showWorkOrderModal && pendingWorkOrder && (
+        <WorkOrderSignatureModal
+          workOrder={pendingWorkOrder}
+          onClose={() => setShowWorkOrderModal(false)}
+        />
+      )}
     </div>
   );
 };
