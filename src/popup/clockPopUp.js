@@ -91,7 +91,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
+        Notification.requestPermission().catch(() => { });
       }
     }
   };
@@ -153,7 +153,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
     fetchSessionStatus();
   }, []);
@@ -229,7 +229,7 @@ const ClockPopUp = ({ popupClose }) => {
               fetchSessionStatus();
               window.dispatchEvent(new Event("session-change"));
             } else {
-              toast.error(res?.data?.message);
+              toast.error(res?.data?.message + " | Latitude is " + latitude + " | Longitude is " + longitude);
               setBtnloading(false);
             }
           })
@@ -518,8 +518,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.inDateLocal
                               ? moment
-                                  .parseZone(item?.inDateLocal)
-                                  .format("MMM D, YYYY, h:mm:ss A")
+                                .parseZone(item?.inDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </td>
                           <td
@@ -542,8 +542,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.outDateLocal
                               ? moment
-                                  .parseZone(item?.outDateLocal)
-                                  .format("MMM D, YYYY, h:mm:ss A")
+                                .parseZone(item?.outDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")
                               : "In Progress"}
                           </td>
                           <td
