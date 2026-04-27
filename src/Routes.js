@@ -35,16 +35,13 @@ import ManualTimeSheet from "./pages/ManualTimeSheet";
 import OfficerChat from "./pages/chat/OfficerChat";
 import HourlyReport from "./pages/HourlyReport";
 import SubmitAppearance from "./pages/SubmitAppearance";
+import DisciplinaryActionSign from "./pages/DisciplinaryActionSign";
+import DisciplinaryActionOfficerList from "./pages/DisciplinaryActionOfficerList";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* <Route path="/" element={<Loginpage />} /> */}
-        {/* <Route exact path="/Login" element={<Loginpage />} /> */}
-        {/* <Route exact path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/forgot" element={<Forgot />} />
-        <Route path="/reset-password/:token" element={<Resetpassword />} /> */}
         <Route exact path="/" element={<Login />} />
         <Route element={<RestrictedAccess />}>
           <Route exact path="/dashboard" element={<Dashboard />}>
@@ -59,6 +56,8 @@ export default function App() {
             <Route exact path="documents/i-9" element={< I9Form />} />
             <Route exact path="documents/w-4" element={< W4Form />} />
             <Route exact path="documents/employee-record" element={< EmployeeRecord />} />
+            <Route exact path="disciplinary-actions" element={<DisciplinaryActionOfficerList />} />
+            <Route exact path="disciplinary-action/sign/:id" element={<DisciplinaryActionSign />} />
           </Route>
 
           <Route
@@ -103,7 +102,6 @@ export default function App() {
           <Route exact path="/field-inspection" element={<FieldInspection />} />
           <Route exact path="/hourly-report" element={<HourlyReport />} />
           <Route exact path="/submit-appearance" element={<SubmitAppearance />} />
-
         </Route>
       </Routes>
     </BrowserRouter>

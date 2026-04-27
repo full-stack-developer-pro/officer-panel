@@ -257,6 +257,15 @@ const checkWorkOrderSignature = (workOrderId) =>
 const submitWorkOrderSignature = (data) =>
   axios.post(API_URL + "api/officer/sign-workorder", data);
 
+const getDisciplinaryActionsByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/disciplinary-action/getByOfficer/" + officerId);
+
+const getDisciplinaryActionById = (id) =>
+  axios.get(API_URL + "api/disciplinary-action/get/" + id);
+
+const updateDisciplinaryAction = (id, data) =>
+  axios.put(API_URL + "api/disciplinary-action/update/" + id, data);
+
 const DataService = {
   getSites,
   getSitesById,
@@ -324,6 +333,9 @@ const DataService = {
   getWorkOrdersByOrgId,
   checkWorkOrderSignature,
   submitWorkOrderSignature,
+  getDisciplinaryActionsByOfficerId,
+  getDisciplinaryActionById,
+  updateDisciplinaryAction,
 };
 
 export default DataService;
