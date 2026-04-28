@@ -20,15 +20,27 @@ const FCMManager = () => {
         }
       } catch (error) {
         console.error("Error registering FCM token:", error);
-        toast.error(
-          <div onClick={() => registerFCM(true)} style={{ cursor: "pointer" }}>
-            <strong>Notifications Blocked!</strong>
-            <p className="mb-0">
-              Click here to enable notifications for real-time alerts.
-            </p>
-          </div>,
-          { autoClose: false },
-        );
+
+        if (
+          error.code?.includes("permission") ||
+          error.message?.includes("permission") ||
+          error.code?.includes("blocked")
+        ) {
+          console.log("Showing permission-blocked toast");
+          toast.error(
+            <div
+              onClick={() => registerFCM(true)}
+              style={{ cursor: "pointer" }}
+            >
+              <strong>Notifications Disabled</strong>
+              <p className="mb-0">Click here to enable real-time alerts.</p>
+            </div>,
+            {
+              autoClose: false,
+              toastId: "fcm-permission-error",
+            },
+          );
+        }
       }
     }
   };
