@@ -8,12 +8,14 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.min.js";
 import { UserProvider } from "./contexts/UserContext";
 import LocationTracker from "./components/LocationTracker";
+import FCMManager from "./components/FCMManager";
 
 function App() {
   return (
     <>
       <UserProvider>
         <LocationTracker />
+        <FCMManager />
         <ToastContainer />
         <Routes />
       </UserProvider>

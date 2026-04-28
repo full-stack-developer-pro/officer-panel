@@ -266,6 +266,10 @@ const getDisciplinaryActionById = (id) =>
 const updateDisciplinaryAction = (id, data) =>
   axios.put(API_URL + "api/disciplinary-action/update/" + id, data);
 
+const updateFCMToken = (data) => {
+  return axios.post(API_URL + "api/officer/fcm-token", data);
+};
+
 const DataService = {
   getSites,
   getSitesById,
@@ -336,6 +340,7 @@ const DataService = {
   getDisciplinaryActionsByOfficerId,
   getDisciplinaryActionById,
   updateDisciplinaryAction,
+  updateFCMToken,
 };
 
 export default DataService;
