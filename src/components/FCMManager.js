@@ -7,21 +7,33 @@ import { toast } from "react-toastify";
 const FCMManager = () => {
   const { user } = useUser();
 
-  useEffect(() => {
-    const registerFCM = async () => {
-      if (user) {
-        try {
-          const fcmToken = await requestForToken();
-          if (fcmToken) {
-            await DataService.updateFCMToken({ token: fcmToken });
-            console.log("FCM Token registered successfully");
-          }
-        } catch (error) {
-          console.error("Error registering FCM token:", error);
+  const registerFCM = async (isManual = false) => {
+    if (user) {
+      try {
+        const fcmToken = await requestForToken();
+        if (fcmToken) {
+          await DataService.updateFCMToken({ token: fcmToken });
+          console.log("FCM Token registered successfully");
+          if (isManual) toast.success("Notifications enabled!");
+        } else if (isManual) {
+          toast.warn("Notification permission was not granted.");
         }
+      } catch (error) {
+        console.error("Error registering FCM token:", error);
+        toast.error(
+          <div onClick={() => registerFCM(true)} style={{ cursor: "pointer" }}>
+            <strong>Notifications Blocked!</strong>
+            <p className="mb-0">
+              Click here to enable notifications for real-time alerts.
+            </p>
+          </div>,
+          { autoClose: false },
+        );
       }
-    };
+    }
+  };
 
+  useEffect(() => {
     registerFCM();
   }, [user]);
 
@@ -40,6 +52,24 @@ const FCMManager = () => {
       const body = payload?.data?.body || payload?.notification?.body || "";
       const link = payload?.data?.link;
 
+      // Always show toast as it's more reliable
+      toast.info(
+        <div>
+          <strong>{title}</strong>
+          <p className="mb-0">{body}</p>
+        </div>,
+        {
+          onClick: () => {
+            if (link) {
+              window.location.href = link;
+            }
+          },
+          autoClose: 5000,
+          style: { cursor: link ? "pointer" : "default" },
+        },
+      );
+
+      console.log("Notification permission status:", Notification.permission);
       if (Notification.permission === "granted") {
         navigator.serviceWorker.ready.then((registration) => {
           registration.showNotification(title, {
@@ -48,6 +78,8 @@ const FCMManager = () => {
             data: { link: link },
           });
         });
+      } else if (Notification.permission === "default") {
+        console.log("Notification permission is default.");
       }
     });
 
