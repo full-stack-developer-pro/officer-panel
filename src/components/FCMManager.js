@@ -40,21 +40,15 @@ const FCMManager = () => {
       const body = payload?.data?.body || payload?.notification?.body || "";
       const link = payload?.data?.link;
 
-      toast.info(
-        <div>
-          <strong>{title}</strong>
-          <p className="mb-0">{body}</p>
-        </div>,
-        {
-          onClick: () => {
-            if (link) {
-              window.location.href = link;
-            }
-          },
-          autoClose: 5000,
-          style: { cursor: link ? "pointer" : "default" },
-        },
-      );
+      if (Notification.permission === "granted") {
+        navigator.serviceWorker.ready.then((registration) => {
+          registration.showNotification(title, {
+            body: body,
+            icon: "/logo192.png",
+            data: { link: link },
+          });
+        });
+      }
     });
 
     return () => {
