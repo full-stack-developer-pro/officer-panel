@@ -6,6 +6,7 @@ import OfficerPop from "../popup/officerPop";
 import { useNavigate } from "react-router-dom";
 import TextField from "@mui/material/TextField";
 import { useUser } from "../contexts/UserContext";
+import DataService from "../services/data.service";
 
 const Login = () => {
   const [userName, setUserName] = useState("");
@@ -55,9 +56,55 @@ const Login = () => {
 
     AuthService.login(userName, password, updateUser).then(
       () => {
-        // setOfficerPopUp(true);
-        navigate("/dashboard/edit-profile");
-        setLoading(false);
+        const userId = JSON.parse(localStorage.getItem("userId"));
+        if (!userId) {
+          navigate("/dashboard/edit-profile");
+          setLoading(false);
+          return;
+        }
+
+        DataService.getOfficersById(userId)
+          .then((res) => {
+            const officer = res.data?.data;
+            if (officer) {
+              const documents = [
+                {
+                  key: "handbook",
+                  name: "Handbook",
+                  route: "/dashboard/documents/hand-book",
+                },
+                { key: "w4", name: "W-4", route: "/dashboard/documents/w-4" },
+                { key: "i9", name: "I-9", route: "/dashboard/documents/i-9" },
+                {
+                  key: "employeeRecord",
+                  name: "Employee Record",
+                  route: "/dashboard/documents/employee-record",
+                },
+              ];
+
+              const missingDoc = documents.find(
+                (doc) => !officer[doc.key] || officer[doc.key] === null,
+              );
+
+              if (missingDoc) {
+                toast.error(
+                  `You haven't signed the document ${missingDoc.name}`,
+                );
+                navigate(missingDoc.route);
+              } else {
+                navigate("/dashboard/edit-profile");
+              }
+            } else {
+              navigate("/dashboard/edit-profile");
+            }
+          })
+          .catch((err) => {
+            console.error("Error fetching officer details:", err);
+            navigate("/dashboard/edit-profile");
+          })
+          .finally(() => {
+            setLoading(false);
+          });
       },
       (error) => {
         const resMessage =
@@ -68,7 +115,7 @@ const Login = () => {
           error.toString();
         toast.error(resMessage);
         setLoading(false);
-      }
+      },
     );
   };
 
