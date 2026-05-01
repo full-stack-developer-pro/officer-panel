@@ -7,7 +7,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
-import { Button, TextField } from "@mui/material";
+import { Button, TextField, Checkbox, FormControlLabel } from "@mui/material";
 import TimeSheetPDF from "../Common/TimeSheetPdf";
 import { Modal } from "react-bootstrap";
 import SignatureCanvas from "react-signature-canvas";
@@ -24,6 +24,7 @@ const ViewTimeSheet = () => {
   const [signature, setSignature] = useState(null);
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const sigCanvas = useRef({});
+  const [isAgreed, setIsAgreed] = useState(false);
 
   // Edit State
   const [showEditModal, setShowEditModal] = useState(false);
@@ -95,6 +96,7 @@ const ViewTimeSheet = () => {
     // Using toDataURL() directly to avoid trim_canvas dependency issues
     setSignature(sigCanvas.current.toDataURL("image/png"));
     setShowSignatureModal(false);
+    setIsAgreed(false);
   };
 
   // Edit Handlers
@@ -312,7 +314,10 @@ const ViewTimeSheet = () => {
       </Modal>
       <Modal
         show={showSignatureModal}
-        onHide={() => setShowSignatureModal(false)}
+        onHide={() => {
+          setShowSignatureModal(false);
+          setIsAgreed(false);
+        }}
         centered
         dialogClassName="signature-modal"
       >
@@ -338,12 +343,29 @@ const ViewTimeSheet = () => {
               ref={sigCanvas}
             />
           </div>
+          <div className="mt-3">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={isAgreed}
+                  onChange={(e) => setIsAgreed(e.target.checked)}
+                  color="primary"
+                />
+              }
+              label="I agree that my working hours are correct."
+            />
+          </div>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outlined" sx={{ mr: 2 }} color="error" onClick={clearSignature}>
             Clear
           </Button>
-          <Button variant="contained" color="primary" onClick={saveSignature}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={saveSignature}
+            disabled={!isAgreed}
+          >
             Save Signature
           </Button>
         </Modal.Footer>

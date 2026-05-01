@@ -22,9 +22,8 @@ const TimeSheetPDF = forwardRef(
 
     const getPdfOptions = (element) => ({
       margin: [10, 10, 10, 10],
-      filename: `SBG-Officer-Timesheet-${
-        officerData?.firstName || "Unknown"
-      }.pdf`,
+      filename: `SBG-Officer-Timesheet-${officerData?.firstName || "Unknown"
+        }.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -180,7 +179,6 @@ const TimeSheetPDF = forwardRef(
                   <th>Time Off Duty</th>
                   <th>Total Hours</th>
                   <th>Signature</th>
-                  <th className="no-print">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -235,15 +233,6 @@ const TimeSheetPDF = forwardRef(
                       ) : (
                         <span>—</span>
                       )}
-                    </td>
-                    <td className="text-center no-print">
-                      <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => onEdit && onEdit(row)}
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
                     </td>
                   </tr>
                 ))}
