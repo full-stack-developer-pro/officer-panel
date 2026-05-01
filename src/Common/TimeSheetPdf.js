@@ -87,7 +87,7 @@ const TimeSheetPDF = forwardRef(
     // Calculate total hours and minutes
     const calculateTotalDuration = () => {
       let totalMinutes = 0;
-      timesheetData.forEach((row) => {
+      timesheetData?.forEach((row) => {
         if (row.startDateTime && row.endDateTime) {
           const start = dayjs(row.startDateTime);
           const end = dayjs(row.endDateTime);
