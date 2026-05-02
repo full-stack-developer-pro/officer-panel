@@ -93,6 +93,7 @@ const Login = () => {
                 navigate(missingDoc.route);
                 return;
               }
+              
 
               // Check for unsigned disciplinary actions
               DataService.getDisciplinaryActionsByOfficerId(userId)
