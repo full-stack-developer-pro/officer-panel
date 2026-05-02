@@ -91,9 +91,29 @@ const Login = () => {
                   `You haven't signed the document ${missingDoc.name}`,
                 );
                 navigate(missingDoc.route);
-              } else {
-                navigate("/dashboard/edit-profile");
+                return;
               }
+
+              // Check for unsigned disciplinary actions
+              DataService.getDisciplinaryActionsByOfficerId(userId)
+                .then((daRes) => {
+                  const disciplinaryActions = daRes.data?.data || [];
+                  const unsignedAction = disciplinaryActions.find(
+                    (action) => !action.employeeSignature?.name,
+                  );
+
+                  if (unsignedAction) {
+                    toast.error(
+                      "You have not signed a disciplinary action. Please sign that first.",
+                    );
+                    navigate("/dashboard/disciplinary-actions");
+                  } else {
+                    navigate("/dashboard/edit-profile");
+                  }
+                })
+                .catch(() => {
+                  navigate("/dashboard/edit-profile");
+                });
             } else {
               navigate("/dashboard/edit-profile");
             }
