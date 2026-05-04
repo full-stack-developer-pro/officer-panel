@@ -378,7 +378,7 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            overflow: "hidden",
+            overflowY: "auto",
           }}
         >
           {!isCaptured ? (
@@ -425,7 +425,7 @@ const CameraPopUp = ({ popupClose, onCapture, notes, siteName }) => {
                 display: "flex",
                 flexDirection: "column",
                 flex: 1,
-                overflow: "hidden",
+                overflowY: "auto",
               }}
             >
               <img
