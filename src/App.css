@@ -1023,9 +1023,13 @@ span.signedPopCloser i {
   border-radius: 5px;
   height: 80px;
 }
+.sign-doc-signature-div canvas {
+  touch-action: none;
+}
 .sign-doc-btn-div {
   margin-top: 10px;
   display: flex;
+  padding: 20px;
   align-items: center;
   justify-content: center;
 }
@@ -1556,6 +1560,18 @@ span.signedPopCloser i {
   }
   .sign-doc-bottem {
     flex-direction: column;
+    gap: 15px;
+  }
+  .sign-doc-btn {
+    width: 90%;
+    margin: 20px auto 20px auto;
+  }
+  .signature-outer-div {
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .sign-doc-signature-div {
+    width: fit-content;
   }
   .timeSheetOuterSec {
     height: fit-content;

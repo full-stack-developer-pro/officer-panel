@@ -9,6 +9,9 @@ import Dataservice from "../services/data.service";
 import ReplayIcon from "@mui/icons-material/Replay";
 import fontkit from "@pdf-lib/fontkit";
 import { useUser } from "../contexts/UserContext";
+import * as pdfjsLib from "pdfjs-dist";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
 const Handbook = ({ onSignComplete }) => {
     const userId = JSON.parse(localStorage.getItem('userId'));
@@ -19,8 +22,9 @@ const Handbook = ({ onSignComplete }) => {
     const [policyCheckbox, setPolicyCheckbox] = useState(false);
     const [documentFile, setDocumentFile] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
+    const [pdfPageImages, setPdfPageImages] = useState([]);
     const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
+    const [pdfLoading, setPdfLoading] = useState(true);
 
     const fullName = (user?.firstName || "") + " " + (user?.lastName || "");
 
@@ -36,11 +40,28 @@ const Handbook = ({ onSignComplete }) => {
                 const prefilledBytes = await prefillUserDetails(pdfBytes);
                 setPrefilledPdfBytes(prefilledBytes);
 
-                const blob = new Blob([prefilledBytes], { type: "application/pdf" });
-                setPdfPreviewUrl(URL.createObjectURL(blob));
+                // Render PDF pages to images for mobile compatibility
+                const uint8 = new Uint8Array(prefilledBytes);
+                const loadingTask = pdfjsLib.getDocument({ data: uint8 });
+                const pdf = await loadingTask.promise;
+                const pages = [];
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const scale = 1.5;
+                    const viewport = page.getViewport({ scale });
+                    const canvas = document.createElement("canvas");
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    const ctx = canvas.getContext("2d");
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    pages.push(canvas.toDataURL("image/jpeg", 0.85));
+                }
+                setPdfPageImages(pages);
             } catch (error) {
                 console.error("Error loading PDF:", error);
                 toast.error("Failed to load document template");
+            } finally {
+                setPdfLoading(false);
             }
         };
 
@@ -239,14 +260,24 @@ const Handbook = ({ onSignComplete }) => {
 
     return (
         <div className="handbook-component">
-            <div className="doc-sign-preview-div">
-                <iframe
-                    src={`${pdfPreviewUrl}#&navpanes=0&scrollbar=0`}
-                    width="100%"
-                    height="600px"
-                    style={{ border: "none" }}
-                    title="pdf"
-                ></iframe>
+            <div className="doc-sign-preview-div" style={{ maxHeight: "600px", overflowY: "auto", border: "1px solid #ccc", borderRadius: "4px" }}>
+                {pdfLoading ? (
+                    <div style={{ textAlign: "center", padding: "40px" }}>
+                        <div className="spinner-border" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                        <p style={{ marginTop: "10px" }}>Loading document...</p>
+                    </div>
+                ) : (
+                    pdfPageImages.map((imgSrc, index) => (
+                        <img
+                            key={index}
+                            src={imgSrc}
+                            alt={`Page ${index + 1}`}
+                            style={{ width: "100%", display: "block", borderBottom: index < pdfPageImages.length - 1 ? "2px solid #ccc" : "none" }}
+                        />
+                    ))
+                )}
             </div>
 
             <form onSubmit={handleDocSubmit}>
@@ -283,6 +314,7 @@ const Handbook = ({ onSignComplete }) => {
                                 canvasProps={{
                                     width: 250,
                                     height: 78,
+                                    style: { touchAction: 'none' }
                                 }}
                                 ref={parentAutoGraphRef}
                                 onEnd={handleParentAutographEnd}

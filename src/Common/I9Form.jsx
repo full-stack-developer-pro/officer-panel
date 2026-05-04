@@ -81,8 +81,14 @@ const I9Form = () => {
       canvas.addEventListener('mouseup', stopDrawing);
       canvas.addEventListener('mouseout', stopDrawing);
 
-      canvas.addEventListener('touchstart', startDrawing);
-      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.cancelable) e.preventDefault();
+        startDrawing(e);
+      });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.cancelable) e.preventDefault();
+        draw(e);
+      });
       canvas.addEventListener('touchend', stopDrawing);
 
       const clearBtn = canvas.parentElement?.querySelector('.clear-signature');

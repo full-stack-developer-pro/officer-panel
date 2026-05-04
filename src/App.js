@@ -16,7 +16,7 @@ function App() {
       <UserProvider>
         <LocationTracker />
         <FCMManager />
-        <ToastContainer position="bottom-right" />
+        <ToastContainer position="top-right" />
         <Routes />
       </UserProvider>
     </>

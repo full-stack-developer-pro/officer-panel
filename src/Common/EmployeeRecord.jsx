@@ -16,7 +16,6 @@ const EmployeeRecord = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [originalPdf, setOriginalPdf] = useState(null);
 
-
   useEffect(() => {
     loadOriginalPdf();
   }, []);
@@ -592,9 +591,9 @@ input, textarea { outline: none; }
 .preTable td, .preTable th { border: 1px solid black; padding: 4px; background-color: #fff; font-size: 11px; }
 .preTableTwo { width: 100%; border-collapse: collapse; }
 .preTableTwo td, .preTableTwo th { border: 1px solid black; padding: 4px; background-color: #fff; font-size: 12px; }
-@media screen and (max-width: 767px) { a { word-break: break-all; } .pageSec { width: 100%; min-height: 1123px; height: fit-content; border: 1px solid black; margin-bottom: 20px; padding: 80px 20px; position: relative; background: #fff; overflow: scroll; } .pageHead { position: absolute; top: 30px; left: 12%; font-size: 22px; font-weight: 600; } }
+@media screen and (max-width: 767px) { a { word-break: break-all; } .pageSec { width: 794px; min-height: 1123px; height: fit-content; border: 1px solid black; margin: 0px auto 20px auto; padding: 80px 50px; position: relative; background: #fff; zoom: calc(100vw / 820); } .pageHead { font-size: 32px; font-weight: 600; text-align: center; } }
 .signature-wrapper { display: inline-block; position: relative; margin-bottom: 10px; }
-.signature-pad { border: 1px solid #000; background: #fff; cursor: url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16, auto; }
+.signature-pad { border: 1px solid #000; background: #fff; cursor: url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16, auto; touch-action: none; }
 .clear-signature { position: absolute; top: -5px; right: -5px; font-size: 10px; outline: none; border: none; color: #fff; background: rgb(194, 61, 38); }
 .signature-label { margin-top: 5px; font-weight: bold; }
 @media print { body { margin: 0; } .no-print, .Rtag { display: none; } .pageSec { width: 794px; min-height: fit-content; height: fit-content; border: none; margin-bottom: 20px; padding: 80px 50px; position: relative; background: #fff; } .pageFoot { display: none; } .btn-primary { display: none; } .clear-signature { display: none; } }
