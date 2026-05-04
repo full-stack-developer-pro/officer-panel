@@ -37,6 +37,7 @@ import HourlyReport from "./pages/HourlyReport";
 import SubmitAppearance from "./pages/SubmitAppearance";
 import DisciplinaryActionSign from "./pages/DisciplinaryActionSign";
 import DisciplinaryActionOfficerList from "./pages/DisciplinaryActionOfficerList";
+import Availability from "./pages/Availability";
 
 export default function App() {
   return (
@@ -58,6 +59,7 @@ export default function App() {
             <Route exact path="documents/employee-record" element={< EmployeeRecord />} />
             <Route exact path="disciplinary-actions" element={<DisciplinaryActionOfficerList />} />
             <Route exact path="disciplinary-action/sign/:id" element={<DisciplinaryActionSign />} />
+            <Route exact path="availability" element={<Availability />} />
           </Route>
 
           <Route

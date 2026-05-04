@@ -143,6 +143,12 @@ const Sidebar = () => {
       link: "/dashboard/disciplinary-actions",
       submenu: [],
     },
+    {
+      title: "Availability",
+      icon: TimeIcon,
+      link: "/dashboard/availability",
+      submenu: [],
+    },
   ];
 
   const handleToggle = (menuName) => {
