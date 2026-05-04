@@ -73,13 +73,13 @@ const Login = () => {
                   name: "Handbook",
                   route: "/dashboard/documents/hand-book",
                 },
-                { key: "w4", name: "W-4", route: "/dashboard/documents/w-4" },
-                { key: "i9", name: "I-9", route: "/dashboard/documents/i-9" },
-                {
-                  key: "employeeRecord",
-                  name: "Employee Record",
-                  route: "/dashboard/documents/employee-record",
-                },
+                // { key: "w4", name: "W-4", route: "/dashboard/documents/w-4" },
+                // { key: "i9", name: "I-9", route: "/dashboard/documents/i-9" },
+                // {
+                //   key: "employeeRecord",
+                //   name: "Employee Record",
+                //   route: "/dashboard/documents/employee-record",
+                // },
               ];
 
               const missingDoc = documents.find(
@@ -93,9 +93,7 @@ const Login = () => {
                 navigate(missingDoc.route);
                 return;
               }
-              
 
-              // Check for unsigned disciplinary actions
               DataService.getDisciplinaryActionsByOfficerId(userId)
                 .then((daRes) => {
                   const disciplinaryActions = daRes.data?.data || [];
