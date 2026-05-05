@@ -7,6 +7,11 @@ import TimeIcon from "../images/time.svg";
 import Sites from "../images/sites.svg";
 import { useNavigate } from "react-router-dom";
 import TimeSheet from "../images/time-sheet.svg";
+import ChatIcon from "../images/chat.svg";
+import Disciplinary from "../images/disciplinaryAction.svg";
+import Availability from "../images/availability.svg";
+import Documents from "../images/documents.svg";
+import Schedules from "../images/schedules.svg";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -79,8 +84,14 @@ const Sidebar = () => {
       submenu: [],
     },
     {
+      title: "Availability",
+      icon: Availability,
+      link: "/dashboard/availability",
+      submenu: [],
+    },
+    {
       title: "Chat",
-      icon: EditUser,
+      icon: ChatIcon,
       link: "/dashboard/chat",
       submenu: [],
     },
@@ -92,7 +103,7 @@ const Sidebar = () => {
     },
     {
       title: "View Schedule",
-      icon: TimeIcon,
+      icon: Schedules,
       link: "/dashboard/view-schedule",
       submenu: [],
     },
@@ -116,7 +127,7 @@ const Sidebar = () => {
     },
     {
       title: "Documents",
-      icon: TimeIcon,
+      icon: Documents,
       link: "#",
       submenu: [
         {
@@ -139,14 +150,8 @@ const Sidebar = () => {
     },
     {
       title: "Disciplinary Actions",
-      icon: TimeSheet,
+      icon: Disciplinary,
       link: "/dashboard/disciplinary-actions",
-      submenu: [],
-    },
-    {
-      title: "Availability",
-      icon: TimeIcon,
-      link: "/dashboard/availability",
       submenu: [],
     },
   ];
@@ -222,10 +227,11 @@ const Sidebar = () => {
               {item?.submenu?.length > 0 && (
                 <span className="down_arrow">
                   <i
-                    className={`fas ${openMenus.includes(item.title)
-                      ? "fa-chevron-down"
-                      : "fa-chevron-right"
-                      }`}
+                    className={`fas ${
+                      openMenus.includes(item.title)
+                        ? "fa-chevron-down"
+                        : "fa-chevron-right"
+                    }`}
                   />
                 </span>
               )}
@@ -233,8 +239,9 @@ const Sidebar = () => {
 
             {item?.submenu?.length > 0 && (
               <div
-                className={`submenuSec ${openMenus.includes(item.title) ? "open" : ""
-                  }`}
+                className={`submenuSec ${
+                  openMenus.includes(item.title) ? "open" : ""
+                }`}
               >
                 {item.submenu.map((sub, subIndex) => (
                   <div
@@ -250,18 +257,20 @@ const Sidebar = () => {
                           <span>{sub.title}</span>
                           <span className="down_arrow">
                             <i
-                              className={`fas ${openInnerMenus.includes(sub.title)
-                                ? "fa-chevron-down"
-                                : "fa-chevron-right"
-                                }`}
+                              className={`fas ${
+                                openInnerMenus.includes(sub.title)
+                                  ? "fa-chevron-down"
+                                  : "fa-chevron-right"
+                              }`}
                             />
                           </span>
                         </div>
 
                         {sub.submenu && (
                           <ul
-                            className={`innerSubmenuSec ${openInnerMenus.includes(sub.title) ? "open" : ""
-                              }`}
+                            className={`innerSubmenuSec ${
+                              openInnerMenus.includes(sub.title) ? "open" : ""
+                            }`}
                           >
                             {sub.submenu.map((inner, innerIndex) => (
                               <li
