@@ -89,7 +89,7 @@
 }
 .tableScroller {
   max-width: 100%;
-  overflow-y: scroll;
+  overflow-x: auto;
 }
 .tData {
   color: #535353;
@@ -934,6 +934,157 @@ button.date-bar-btn.active {
   width: 100%;
   background-color: #f4faff;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+@media screen and (max-width: 991px) {
+  .site-details-outer {
+    padding: 10px;
+    gap: 0;
+  }
+
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    transform: translateX(0);
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+    backdrop-filter: blur(2px);
+  }
+
+  .mobile-sidebar-close {
+    display: block !important;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 24px;
+    color: #333;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .sidebar-container.collapsed {
+    display: block; /* Overriding desktop display:none */
+    transform: translateX(-100%);
+  }
+
+  .dashboard-outlet-div {
+    width: 100%;
+  }
+
+  .site-details-header {
+    padding: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .bread-crumb-div {
+    font-size: 16px;
+  }
+
+  .munu-icon {
+    font-size: 24px;
+  }
+
+  .security-guard-logout-div {
+    padding-right: 5px;
+  }
+
+  .security-guard-logout-div img {
+    height: 30px;
+  }
+
+  /* Page specific adjustments */
+  .p-4 {
+    padding: 10px !important;
+  }
+
+  .card {
+    padding: 15px !important;
+  }
+
+  /* TimePicker Row adjustments */
+  .row.align-items-center.p-3 {
+    padding: 10px !important;
+    gap: 10px;
+  }
+
+  .row.align-items-center.p-3 > div {
+    margin-bottom: 5px;
+  }
+
+  .row.align-items-center.p-3 > div:last-child {
+    margin-bottom: 0;
+  }
+
+  .col-md-2,
+  .col-md-5 {
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .col-md-2 {
+    font-size: 14px !important;
+    text-align: left;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .site-details-header {
+    display: grid !important;
+    grid-template-columns: auto 1fr auto !important;
+    grid-template-areas: 
+      "menu spacer profile"
+      "button button button" !important;
+    padding: 10px !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  .munu-icon {
+    grid-area: menu !important;
+    display: block !important;
+  }
+
+  .security-guard-logout-div {
+    grid-area: profile !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    width: fit-content !important;
+  }
+
+  .security-guard-logout-div div {
+    max-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-details-header .sign-doc-btn {
+    grid-area: button !important;
+    width: 100% !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    height: 35px !important;
+  }
 }
 .site-details-header {
   width: 100%;
@@ -1104,29 +1255,6 @@ span.signedPopCloser i {
 }
 .security-guard-logout-div img {
   height: 40px;
-}
-.logout-popup {
-  position: absolute;
-  top: 80px;
-  right: 60px;
-  width: 320px;
-  padding: 10px;
-  background: #fff;
-  border: 1px solid #dfdfdf;
-  border-radius: 10px;
-  box-shadow: 5px 5px 15px #7a797980;
-  z-index: 999;
-}
-.logout-upper-sec {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-  display: flex;
-  gap: 8px;
-}
-.logout-popup-img-div {
-  border: 1px solid rgb(231, 226, 226);
-  padding: 3px;
 }
 .sidebar-main-link {
   display: flex;
@@ -1329,6 +1457,9 @@ span.signedPopCloser i {
 }
 .main_sidebar_menu .active span .outerLink-inner .icon img {
   color: white;
+}
+.mobile-sidebar-close {
+  display: none;
 }
 .signature-outer-div {
   display: flex;
@@ -1629,21 +1760,15 @@ span.signedPopCloser i {
     height: 30px;
   }
   .site-details-header {
-    justify-content: center;
+    justify-content: space-between;
   }
   .munu-icon {
-    display: none;
+    display: block;
   }
   .site-details-header .d-flex .security-guard-logout-div {
     position: relative;
     overflow: visible;
     margin-left: 0 !important;
-  }
-  .logout-popup {
-    top: 40px;
-    z-index: 999;
-    left: -170px;
-    width: 260px;
   }
   .middle-sec-home {
     overflow-x: scroll;

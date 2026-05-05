@@ -13,7 +13,7 @@ import Availability from "../images/availability.svg";
 import Documents from "../images/documents.svg";
 import Schedules from "../images/schedules.svg";
 
-const Sidebar = () => {
+const Sidebar = ({ setSidebarOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const userId = JSON.parse(localStorage.getItem("userId"));
@@ -21,6 +21,12 @@ const Sidebar = () => {
   const [siteSubLinks, setSiteSubLinks] = useState([]);
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
+
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth <= 991) {
+      setSidebarOpen(false);
+    }
+  };
 
   useEffect(() => {
     getAllSites();
@@ -198,7 +204,11 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="site-deatils-sidebar-div">
+    <div className="site-deatils-sidebar-div position-relative">
+      <i 
+        className="fas fa-times mobile-sidebar-close" 
+        onClick={closeSidebarOnMobile}
+      ></i>
       <div className="logo-sec-site-page">
         <img src={logo} alt="Logo" />
       </div>
@@ -214,6 +224,7 @@ const Sidebar = () => {
                   handleToggle(item.title);
                 } else if (item.link !== "#") {
                   navigate(item.link);
+                  closeSidebarOnMobile();
                 }
               }}
             >
@@ -247,6 +258,7 @@ const Sidebar = () => {
                   <div
                     key={subIndex}
                     className={`${isSubmenuActive(sub) ? "activeInner" : ""}`}
+                    onClick={closeSidebarOnMobile}
                   >
                     {sub.submenu ? (
                       <>
