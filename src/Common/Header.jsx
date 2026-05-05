@@ -450,6 +450,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
             mt: 1.5,
             padding: "10px",
             minWidth: "200px",
+            "& .MuiMenu-list": {
+              padding: 0, // 👈 remove ul padding
+            },
             "& .MuiAvatar-root": {
               width: 32,
               height: 32,
@@ -471,7 +474,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
           },
         }}
       >
-        <Box sx={{ padding: 0,}}>
+        <Box sx={{ padding: 0 }}>
           <Typography variant="subtitle2" sx={{ color: "#084e8a", fontWeight: "bold" }}>
             securitybasegroup
           </Typography>
