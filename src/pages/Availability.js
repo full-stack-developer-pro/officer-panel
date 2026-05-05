@@ -37,36 +37,45 @@ const Availability = () => {
 
   const fetchRecords = () => {
     setLoading(true);
-    // Mocking API call for the logged-in officer
-    setTimeout(() => {
-      const dummy = [
-        {
-          _id: "1",
-          officerId: userId,
-          days: ["Monday", "Wednesday", "Friday"],
-          schedules: {
-            Monday: { start: "09:00", end: "17:00" },
-            Wednesday: { start: "10:00", end: "18:00" },
-            Friday: { start: "08:00", end: "16:00" },
-          },
-        },
-      ];
+    DataService.getAvailabilityScheduleByOfficeId(userId)
+      .then((response) => {
+        let data =
+          response?.data?.schedule ||
+          response?.data?.schedules ||
+          response?.data?.data ||
+          response?.data;
 
-      if (dummy.length > 0) {
-        const item = dummy[0];
-        setScheduleId(item._id);
-        setSelectedDays(item.days);
-        const times = {};
-        item.days.forEach((day) => {
-          times[day] = {
-            start: dayjs(`2024-01-01T${item.schedules[day].start}`),
-            end: dayjs(`2024-01-01T${item.schedules[day].end}`),
-          };
-        });
-        setDayTimes(times);
-      }
-      setLoading(false);
-    }, 800);
+        if (Array.isArray(data)) {
+          data = data.length > 0 ? data[0] : null;
+        }
+
+        if (data && data.schedules) {
+          setScheduleId(data._id);
+
+          const apiDays = data.days && data.days.length > 0 ? data.days : [];
+          const scheduleDays = Object.keys(data.schedules);
+          const finalDays = apiDays.length > 0 ? apiDays : scheduleDays;
+
+          setSelectedDays(finalDays);
+
+          const times = {};
+          scheduleDays.forEach((day) => {
+            const sched = data.schedules[day];
+            if (sched && sched.start && sched.end) {
+              times[day] = {
+                start: dayjs(`2024-01-01T${sched.start}`),
+                end: dayjs(`2024-01-01T${sched.end}`),
+              };
+            }
+          });
+          setDayTimes(times);
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.log("Failed to fetch availability:", error);
+        setLoading(false);
+      });
   };
 
   const handleDayToggle = (day) => {
@@ -104,25 +113,45 @@ const Availability = () => {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      const payload = {
-        officerId: userId,
-        days: selectedDays,
-        schedules: Object.fromEntries(
-          Object.entries(dayTimes).map(([day, times]) => [
-            day,
-            {
-              start: dayjs(times.start).format("HH:mm"),
-              end: dayjs(times.end).format("HH:mm"),
-            },
-          ]),
-        ),
-      };
+    const payload = {
+      officeId: userId,
+      type: "Linked",
+      officerName: `${user?.firstName} ${user?.lastName}`,
+      email: user?.emailAddress,
+      phone: user?.phoneNumber,
+      city: user?.city || "N/A",
+      days: selectedDays,
+      schedules: Object.fromEntries(
+        Object.entries(dayTimes).map(([day, times]) => [
+          day,
+          {
+            start: dayjs(times.start).format("HH:mm"),
+            end: dayjs(times.end).format("HH:mm"),
+          },
+        ]),
+      ),
+    };
 
-      console.log("Submitting schedule:", payload);
-      toast.success("Availability Saved Successfully!");
-      setLoading(false);
-    }, 800);
+    const apiCall = scheduleId
+      ? DataService.updateAvailabilitySchedule(scheduleId, payload)
+      : DataService.addAvailabilitySchedule(payload);
+
+    apiCall
+      .then((res) => {
+        toast.success(
+          `Availability ${scheduleId ? "Updated" : "Saved"} Successfully!`,
+        );
+        const savedData = res?.data?.schedule || res?.data?.data || res?.data;
+        if (!scheduleId && savedData?._id) {
+          setScheduleId(savedData._id);
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.log("Failed to save availability:", error);
+        toast.error("Failed to save availability");
+        setLoading(false);
+      });
   };
 
   return (
@@ -240,7 +269,13 @@ const Availability = () => {
               disabled={loading}
               style={{ fontWeight: "500", fontSize: "15px" }}
             >
-              {loading ? <Spinner /> : "Save Availability"}
+              {loading ? (
+                <Spinner />
+              ) : scheduleId ? (
+                "Update Availability"
+              ) : (
+                "Save Availability"
+              )}
             </button>
           </div>
         </div>

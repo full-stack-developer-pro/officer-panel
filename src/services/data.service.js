@@ -100,6 +100,20 @@ const addVisitorLog = (data) => {
   return axios.post(API_URL + "api/visitor/add", data);
 };
 
+const addAvailabilitySchedule = (data) => {
+  return axios.post(API_URL + "api/availability-schedule/add", data);
+};
+
+const getAvailabilityScheduleByOfficeId = (officerId) => {
+  return axios.get(
+    API_URL + "api/availability-schedule/getByOfficeId/" + officerId,
+  );
+};
+
+const updateAvailabilitySchedule = (id, data) => {
+  return axios.put(API_URL + "api/availability-schedule/update/" + id, data);
+};
+
 const getTruckCheckIn = (id) => {
   return axios.get(`${API_URL}api/truckCheckIn/get/${id}`);
 };
@@ -341,6 +355,9 @@ const DataService = {
   getDisciplinaryActionById,
   updateDisciplinaryAction,
   updateFCMToken,
+  addAvailabilitySchedule,
+  getAvailabilityScheduleByOfficeId,
+  updateAvailabilitySchedule,
 };
 
 export default DataService;
