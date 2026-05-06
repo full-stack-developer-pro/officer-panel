@@ -96,21 +96,21 @@ const DisciplinaryActionSign = () => {
       );
       drawText(
         actionData.hireDate
-          ? moment(actionData.hireDate).format("DD-MM-YYYY")
+          ? moment(actionData.hireDate).format("MM-DD-YYYY")
           : "",
         COORDS.hireDate.x,
         COORDS.hireDate.y,
       );
       drawText(
         actionData.incidentDate
-          ? moment(actionData.incidentDate).format("DD-MM-YYYY")
+          ? moment(actionData.incidentDate).format("MM-DD-YYYY")
           : "",
         COORDS.dateOfIncident.x,
         COORDS.dateOfIncident.y,
       );
       drawText(
         actionData.reportDate
-          ? moment(actionData.reportDate).format("DD-MM-YYYY")
+          ? moment(actionData.reportDate).format("MM-DD-YYYY")
           : "",
         COORDS.dateOfReport.x,
         COORDS.dateOfReport.y,
@@ -237,7 +237,7 @@ const DisciplinaryActionSign = () => {
           });
           drawText(
             actionData.supervisorSignature.date
-              ? moment(actionData.supervisorSignature.date).format("DD-MM-YYYY")
+              ? moment(actionData.supervisorSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.supervisorSignDate.x,
             COORDS.supervisorSignDate.y,
@@ -260,7 +260,7 @@ const DisciplinaryActionSign = () => {
           });
           drawText(
             actionData.employeeSignature.date
-              ? moment(actionData.employeeSignature.date).format("DD-MM-YYYY")
+              ? moment(actionData.employeeSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.employeeSignDate.x,
             COORDS.employeeSignDate.y,
