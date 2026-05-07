@@ -345,14 +345,16 @@ const ViewTimeSheet = () => {
           </div>
           <div className="mt-3">
             <FormControlLabel
+              sx={{ alignItems: "flex-start" }}
               control={
                 <Checkbox
                   checked={isAgreed}
                   onChange={(e) => setIsAgreed(e.target.checked)}
                   color="primary"
+                  sx={{ mt: -1 }}
                 />
               }
-              label="I agree that my working hours are correct."
+              label="I certify, declare, affirm under penalty of perjury that the hours reported herein are accurate and include all scheduled lunches and breaks."
             />
           </div>
         </Modal.Body>
