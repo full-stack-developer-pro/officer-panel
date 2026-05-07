@@ -8,6 +8,9 @@ import moment from "moment";
 import Loader from "../Common/Loader";
 import LoadingBar from "react-top-loading-bar";
 import { DISCIPLINARY_PDF_COORDS as COORDS } from "../constants/pdfCoordinates";
+import * as pdfjsLib from "pdfjs-dist";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
 const DisciplinaryActionSign = () => {
   const { id } = useParams();
@@ -17,6 +20,7 @@ const DisciplinaryActionSign = () => {
   const [action, setAction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pdfUrl, setPdfUrl] = useState("");
+  const [pdfPageImages, setPdfPageImages] = useState([]);
 
   useEffect(() => {
     document.title = "Sign Disciplinary Report || Officer Panel";
@@ -273,6 +277,24 @@ const DisciplinaryActionSign = () => {
       const pdfBytes = await pdfDoc.save();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
       setPdfUrl(URL.createObjectURL(blob));
+
+      // Render PDF pages to images for mobile compatibility
+      const uint8 = new Uint8Array(pdfBytes);
+      const loadingTask = pdfjsLib.getDocument({ data: uint8 });
+      const pdf = await loadingTask.promise;
+      const pageImages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const scale = 1.5;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pageImages.push(canvas.toDataURL("image/jpeg", 0.85));
+      }
+      setPdfPageImages(pageImages);
     } catch (err) {
       console.error("Error generating PDF preview", err);
     }
@@ -329,14 +351,28 @@ const DisciplinaryActionSign = () => {
             <div className="col-lg-8">
               <div className="card shadow-sm mb-4">
                 <div className="card-body p-0">
-                  <div style={{ height: "700px", backgroundColor: "#eee" }}>
-                    <iframe
-                      src={pdfUrl}
-                      width="100%"
-                      height="100%"
-                      title="Report Preview"
-                      style={{ border: "none" }}
-                    ></iframe>
+                  <div style={{ maxHeight: "700px", backgroundColor: "#eee", overflowY: "auto", borderRadius: "0.375rem" }}>
+                    {pdfPageImages.length > 0 ? (
+                      pdfPageImages.map((imgSrc, index) => (
+                        <img
+                          key={index}
+                          src={imgSrc}
+                          alt={`Page ${index + 1}`}
+                          style={{
+                            width: "100%",
+                            display: "block",
+                            borderBottom: index < pdfPageImages.length - 1 ? "2px solid #ccc" : "none",
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="d-flex flex-column justify-content-center align-items-center h-100">
+                        <div className="spinner-border text-primary" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                        <p className="mt-2 text-muted">Rendering document preview...</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
