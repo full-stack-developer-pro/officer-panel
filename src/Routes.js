@@ -37,6 +37,8 @@ import HourlyReport from "./pages/HourlyReport";
 import SubmitAppearance from "./pages/SubmitAppearance";
 import DisciplinaryActionSign from "./pages/DisciplinaryActionSign";
 import DisciplinaryActionOfficerList from "./pages/DisciplinaryActionOfficerList";
+import SeperationReportOfficerList from "./pages/SeperationReportOfficerList";
+import SeperationReportSign from "./pages/SeperationReportSign";
 import Availability from "./pages/Availability";
 
 export default function App() {
@@ -59,6 +61,8 @@ export default function App() {
             <Route exact path="documents/employee-record" element={< EmployeeRecord />} />
             <Route exact path="disciplinary-actions" element={<DisciplinaryActionOfficerList />} />
             <Route exact path="disciplinary-action/sign/:id" element={<DisciplinaryActionSign />} />
+            <Route exact path="seperation-reports" element={<SeperationReportOfficerList />} />
+            <Route exact path="seperation-report/sign/:id" element={<SeperationReportSign />} />
             <Route exact path="availability" element={<Availability />} />
           </Route>
 

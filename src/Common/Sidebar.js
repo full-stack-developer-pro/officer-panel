@@ -160,6 +160,12 @@ const Sidebar = ({ setSidebarOpen }) => {
       link: "/dashboard/disciplinary-actions",
       submenu: [],
     },
+    {
+      title: "Seperation Reports",
+      icon: Disciplinary,
+      link: "/dashboard/seperation-reports",
+      submenu: [],
+    },
   ];
 
   const handleToggle = (menuName) => {

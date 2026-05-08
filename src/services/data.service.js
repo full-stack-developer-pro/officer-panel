@@ -284,6 +284,15 @@ const updateFCMToken = (data) => {
   return axios.post(API_URL + "api/officer/fcm-token", data);
 };
 
+const getSeparationReportsByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/employee-separation/get-by-user/" + officerId);
+
+const getSeparationReportById = (id) =>
+  axios.get(API_URL + "api/employee-separation/get/" + id);
+
+const updateSeparationReport = (id, data) =>
+  axios.put(API_URL + "api/employee-separation/update/" + id, data);
+
 const DataService = {
   getSites,
   getSitesById,
@@ -358,6 +367,9 @@ const DataService = {
   addAvailabilitySchedule,
   getAvailabilityScheduleByOfficeId,
   updateAvailabilitySchedule,
+  getSeparationReportsByOfficerId,
+  getSeparationReportById,
+  updateSeparationReport,
 };
 
 export default DataService;

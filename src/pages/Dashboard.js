@@ -4,13 +4,12 @@ import { Outlet } from "react-router-dom";
 import Header from "../Common/Header";
 
 const Dashboard = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 991);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
+    setSidebarOpen(true);
     const handleResize = () => {
-      if (window.innerWidth <= 991) {
-        setSidebarOpen(false);
-      } else {
+      if (window.innerWidth > 991) {
         setSidebarOpen(true);
       }
     };
