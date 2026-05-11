@@ -75,7 +75,7 @@ const DisciplinaryActionOfficerList = () => {
                     <td>
                       <p className="tData">
                         {item.incidentDate
-                          ? moment(item.incidentDate).format("MMM D, YYYY")
+                          ? moment.utc(item.incidentDate).format("MMM D, YYYY")
                           : "-"}
                       </p>
                     </td>
