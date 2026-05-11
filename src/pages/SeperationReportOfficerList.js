@@ -69,7 +69,7 @@ const SeperationReportOfficerList = () => {
                     <td>{i + 1}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {item.lastDayWorked
-                        ? moment(item.lastDayWorked).format("MMM D, YYYY")
+                        ? moment.utc(item.lastDayWorked).format("MMM D, YYYY")
                         : "-"}
                     </td>
                     <td

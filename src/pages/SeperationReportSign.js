@@ -89,13 +89,13 @@ const SeperationReportSign = () => {
 
       drawText(data.employeeName, COORDS.employeeName.x, COORDS.employeeName.y);
       drawText(
-        data.hireDate ? moment(data.hireDate).format("MM-DD-YYYY") : "",
+        data.hireDate ? moment.utc(data.hireDate).format("MM-DD-YYYY") : "",
         COORDS.hireDate.x,
         COORDS.hireDate.y,
       );
       drawText(
         data.lastDayWorked
-          ? moment(data.lastDayWorked).format("MM-DD-YYYY")
+          ? moment.utc(data.lastDayWorked).format("MM-DD-YYYY")
           : "",
         COORDS.lastDayWorked.x,
         COORDS.lastDayWorked.y,
@@ -192,7 +192,7 @@ const SeperationReportSign = () => {
           });
           drawText(
             data.supervisorHrSignatureDate
-              ? moment(data.supervisorHrSignatureDate).format("MM-DD-YYYY")
+              ? moment.utc(data.supervisorHrSignatureDate).format("MM-DD-YYYY")
               : "",
             COORDS.supervisorSignatureDate.x,
             COORDS.supervisorSignatureDate.y,
@@ -213,7 +213,7 @@ const SeperationReportSign = () => {
           });
           drawText(
             data.employeeSignatureDate
-              ? moment(data.employeeSignatureDate).format("MM-DD-YYYY")
+              ? moment.utc(data.employeeSignatureDate).format("MM-DD-YYYY")
               : "",
             COORDS.employeeSignatureDate.x,
             COORDS.employeeSignatureDate.y,
