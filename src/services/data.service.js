@@ -293,6 +293,12 @@ const getSeparationReportById = (id) =>
 const updateSeparationReport = (id, data) =>
   axios.put(API_URL + "api/employee-separation/update/" + id, data);
 
+const createSiteMemo = (data) =>
+  axios.post(API_URL + "api/site-memo/create", data);
+
+const getSiteMemoBySiteId = (siteId) =>
+  axios.get(API_URL + "api/site-memo/get/" + siteId);
+
 const DataService = {
   getSites,
   getSitesById,
@@ -370,6 +376,8 @@ const DataService = {
   getSeparationReportsByOfficerId,
   getSeparationReportById,
   updateSeparationReport,
+  createSiteMemo,
+  getSiteMemoBySiteId,
 };
 
 export default DataService;

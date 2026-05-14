@@ -40,6 +40,7 @@ import DisciplinaryActionOfficerList from "./pages/DisciplinaryActionOfficerList
 import SeperationReportOfficerList from "./pages/SeperationReportOfficerList";
 import SeperationReportSign from "./pages/SeperationReportSign";
 import Availability from "./pages/Availability";
+import SiteMemo from "./pages/SiteMemo";
 
 export default function App() {
   return (
@@ -64,6 +65,7 @@ export default function App() {
             <Route exact path="seperation-reports" element={<SeperationReportOfficerList />} />
             <Route exact path="seperation-report/sign/:id" element={<SeperationReportSign />} />
             <Route exact path="availability" element={<Availability />} />
+            <Route exact path="site-memo/:id" element={<SiteMemo />} />
           </Route>
 
           <Route

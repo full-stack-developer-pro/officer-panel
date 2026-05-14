@@ -104,6 +104,11 @@ const SiteDetails = () => {
       image: daily,
       Link: "/dailyactivity-report",
     },
+    {
+      title: "Site Memo",
+      image: Orders,
+      Link: "/dashboard/site-memo/" + params.id,
+    },
     { title: "Field Inspection", image: Field, Link: "/field-inspection" },
     {
       title: "Incident Report",
