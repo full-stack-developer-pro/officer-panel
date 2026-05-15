@@ -24,22 +24,44 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
     const [pdfPageImages, setPdfPageImages] = useState([]);
     const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
     const [pdfLoading, setPdfLoading] = useState(true);
+    const [isAlreadySigned, setIsAlreadySigned] = useState(false);
+    const [signedPdfUrl, setSignedPdfUrl] = useState(null);
 
     const fullName = (user?.firstName || "") + " " + (user?.lastName || "");
 
     useEffect(() => {
         const loadAndPrefillPdf = async () => {
+            setPdfLoading(true);
             try {
-                const pdfResponse = await fetch("/anti-harrasment.pdf");
-                if (!pdfResponse.ok) {
-                    throw new Error("Failed to fetch PDF");
+                const officerRes = await Dataservice.getOfficersById(userId);
+                const officerData = officerRes.data?.data || officerRes.data;
+                updateUser(officerData);
+
+                let pdfBytes;
+                if (officerData?.anti_harassment) {
+                    setIsAlreadySigned(true);
+                    const path = typeof officerData.anti_harassment === 'object'
+                        ? officerData.anti_harassment.path
+                        : officerData.anti_harassment;
+
+                    const fileUrl = path.startsWith('http')
+                        ? path
+                        : `https://sbg.ingenioushitech.com/${path}`;
+
+                    setSignedPdfUrl(fileUrl);
+                    const pdfResponse = await fetch(fileUrl);
+                    if (!pdfResponse.ok) throw new Error("Failed to fetch signed PDF");
+                    pdfBytes = await pdfResponse.arrayBuffer();
+                } else {
+                    const pdfResponse = await fetch("/anti-harrasment.pdf");
+                    if (!pdfResponse.ok) throw new Error("Failed to fetch PDF template");
+                    const templateBytes = await pdfResponse.arrayBuffer();
+                    pdfBytes = await prefillUserDetails(templateBytes);
                 }
-                const pdfBytes = await pdfResponse.arrayBuffer();
 
-                const prefilledBytes = await prefillUserDetails(pdfBytes);
-                setPrefilledPdfBytes(prefilledBytes);
+                setPrefilledPdfBytes(pdfBytes);
 
-                const uint8 = new Uint8Array(prefilledBytes);
+                const uint8 = new Uint8Array(pdfBytes);
                 const loadingTask = pdfjsLib.getDocument({ data: uint8 });
                 const pdf = await loadingTask.promise;
                 const pages = [];
@@ -57,14 +79,14 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
                 setPdfPageImages(pages);
             } catch (error) {
                 console.error("Error loading PDF:", error);
-                toast.error("Failed to load anti-harassment policy document");
+                toast.error("Failed to load policy document");
             } finally {
                 setPdfLoading(false);
             }
         };
 
-        loadAndPrefillPdf();
-    }, []);
+        if (userId) loadAndPrefillPdf();
+    }, [userId]);
 
     const prefillUserDetails = async (pdfBytes) => {
         try {
@@ -74,21 +96,21 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
             const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
             const pages = pdfDoc.getPages();
 
-            if (pages.length > 0) {
-                const lastPage = pages[pages.length - 1];
-                const { height } = lastPage.getSize();
+            if (pages.length >= 3) {
+                const targetPage = pages[2];
+                const { height } = targetPage.getSize();
 
-                lastPage.drawText(fullName || "", {
-                    x: 100,
-                    y: 150,
-                    size: 12,
+                targetPage.drawText(fullName || "", {
+                    x: 185,
+                    y: height - 476,
+                    size: 11,
                     font: timesRomanFont,
                 });
 
-                lastPage.drawText(moment().format("MMMM Do, YYYY"), {
-                    x: 100,
-                    y: 120,
-                    size: 12,
+                targetPage.drawText(moment().format("DD-MM-YYYY"), {
+                    x: 132,
+                    y: height - 530,
+                    size: 11,
                     font: timesRomanFont,
                 });
             }
@@ -120,40 +142,21 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
         const signatureImage = await pdfDoc.embedPng(signatureBytes);
         const pages = pdfDoc.getPages();
 
-        if (pages.length > 0) {
-            const lastPage = pages[pages.length - 1];
-            lastPage.drawImage(signatureImage, {
-                x: 100,
-                y: 170,
-                width: 100,
-                height: 40,
+        if (pages.length >= 3) {
+            const targetPage = pages[2];
+            const { height } = targetPage.getSize();
+
+            targetPage.drawImage(signatureImage, {
+                x: 225,
+                y: height - 514,
+                width: 80,
+                height: 30,
             });
         }
 
         return await pdfDoc.save();
     };
 
-    const uploadPdfToBackend = async (pdfBlob) => {
-        try {
-            const formData = new FormData();
-            const pdfFile = new File([pdfBlob], 'signed_anti_harassment_policy.pdf', {
-                type: 'application/pdf'
-            });
-
-            formData.append('antiHarassmentPolicy', pdfFile);
-
-            const response = await Dataservice.uploadDocument(userId, formData);
-
-            if (response.status === 200) {
-                toast.success('Signed policy document saved successfully!');
-            }
-        } catch (error) {
-            console.error('Error uploading PDF:', error);
-            toast.error('Policy signed but upload failed. Please contact support.');
-        } finally {
-            refreshUserData();
-        }
-    };
 
     const refreshUserData = async () => {
         try {
@@ -168,21 +171,11 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
     const handleDocSubmit = async (e) => {
         e.preventDefault();
 
-        if (!docCheckBox) return toast.error("Please acknowledge the policy by checking the checkbox!");
         if (!documentFile) return toast.error("Your signature is required!");
 
         setLoading(true);
         try {
             const signatureBytes = await documentFile.arrayBuffer();
-
-            const statusFormData = new FormData();
-            statusFormData.append("isAntiHarassmentSigned", true);
-            statusFormData.append("antiHarassmentSignDate", moment().format("DD-MM-YYYY"));
-
-            const res = await Dataservice.updateOfficerById(userId, statusFormData);
-            if (res.status !== 200) {
-                throw new Error(res?.data?.message || "Failed to update acknowledgment status");
-            }
 
             const signedPdfBytes = await addSignatureToDocument(
                 prefilledPdfBytes,
@@ -190,18 +183,30 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
             );
 
             const pdfBlob = new Blob([signedPdfBytes], { type: "application/pdf" });
+            const pdfFile = new File([pdfBlob], 'signed_anti_harassment_policy.pdf', {
+                type: 'application/pdf'
+            });
+
+            const formData = new FormData();
+            formData.append("anti_harassment", pdfFile);
+            formData.append("anti_harassment_sign", parentAutographData);
+            formData.append("anti_harassment_signed_date", new Date());
+
+            const res = await Dataservice.updateOfficerById(userId, formData);
+            if (res.status !== 200) {
+                throw new Error(res?.data?.message || "Failed to upload signed policy");
+            }
 
             const blobUrl = URL.createObjectURL(pdfBlob);
             window.open(blobUrl, "_blank");
 
-            await uploadPdfToBackend(pdfBlob);
+            toast.success("Policy acknowledged and signed successfully!");
+            setLoading(false);
+            refreshUserData();
 
             if (onSignComplete) {
                 onSignComplete(res.data.data);
             }
-
-            toast.success("Policy acknowledged and signed successfully!");
-            setLoading(false);
         } catch (err) {
             console.error("Error signing document:", err);
             setLoading(false);
@@ -254,96 +259,95 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
                 )}
             </div>
 
-            <form onSubmit={handleDocSubmit} className="mt-4">
-                <div className="card shadow-sm border-0" style={{ borderRadius: "15px" }}>
-                    <div className="card-body p-4 p-md-5">
-                        <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4">
-                            <div className="acknowledgment-sec">
-                                <div className="d-flex align-items-start">
-                                    <Checkbox
-                                        checked={docCheckBox}
-                                        onChange={(e) => setDocCheckBox(e.target.checked)}
-                                        id="harassment-check"
-                                        sx={{ p: 0, mr: 1.5, mt: 0.2 }}
-                                    />
-                                    <label htmlFor="harassment-check" className="fw-bold text-dark" style={{ cursor: "pointer" }}>
-                                        I acknowledge that I have received, read, and understand the SBG Anti-Harassment Policy.
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div className="signature-area" style={{ position: "relative" }}>
-                                <div className="d-flex flex-column align-items-center">
-                                    <div className="signature-pad-container" style={{
-                                        border: "2px dashed #084e8a",
-                                        borderRadius: "10px",
-                                        padding: "4px",
-                                        backgroundColor: "#fff",
-                                        position: "relative"
-                                    }}>
-                                        <ReplayIcon
-                                            onClick={handleResetSignature}
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: -12,
-                                                right: -12,
-                                                zIndex: 5,
-                                                backgroundColor: "#fff",
-                                                borderRadius: "50%",
-                                                color: "#dc3545",
-                                                boxShadow: "0 2px 5px rgba(0,0,0,0.2)"
-                                            }}
-                                        />
-                                        <SignatureCanvas
-                                            penColor="black"
-                                            canvasProps={{
-                                                width: 300,
-                                                height: 100,
-                                                className: "sigCanvas",
-                                                style: { touchAction: 'none' }
-                                            }}
-                                            ref={parentAutoGraphRef}
-                                            onEnd={handleParentAutographEnd}
-                                        />
-                                    </div>
-                                    <p className="text-muted small fw-bold mt-2 mb-0">OFFICER SIGNATURE</p>
-                                </div>
+            {!isAlreadySigned ? (
+                <form onSubmit={handleDocSubmit} className="pb-5">
+                    <div className="d-flex flex-column align-items-center mt-5">
+                        <div className="signature-outer-div" style={{ position: "relative", marginBottom: "20px" }}>
+                            <ReplayIcon
+                                onClick={handleResetSignature}
+                                className="reaset-icon"
+                                style={{
+                                    cursor: "pointer",
+                                    position: "absolute",
+                                    top: -10,
+                                    right: -10,
+                                    zIndex: 1,
+                                    backgroundColor: "#fff",
+                                    borderRadius: "50%",
+                                    border: "1px solid #ccc",
+                                    padding: "2px"
+                                }}
+                            />
+                            <div className="sign-doc-signature-div" style={{ border: "2px dashed #084e8a", borderRadius: "8px", backgroundColor: "#fff", overflow: "hidden" }}>
+                                <SignatureCanvas
+                                    penColor="black"
+                                    canvasProps={{
+                                        width: 450,
+                                        height: 150,
+                                        style: { touchAction: 'none', display: "block" }
+                                    }}
+                                    ref={parentAutoGraphRef}
+                                    onEnd={handleParentAutographEnd}
+                                />
+                                <p className="text-center text-muted small mt-2 mb-0 pt-1">Officer Signature</p>
                             </div>
                         </div>
 
-                        <div className="submit-section text-center mt-5">
+                        <div className="mt-4">
                             <Button
                                 type="submit"
                                 variant="contained"
-                                disabled={loading || !docCheckBox}
-                                className="px-5 py-2 btn-lg"
+                                disabled={loading}
+                                size="large"
                                 style={{
                                     backgroundColor: "#084e8a",
+                                    color: "#fff",
+                                    padding: "12px 60px",
                                     borderRadius: "30px",
-                                    textTransform: "none",
-                                    fontWeight: "700",
+                                    fontWeight: "bold",
                                     fontSize: "1.1rem"
                                 }}
                             >
-                                {loading ? (
-                                    <>
-                                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                        Processing...
-                                    </>
-                                ) : "Acknowledge & Sign Document"}
+                                {loading ? "Submitting..." : "Acknowledge & Submit"}
                             </Button>
                         </div>
                     </div>
+                </form>
+            ) : (
+                <div className="text-center mt-5 pb-5">
+                    <div className="alert alert-success d-inline-block px-5 py-3" style={{ borderRadius: "15px" }}>
+                        <i className="fas fa-check-circle me-2"></i>
+                        You have already signed this policy.
+                    </div>
+                    <div className="mt-4">
+                        <Button
+                            variant="outlined"
+                            size="large"
+                            onClick={() => window.open(signedPdfUrl, "_blank")}
+                            style={{
+                                color: "#084e8a",
+                                borderColor: "#084e8a",
+                                padding: "12px 40px",
+                                borderRadius: "30px",
+                                fontWeight: "bold"
+                            }}
+                        >
+                            <i className="fas fa-download me-2"></i> Download Signed Policy
+                        </Button>
+                    </div>
                 </div>
-            </form>
+            )}
             <style jsx>{`
                 .pdf-page-wrapper {
                     background-color: white;
                 }
-                @media (max-width: 768px) {
-                    .sigCanvas {
-                        width: 260px !important;
+                @media (max-width: 500px) {
+                    .sign-doc-signature-div {
+                        width: 300px !important;
+                    }
+                    .sign-doc-signature-div canvas {
+                        width: 300px !important;
+                        height: 100px !important;
                     }
                 }
             `}</style>
