@@ -12,6 +12,7 @@ import Disciplinary from "../images/disciplinaryAction.svg";
 import Availability from "../images/availability.svg";
 import Documents from "../images/documents.svg";
 import Schedules from "../images/schedules.svg";
+import Seperation from "../images/separation.svg";
 
 const Sidebar = ({ setSidebarOpen }) => {
   const navigate = useNavigate();
@@ -162,7 +163,7 @@ const Sidebar = ({ setSidebarOpen }) => {
     },
     {
       title: "Seperation Reports",
-      icon: Disciplinary,
+      icon: Seperation,
       link: "/dashboard/seperation-reports",
       submenu: [],
     },
