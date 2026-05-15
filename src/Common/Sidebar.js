@@ -153,6 +153,10 @@ const Sidebar = ({ setSidebarOpen }) => {
           title: "Employee Record",
           link: "/dashboard/documents/employee-record",
         },
+        {
+          title: "Anti-harassment Policy",
+          link: "/dashboard/documents/anti-harassment-policy",
+        },
       ],
     },
     {
@@ -212,8 +216,8 @@ const Sidebar = ({ setSidebarOpen }) => {
 
   return (
     <div className="site-deatils-sidebar-div position-relative">
-      <i 
-        className="fas fa-times mobile-sidebar-close" 
+      <i
+        className="fas fa-times mobile-sidebar-close"
         onClick={closeSidebarOnMobile}
       ></i>
       <div className="logo-sec-site-page">

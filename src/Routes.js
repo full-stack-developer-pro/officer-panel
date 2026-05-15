@@ -41,6 +41,7 @@ import SeperationReportOfficerList from "./pages/SeperationReportOfficerList";
 import SeperationReportSign from "./pages/SeperationReportSign";
 import Availability from "./pages/Availability";
 import SiteMemo from "./pages/SiteMemo";
+import AntiHarassmentPolicy from "./pages/AntiHarassmentPolicy";
 
 export default function App() {
   return (
@@ -53,19 +54,52 @@ export default function App() {
             <Route exact path="view-schedule" element={<ViewSchedule />} />
             <Route exact path="edit-profile" element={<EditProfile />} />
             <Route exact path="time-sheet" element={<ViewTimeSheet />} />
-            <Route exact path="manual-time-sheet" element={<ManualTimeSheet />} />
-            <Route exact path="time-sheet-files" element={<OfficerTimeSheetFiles />} />
+            <Route
+              exact
+              path="manual-time-sheet"
+              element={<ManualTimeSheet />}
+            />
+            <Route
+              exact
+              path="time-sheet-files"
+              element={<OfficerTimeSheetFiles />}
+            />
             <Route exact path="chat" element={<OfficerChat />} />
-            <Route exact path="documents/hand-book" element={< HandBook />} />
-            <Route exact path="documents/i-9" element={< I9Form />} />
-            <Route exact path="documents/w-4" element={< W4Form />} />
-            <Route exact path="documents/employee-record" element={< EmployeeRecord />} />
-            <Route exact path="disciplinary-actions" element={<DisciplinaryActionOfficerList />} />
-            <Route exact path="disciplinary-action/sign/:id" element={<DisciplinaryActionSign />} />
-            <Route exact path="seperation-reports" element={<SeperationReportOfficerList />} />
-            <Route exact path="seperation-report/sign/:id" element={<SeperationReportSign />} />
+            <Route exact path="documents/hand-book" element={<HandBook />} />
+            <Route exact path="documents/i-9" element={<I9Form />} />
+            <Route exact path="documents/w-4" element={<W4Form />} />
+            <Route
+              exact
+              path="documents/employee-record"
+              element={<EmployeeRecord />}
+            />
+            <Route
+              exact
+              path="disciplinary-actions"
+              element={<DisciplinaryActionOfficerList />}
+            />
+            <Route
+              exact
+              path="disciplinary-action/sign/:id"
+              element={<DisciplinaryActionSign />}
+            />
+            <Route
+              exact
+              path="seperation-reports"
+              element={<SeperationReportOfficerList />}
+            />
+            <Route
+              exact
+              path="seperation-report/sign/:id"
+              element={<SeperationReportSign />}
+            />
             <Route exact path="availability" element={<Availability />} />
             <Route exact path="site-memo/:id" element={<SiteMemo />} />
+            <Route
+              exact
+              path="documents/anti-harassment-policy"
+              element={<AntiHarassmentPolicy />}
+            />
           </Route>
 
           <Route
@@ -106,10 +140,18 @@ export default function App() {
             path="/vacation-request-review"
             element={<VacationRequestReview />}
           />
-          <Route exact path="/parking-violation-search" element={<ParkingViolationSearch />} />
+          <Route
+            exact
+            path="/parking-violation-search"
+            element={<ParkingViolationSearch />}
+          />
           <Route exact path="/field-inspection" element={<FieldInspection />} />
           <Route exact path="/hourly-report" element={<HourlyReport />} />
-          <Route exact path="/submit-appearance" element={<SubmitAppearance />} />
+          <Route
+            exact
+            path="/submit-appearance"
+            element={<SubmitAppearance />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>
