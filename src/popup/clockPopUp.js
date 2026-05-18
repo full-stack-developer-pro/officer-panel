@@ -91,7 +91,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => { });
+        Notification.requestPermission().catch(() => {});
       }
     }
   };
@@ -153,7 +153,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => { });
+      Notification.requestPermission().catch(() => {});
     }
     fetchSessionStatus();
   }, []);
@@ -229,7 +229,13 @@ const ClockPopUp = ({ popupClose }) => {
               fetchSessionStatus();
               window.dispatchEvent(new Event("session-change"));
             } else {
-              toast.error(res?.data?.message + " | Latitude is " + latitude + " | Longitude is " + longitude);
+              toast.error(
+                res?.data?.message +
+                  " | Latitude is " +
+                  latitude +
+                  " | Longitude is " +
+                  longitude,
+              );
               setBtnloading(false);
             }
           })
@@ -243,6 +249,45 @@ const ClockPopUp = ({ popupClose }) => {
               error.toString();
             setBtnloading(false);
             toast.error(resMessage);
+
+            const lowerMessage = resMessage.toLowerCase();
+            if (
+              lowerMessage.includes("anti-harassment") ||
+              lowerMessage.includes("anti_harassment")
+            ) {
+              popupClose(false);
+              navigate("/dashboard/documents/anti-harassment-policy");
+            } else if (
+              lowerMessage.includes("handbook") ||
+              lowerMessage.includes("hand book")
+            ) {
+              popupClose(false);
+              navigate("/dashboard/documents/hand-book");
+            } else if (lowerMessage.includes("disciplinary")) {
+              popupClose(false);
+              navigate("/dashboard/disciplinary-actions");
+            } else if (
+              lowerMessage.includes("site memo") ||
+              lowerMessage.includes("sitememo")
+            ) {
+              popupClose(false);
+              navigate(`/dashboard/site-memo/${siteId}`);
+            } else if (
+              lowerMessage.includes("w4") ||
+              lowerMessage.includes("w-4")
+            ) {
+              popupClose(false);
+              navigate("/dashboard/documents/w-4");
+            } else if (
+              lowerMessage.includes("i9") ||
+              lowerMessage.includes("i-9")
+            ) {
+              popupClose(false);
+              navigate("/dashboard/documents/i-9");
+            } else if (lowerMessage.includes("employee record")) {
+              popupClose(false);
+              navigate("/dashboard/documents/employee-record");
+            }
           });
       },
       (error) => {
@@ -518,8 +563,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.inDateLocal
                               ? moment
-                                .parseZone(item?.inDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")
+                                  .parseZone(item?.inDateLocal)
+                                  .format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </td>
                           <td
@@ -542,8 +587,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.outDateLocal
                               ? moment
-                                .parseZone(item?.outDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")
+                                  .parseZone(item?.outDateLocal)
+                                  .format("MMM D, YYYY, h:mm:ss A")
                               : "In Progress"}
                           </td>
                           <td

@@ -6,6 +6,8 @@ const API_URL =
     ? "https://sbg.ingenioushitech.com/"
     : "https://sbg.ingenioushitech.com/";
 
+// const API_URL = "http://localhost:8000/";
+
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
   if (token) {

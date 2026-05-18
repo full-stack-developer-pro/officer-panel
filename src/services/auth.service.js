@@ -5,6 +5,8 @@ const API_URL =
     ? "https://sbg.ingenioushitech.com/"
     : "https://sbg.ingenioushitech.com/";
 
+// const API_URL = "http://localhost:8000/";
+
 // const register = (username, email, password) => {
 //   return axios.post(API_URL + "api/users/register", {
 //     username,
@@ -23,15 +25,15 @@ const login = (username, password, updateUser) => {
       if (response.data.data.accessToken) {
         localStorage.setItem(
           "user",
-          JSON.stringify(response.data.data.userData)
+          JSON.stringify(response.data.data.userData),
         );
         localStorage.setItem(
           "userId",
-          JSON.stringify(response.data.data.userData._id)
+          JSON.stringify(response.data.data.userData._id),
         );
         localStorage.setItem(
           "token",
-          JSON.stringify(response.data.data.accessToken)
+          JSON.stringify(response.data.data.accessToken),
         );
       }
       if (updateUser && typeof updateUser === "function") {

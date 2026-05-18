@@ -262,6 +262,9 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
             {!isAlreadySigned ? (
                 <form onSubmit={handleDocSubmit} className="pb-5">
                     <div className="d-flex flex-column align-items-center mt-5">
+                        <label className="form-label fw-bold mb-2" style={{ color: "#084e8a", fontSize: "1.1rem", letterSpacing: "0.5px" }}>
+                            Please Draw Your Signature Below *
+                        </label>
                         <div className="signature-outer-div" style={{ position: "relative", marginBottom: "20px" }}>
                             <ReplayIcon
                                 onClick={handleResetSignature}
