@@ -287,6 +287,12 @@ const ClockPopUp = ({ popupClose }) => {
             } else if (lowerMessage.includes("employee record")) {
               popupClose(false);
               navigate("/dashboard/documents/employee-record");
+            } else if (
+              lowerMessage.includes("separation") ||
+              lowerMessage.includes("seperation")
+            ) {
+              popupClose(false);
+              navigate("/dashboard/seperation-reports");
             }
           });
       },
