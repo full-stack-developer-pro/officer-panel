@@ -167,6 +167,9 @@ const getOfficers = () => {
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
 };
+const getOfficersBySite = (siteId) => {
+  return axios.get(API_URL + "api/officer/by-site/" + siteId);
+};
 
 const addFieldInspection = (data) => {
   return axios.post(API_URL + "api/field-inspection/add", data);
@@ -340,6 +343,7 @@ const DataService = {
   getScheduleById,
   getOfficers,
   getOfficersById,
+  getOfficersBySite,
   addFieldInspection,
   getForAttendence,
   startShift,

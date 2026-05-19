@@ -13,6 +13,8 @@ import BreakEnd from "../images/BreakIn.png";
 import SubmitAppereance from "../images/submitAppereance.png";
 import { toast } from "react-toastify";
 import moment from "moment";
+import TextField from "@mui/material/TextField";
+import Autocomplete from "@mui/material/Autocomplete";
 
 const ClockPopUp = ({ popupClose }) => {
   const navigate = useNavigate();
@@ -30,6 +32,10 @@ const ClockPopUp = ({ popupClose }) => {
   const [lunchEnd, setLunchEnd] = useState(false);
 
   const [sessionToken, setSessionToken] = useState(null);
+  const [officers, setOfficers] = useState([]);
+  const [selectedOfficer, setSelectedOfficer] = useState(null);
+  const [siteDetails, setSiteDetails] = useState(null);
+  const [loadingSiteDetails, setLoadingSiteDetails] = useState(true);
 
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
@@ -156,7 +162,39 @@ const ClockPopUp = ({ popupClose }) => {
       Notification.requestPermission().catch(() => {});
     }
     fetchSessionStatus();
-  }, []);
+    if (siteId) {
+      setLoadingSiteDetails(true);
+      DataService.getSitesById(siteId)
+        .then((res) => {
+          if (res?.data?.success && res.data.data) {
+            setSiteDetails(res.data.data);
+            if (res.data.data.isMultipleShifts) {
+              fetchOfficers();
+            }
+          }
+          setLoadingSiteDetails(false);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch site details", err);
+          setLoadingSiteDetails(false);
+        });
+    } else {
+      setLoadingSiteDetails(false);
+    }
+  }, [siteId]);
+
+  const fetchOfficers = () => {
+    if (!siteId) return;
+    DataService.getOfficersBySite(siteId)
+      .then((res) => {
+        if (res?.data?.success) {
+          setOfficers(res.data.data || []);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch officers", err);
+      });
+  };
 
   const getForAttendence = () => {
     if (navigator.geolocation) {
@@ -211,6 +249,7 @@ const ClockPopUp = ({ popupClose }) => {
           longitude,
           deviceType: "Desktop",
           sessionToken: sessionToken,
+          outgoingOfficerId: selectedOfficer ? selectedOfficer._id : null,
         };
         DataService.startShift(data)
           .then((res) => {
@@ -468,8 +507,27 @@ const ClockPopUp = ({ popupClose }) => {
                 <textarea className="w-100" />
               </div>
             </div>
+
+            {shiftStart && siteDetails?.isMultipleShifts && (
+              <Autocomplete
+                disablePortal
+                options={officers}
+                getOptionLabel={(option) =>
+                  option ? `${option.firstName} ${option.lastName}` : ""
+                }
+                onChange={(event, newValue) => {
+                  setSelectedOfficer(newValue);
+                }}
+                sx={{ width: "100%", marginBottom: "10px" }}
+                size="small"
+                renderInput={(params) => (
+                  <TextField {...params} label="Outgoing Officer" />
+                )}
+              />
+            )}
+
             <div className="d-flex clock-pop-img mb-3">
-              {shiftStart && (
+              {shiftStart && !loadingSiteDetails && (
                 <img
                   src={ShiftStart}
                   alt="Shift Start"
