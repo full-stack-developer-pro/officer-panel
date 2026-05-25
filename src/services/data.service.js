@@ -167,8 +167,8 @@ const getOfficers = () => {
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
 };
-const getOfficersBySite = (siteId) => {
-  return axios.get(API_URL + "api/officer/by-site/" + siteId);
+const getOfficersBySite = (siteId, data) => {
+  return axios.post(API_URL + "api/officer/by-site/" + siteId, data);
 };
 
 const addFieldInspection = (data) => {
