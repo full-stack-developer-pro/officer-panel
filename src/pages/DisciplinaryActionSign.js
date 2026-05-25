@@ -17,16 +17,37 @@ const DisciplinaryActionSign = () => {
   const navigate = useNavigate();
   const ref = useRef();
   const sigRef = useRef();
+  const containerRef = useRef(null);
   const [action, setAction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pdfUrl, setPdfUrl] = useState("");
   const [pdfPageImages, setPdfPageImages] = useState([]);
+  const [canvasWidth, setCanvasWidth] = useState(400);
 
   useEffect(() => {
     document.title = "Sign Disciplinary Report || Officer Panel";
     window.scrollTo(0, 0);
     fetchAction();
   }, [id]);
+
+  useEffect(() => {
+    if (!loading && containerRef.current) {
+      const handleResize = () => {
+        const width = containerRef.current.getBoundingClientRect().width;
+        setCanvasWidth(width || 400);
+      };
+      
+      handleResize();
+      const timer = setTimeout(handleResize, 100);
+
+      window.addEventListener("resize", handleResize);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("resize", handleResize);
+      };
+    }
+  }, [loading]);
+
 
   const fetchAction = () => {
     if (ref.current) ref.current.continuousStart();
@@ -348,36 +369,8 @@ const DisciplinaryActionSign = () => {
           </div>
         ) : (
           <div className="row">
-            <div className="col-lg-8">
-              <div className="card shadow-sm mb-4">
-                <div className="card-body p-0">
-                  <div style={{ maxHeight: "700px", backgroundColor: "#eee", overflowY: "auto", borderRadius: "0.375rem" }}>
-                    {pdfPageImages.length > 0 ? (
-                      pdfPageImages.map((imgSrc, index) => (
-                        <img
-                          key={index}
-                          src={imgSrc}
-                          alt={`Page ${index + 1}`}
-                          style={{
-                            width: "100%",
-                            display: "block",
-                            borderBottom: index < pdfPageImages.length - 1 ? "2px solid #ccc" : "none",
-                          }}
-                        />
-                      ))
-                    ) : (
-                      <div className="d-flex flex-column justify-content-center align-items-center h-100">
-                        <div className="spinner-border text-primary" role="status">
-                          <span className="visually-hidden">Loading...</span>
-                        </div>
-                        <p className="mt-2 text-muted">Rendering document preview...</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="col-lg-4">
+            {/* Employee Signature Card: 1st on mobile, 2nd on desktop */}
+            <div className="col-lg-4 order-1 order-lg-2 mb-4 mb-lg-0">
               <div
                 className="card shadow-sm p-4"
                 style={{ borderRadius: "15px" }}
@@ -390,6 +383,7 @@ const DisciplinaryActionSign = () => {
                 </p>
 
                 <div
+                  ref={containerRef}
                   style={{
                     border: "2px dashed #ccc",
                     borderRadius: "10px",
@@ -400,7 +394,7 @@ const DisciplinaryActionSign = () => {
                   <SignatureCanvas
                     ref={sigRef}
                     canvasProps={{
-                      width: 400,
+                      width: canvasWidth,
                       height: 200,
                       className: "sigCanvas",
                     }}
@@ -440,6 +434,37 @@ const DisciplinaryActionSign = () => {
                 </div>
               </div>
             </div>
+
+            {/* PDF Preview Card: 2nd on mobile, 1st on desktop */}
+            <div className="col-lg-8 order-2 order-lg-1">
+              <div className="card shadow-sm mb-4">
+                <div className="card-body p-0">
+                  <div style={{ maxHeight: "700px", backgroundColor: "#eee", overflowY: "auto", borderRadius: "0.375rem" }}>
+                    {pdfPageImages.length > 0 ? (
+                      pdfPageImages.map((imgSrc, index) => (
+                        <img
+                          key={index}
+                          src={imgSrc}
+                          alt={`Page ${index + 1}`}
+                          style={{
+                            width: "100%",
+                            display: "block",
+                            borderBottom: index < pdfPageImages.length - 1 ? "2px solid #ccc" : "none",
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="d-flex flex-column justify-content-center align-items-center h-100">
+                        <div className="spinner-border text-primary" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                        <p className="mt-2 text-muted">Rendering document preview...</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -447,6 +472,7 @@ const DisciplinaryActionSign = () => {
         .sigCanvas {
           width: 100%;
           height: 200px;
+          touch-action: none;
         }
       `}</style>
     </>
