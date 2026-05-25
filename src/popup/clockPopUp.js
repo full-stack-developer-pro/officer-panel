@@ -97,7 +97,7 @@ const ClockPopUp = ({ popupClose }) => {
           icon: "/security-guard.png",
         });
       } else if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
+        Notification.requestPermission().catch(() => { });
       }
     }
   };
@@ -159,7 +159,7 @@ const ClockPopUp = ({ popupClose }) => {
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
     fetchSessionStatus();
     if (siteId) {
@@ -185,7 +185,8 @@ const ClockPopUp = ({ popupClose }) => {
 
   const fetchOfficers = () => {
     if (!siteId) return;
-    DataService.getOfficersBySite(siteId)
+    const localDateTime = moment().format("YYYY-MM-DDTHH:mm:ss");
+    DataService.getOfficersBySite(siteId, { dateTime: localDateTime })
       .then((res) => {
         if (res?.data?.success) {
           setOfficers(res.data.data || []);
@@ -270,10 +271,10 @@ const ClockPopUp = ({ popupClose }) => {
             } else {
               toast.error(
                 res?.data?.message +
-                  " | Latitude is " +
-                  latitude +
-                  " | Longitude is " +
-                  longitude,
+                " | Latitude is " +
+                latitude +
+                " | Longitude is " +
+                longitude,
               );
               setBtnloading(false);
             }
@@ -508,7 +509,7 @@ const ClockPopUp = ({ popupClose }) => {
               </div>
             </div>
 
-            {shiftStart && siteDetails?.isMultipleShifts && (
+            {shiftStart && siteDetails?.isMultipleShifts && officers?.length > 0 && (
               <Autocomplete
                 disablePortal
                 options={officers}
@@ -627,8 +628,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.inDateLocal
                               ? moment
-                                  .parseZone(item?.inDateLocal)
-                                  .format("MMM D, YYYY, h:mm:ss A")
+                                .parseZone(item?.inDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </td>
                           <td
@@ -651,8 +652,8 @@ const ClockPopUp = ({ popupClose }) => {
                             )}
                             {item?.outDateLocal
                               ? moment
-                                  .parseZone(item?.outDateLocal)
-                                  .format("MMM D, YYYY, h:mm:ss A")
+                                .parseZone(item?.outDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")
                               : "In Progress"}
                           </td>
                           <td
