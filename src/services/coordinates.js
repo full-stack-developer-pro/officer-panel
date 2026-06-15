@@ -374,50 +374,138 @@ const coordinatesOfEmployeeRecord = {
     p28WitnessDateUniform: { x: 307, y: 588 },
   },
   page29: {
-    p29PromAgreeName: { x: 102, y: 110 },
-    p29TopSignature: { x: 96, y: 220 }, // Canvas
-    p29PromDate: { x: 417, y: 220 },
-    p29UniformIssueName: { x: 136, y: 283 },
-    p29UniformIssueSSN: { x: 392, y: 283 },
-    p29UniformIssueDate: { x: 164, y: 311 },
-    p29UniformReturnDate: { x: 411, y: 311 },
-    p29UniformIssuedBy: { x: 157, y: 339 },
-    p29UniformReceivedBy: { x: 411, y: 339 },
-    // Uniform items table
-    p29ShirtColor: { x: 158, y: 395 },
-    p29ShirtSize: { x: 225, y: 395 },
-    p29ShirtCondition: { x: 280, y: 395 },
-    p29ShirtNumberIssue: { x: 378, y: 395 },
-    p29ShirtNumberReturn: { x: 445, y: 395 },
-    p29JacketColor: { x: 158, y: 409 },
-    p29JacketSize: { x: 225, y: 409 },
-    p29JacketCondition: { x: 280, y: 409 },
-    p29JacketNumberIssue: { x: 378, y: 409 },
-    p29JacketNumberReturn: { x: 445, y: 409 },
-    p29PantsColor: { x: 158, y: 422 },
-    p29PantsSize: { x: 225, y: 422 },
-    p29PantsCondition: { x: 280, y: 422 },
-    p29PantsNumberIssue: { x: 378, y: 422 },
-    p29PantsNumberReturn: { x: 445, y: 422 },
-    p29HatColor: { x: 158, y: 437 },
-    p29HatSize: { x: 225, y: 437 },
-    p29HatCondition: { x: 280, y: 437 },
-    p29HatNumberIssue: { x: 378, y: 437 },
-    p29HatNumberReturn: { x: 445, y: 437 },
-    p29TieColor: { x: 158, y: 451 },
-    p29TieSize: { x: 225, y: 451 },
-    p29TieCondition: { x: 280, y: 451 },
-    p29TieNumberIssue: { x: 378, y: 451 },
-    p29TieNumberReturn: { x: 445, y: 451 },
+    // ── Employee Information ───────────────────────────────────────────────────
+    p29EmpName: { x: 117, y: 179 },
+    p29EmpAddress: { x: 279, y: 179 },
+    p29EmpCity: { x: 462, y: 179 },
+    p29EmpState: { x: 114, y: 202 },
+    p29EmpZip: { x: 240, y: 202 },
+    p29EmpPosition: { x: 378, y: 202 },
+    p29EmpSite: { x: 160, y: 223 },
+    p29EmpDate: { x: 363, y: 223 },
 
-    p29BottomSignature: { x: 92, y: 726 }, // Canvas
-    p29IssuedDate: { x: 414, y: 726 },
+    // ── Equipment Categories – Checkboxes (left column) ───────────────────────
+    p29CatUniformApparel: { x: 90, y: 266 }, // Checkbox
+    p29CatCommEquip: { x: 90, y: 289 }, // Checkbox
+    p29CatVehicle: { x: 90, y: 312 }, // Checkbox
+    p29CatSafety: { x: 90, y: 334 }, // Checkbox
+    p29CatMisc: { x: 90, y: 356 }, // Checkbox
+    p29CatMiscOther: { x: 187, y: 354 },
+
+    // ── Equipment Categories – Checkboxes (right column) ─────────────────────
+    p29CatDutyGear: { x: 378, y: 267 }, // Checkbox
+    p29CatSiteEquip: { x: 378, y: 289 }, // Checkbox
+    p29CatKeys: { x: 378, y: 311 }, // Checkbox
+    p29CatAdmin: { x: 378, y: 334 }, // Checkbox
+
+    // ── Issued Items Table – 8 rows × 9 columns ───────────────────────────────
+    // Columns: Category | Item | Description | Color/Size | Condition | Qty | Value | DateIssued | Initial
+    // Row 1
+    p29ItemCat1: { x: 35, y: 436 },
+    p29ItemName1: { x: 114, y: 436 },
+    p29ItemDesc1: { x: 193, y: 436 },
+    p29ItemColor1: { x: 270, y: 436 },
+    p29ItemCond1: { x: 326, y: 436 },
+    p29ItemQty1: { x: 379, y: 436 },
+    p29ItemValue1: { x: 410, y: 436 },
+    p29ItemDateIssued1: { x: 477, y: 436 },
+    p29ItemInitial1: { x: 535, y: 436 },
+    // Row 2
+    p29ItemCat2: { x: 36, y: 462 },
+    p29ItemName2: { x: 114, y: 462 },
+    p29ItemDesc2: { x: 193, y: 462 },
+    p29ItemColor2: { x: 270, y: 462 },
+    p29ItemCond2: { x: 326, y: 462 },
+    p29ItemQty2: { x: 379, y: 462 },
+    p29ItemValue2: { x: 410, y: 462 },
+    p29ItemDateIssued2: { x: 477, y: 462 },
+    p29ItemInitial2: { x: 535, y: 462 },
+    // Row 3
+    p29ItemCat3: { x: 36, y: 489 },
+    p29ItemName3: { x: 114, y: 489 },
+    p29ItemDesc3: { x: 193, y: 489 },
+    p29ItemColor3: { x: 270, y: 489 },
+    p29ItemCond3: { x: 326, y: 489 },
+    p29ItemQty3: { x: 379, y: 489 },
+    p29ItemValue3: { x: 410, y: 489 },
+    p29ItemDateIssued3: { x: 477, y: 489 },
+    p29ItemInitial3: { x: 535, y: 489 },
+    // Row 4
+    p29ItemCat4: { x: 36, y: 516 },
+    p29ItemName4: { x: 114, y: 516 },
+    p29ItemDesc4: { x: 193, y: 516 },
+    p29ItemColor4: { x: 270, y: 516 },
+    p29ItemCond4: { x: 326, y: 516 },
+    p29ItemQty4: { x: 379, y: 516 },
+    p29ItemValue4: { x: 410, y: 516 },
+    p29ItemDateIssued4: { x: 477, y: 516 },
+    p29ItemInitial4: { x: 535, y: 516 },
+    // Row 5
+    p29ItemCat5: { x: 36, y: 547 },
+    p29ItemName5: { x: 114, y: 547 },
+    p29ItemDesc5: { x: 193, y: 547 },
+    p29ItemColor5: { x: 270, y: 547 },
+    p29ItemCond5: { x: 326, y: 547 },
+    p29ItemQty5: { x: 379, y: 547 },
+    p29ItemValue5: { x: 410, y: 547 },
+    p29ItemDateIssued5: { x: 477, y: 547 },
+    p29ItemInitial5: { x: 535, y: 547 },
+    // Row 6
+    p29ItemCat6: { x: 36, y: 575 },
+    p29ItemName6: { x: 114, y: 575 },
+    p29ItemDesc6: { x: 193, y: 575 },
+    p29ItemColor6: { x: 270, y: 575 },
+    p29ItemCond6: { x: 326, y: 575 },
+    p29ItemQty6: { x: 379, y: 575 },
+    p29ItemValue6: { x: 410, y: 575 },
+    p29ItemDateIssued6: { x: 477, y: 575 },
+    p29ItemInitial6: { x: 535, y: 575 },
+    // Row 7
+    p29ItemCat7: { x: 36, y: 603 },
+    p29ItemName7: { x: 114, y: 603 },
+    p29ItemDesc7: { x: 193, y: 603 },
+    p29ItemColor7: { x: 270, y: 603 },
+    p29ItemCond7: { x: 326, y: 603 },
+    p29ItemQty7: { x: 379, y: 603 },
+    p29ItemValue7: { x: 410, y: 603 },
+    p29ItemDateIssued7: { x: 477, y: 603 },
+    p29ItemInitial7: { x: 535, y: 603 },
+    // Row 8
+    p29ItemCat8: { x: 36, y: 631 },
+    p29ItemName8: { x: 114, y: 631 },
+    p29ItemDesc8: { x: 193, y: 631 },
+    p29ItemColor8: { x: 270, y: 631 },
+    p29ItemCond8: { x: 326, y: 631 },
+    p29ItemQty8: { x: 379, y: 631 },
+    p29ItemValue8: { x: 410, y: 631 },
+    p29ItemDateIssued8: { x: 477, y: 631 },
+    p29ItemInitial8: { x: 535, y: 631 },
+
+    // ── Employee Responsibility ────────────────────────────────────────────────
+    p29EmpRespInitial: { x: 162, y: 672 },
   },
   page30: {
-    p30EmployeeSignature: { x: 101, y: 307 }, // Canvas
-    p30IllegalDate: { x: 350, y: 307 },
-    p30IllegalWitness: { x: 98, y: 352 },
+    // ── Return of Property ────────────────────────────────────────────────────
+    p30ReturnInitial: { x: 163, y: 120 },
+
+    // ── Failure to Report / Failure to Return ─────────────────────────────────
+    p30FailureInitial: { x: 162, y: 185 },
+
+    // ── Authorization for Deduction ───────────────────────────────────────────
+    p30DeductionInitial: { x: 162, y: 252 },
+
+    // ── Signatures (Return of Property section) ───────────────────────────────
+    p30EmpSignature: { x: 179, y: 290 }, // Canvas
+    p30EmpSignDate: { x: 113, y: 314 },
+    p30SupSignature: { x: 398, y: 290 }, // Canvas
+    p30SupSignDate: { x: 332, y: 314 },
+
+    // ── Illegal Detention (existing – kept as-is) ─────────────────────────────
+    p30EmployeeSignature: { x: 84, y: 604 }, // Canvas
+    p30IllegalDate: { x: 339, y: 607 },
+    p30IllegalWitness: { x: 85, y: 651 },
   },
+
   page31: {
     p31Initial1: { x: 468, y: 260 },
     p31Initial2: { x: 87, y: 329 },
@@ -686,7 +774,7 @@ const coordinatesOfI9 = {
     s3FirstName: { x: 263, y: 126 },
     s3MiddleName: { x: 442, y: 126 },
 
-    s3P1SignatureOfPreparer: { x: 177, y:219 },
+    s3P1SignatureOfPreparer: { x: 177, y: 219 },
     s3P1Date: { x: 424, y: 242 },
 
     s3P1LastNameFamily: { x: 41, y: 279 },

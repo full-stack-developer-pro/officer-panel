@@ -17,8 +17,15 @@ import moment from "moment";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import userImg from "../images/avatar.png";
 import "../customCss/customPdf.css";
-import { useUser } from "../contexts/UserContext"
-import { Menu, MenuItem, Box, Typography, Avatar, Divider } from "@mui/material";
+import { useUser } from "../contexts/UserContext";
+import {
+  Menu,
+  MenuItem,
+  Box,
+  Typography,
+  Avatar,
+  Divider,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -288,7 +295,6 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
   return (
     <div className="site-details-header">
-
       {/* {!isOfficerSignedDoc && (
         <div className="signed-doc-pop-outer">
           <div className="signed-doc-pop-inner">
@@ -430,7 +436,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
           <img style={{ zIndex: 10 }} src={userImg} alt="officerimage" />
         </div>
 
-        <div>{user?.firstName || "Officer"}</div>
+        <div>
+          <span style={{ color: "#fff" }}>{user?.firstName || "Officer"}</span>
+        </div>
 
         <IoChevronDownOutline />
       </div>
@@ -475,22 +483,33 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         }}
       >
         <Box sx={{ padding: 0 }}>
-          <Typography variant="subtitle2" sx={{ color: "#084e8a", fontWeight: "bold" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "#084e8a", fontWeight: "bold" }}
+          >
             securitybasegroup
           </Typography>
 
-          <Typography variant="body2" sx={{ color: "text.secondary", fontSize: "12px" }}>
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary", fontSize: "12px" }}
+          >
             {user?.emailAddress}
           </Typography>
         </Box>
 
         <Divider sx={{ my: 1, backgroundColor: "#084e8a" }} />
 
-        <Button onClick={handleLogout} variant="contained" color="error" sx={{ width: "100%", py: 0.5 }}>
+        <Button
+          onClick={handleLogout}
+          variant="contained"
+          color="error"
+          sx={{ width: "100%", py: 0.5 }}
+        >
           Logout
         </Button>
       </Menu>
-    </div >
+    </div>
   );
 };
 
