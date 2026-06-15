@@ -1050,7 +1050,7 @@ button.date-bar-btn.active {
   .site-details-header {
     display: grid !important;
     grid-template-columns: auto 1fr auto !important;
-    grid-template-areas: 
+    grid-template-areas:
       "menu spacer profile"
       "button button button" !important;
     padding: 10px !important;
