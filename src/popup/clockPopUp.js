@@ -36,6 +36,72 @@ const ClockPopUp = ({ popupClose }) => {
   const [selectedOfficer, setSelectedOfficer] = useState(null);
   const [siteDetails, setSiteDetails] = useState(null);
   const [loadingSiteDetails, setLoadingSiteDetails] = useState(true);
+  const [confirmAction, setConfirmAction] = useState(null);
+
+  const triggerConfirm = (actionType, subNum) => {
+    let title = "";
+    let message = "";
+    let iconClass = "";
+    let themeColor = ""; // 'green' | 'amber' | 'red' | 'blue'
+    let confirmBtnText = "";
+    let onConfirmAction = null;
+
+    if (actionType === "start-shift") {
+      title = "Confirm Shift Start";
+      message = "Are you sure you want to START your shift? This will mark you as Clocked In.";
+      iconClass = "fas fa-play";
+      themeColor = "#10b981"; // emerald green
+      confirmBtnText = "Yes, Start Shift";
+      onConfirmAction = () => handleStartSubmit(subNum);
+    } else if (actionType === "end-shift") {
+      title = "Confirm Shift End";
+      message = "Are you sure you want to END your shift? This will mark you as Clocked Out.";
+      iconClass = "fas fa-power-off";
+      themeColor = "#ef4444"; // red
+      confirmBtnText = "Yes, End Shift";
+      onConfirmAction = () => handleEndSubmit(subNum);
+    } else if (actionType === "start-lunch") {
+      title = "Start Lunch Break";
+      message = "Are you sure you want to start your LUNCH break? Your shift will be paused.";
+      iconClass = "fas fa-utensils";
+      themeColor = "#f59e0b"; // amber
+      confirmBtnText = "Yes, Start Lunch";
+      onConfirmAction = () => handleEndSubmit(subNum);
+    } else if (actionType === "end-lunch") {
+      title = "Resume Shift";
+      message = "Are you sure you want to end your LUNCH break and resume your shift?";
+      iconClass = "fas fa-sign-in-alt";
+      themeColor = "#10b981"; // emerald green
+      confirmBtnText = "Yes, Resume Shift";
+      onConfirmAction = () => handleStartSubmit(subNum);
+    } else if (actionType === "start-break") {
+      title = "Start Short Break";
+      message = "Are you sure you want to start your BREAK? Your shift will be paused.";
+      iconClass = "fas fa-coffee";
+      themeColor = "#3b82f6"; // blue
+      confirmBtnText = "Yes, Start Break";
+      onConfirmAction = () => handleEndSubmit(subNum);
+    } else if (actionType === "end-break") {
+      title = "Resume Shift";
+      message = "Are you sure you want to end your BREAK and resume your shift?";
+      iconClass = "fas fa-sign-in-alt";
+      themeColor = "#10b981"; // emerald green
+      confirmBtnText = "Yes, Resume Shift";
+      onConfirmAction = () => handleStartSubmit(subNum);
+    }
+
+    setConfirmAction({
+      title,
+      message,
+      iconClass,
+      themeColor,
+      confirmBtnText,
+      onConfirm: () => {
+        if (onConfirmAction) onConfirmAction();
+        setConfirmAction((prev) => ({ ...prev, isSubmitted: true }));
+      }
+    });
+  };
 
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
@@ -481,6 +547,12 @@ const ClockPopUp = ({ popupClose }) => {
     };
   }, [shiftEnd]);
 
+  useEffect(() => {
+    if (!btnloading && confirmAction?.isSubmitted) {
+      setConfirmAction(null);
+    }
+  }, [btnloading, confirmAction]);
+
   return (
     <>
       <div className="main-popup-sec">
@@ -532,7 +604,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={ShiftStart}
                   alt="Shift Start"
-                  onClick={() => handleStartSubmit(1)}
+                  onClick={() => triggerConfirm("start-shift", 1)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -540,7 +612,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={ShiftEnd}
                   alt="Shift End"
-                  onClick={() => handleEndSubmit(1)}
+                  onClick={() => triggerConfirm("end-shift", 1)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -548,7 +620,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={LunchStart}
                   alt="Lunch Start"
-                  onClick={() => handleEndSubmit(2)}
+                  onClick={() => triggerConfirm("start-lunch", 2)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -556,7 +628,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={LunchEnd}
                   alt="Lunch End"
-                  onClick={() => handleStartSubmit(2)}
+                  onClick={() => triggerConfirm("end-lunch", 2)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -564,7 +636,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={BreakStart}
                   alt="Break Start"
-                  onClick={() => handleEndSubmit(3)}
+                  onClick={() => triggerConfirm("start-break", 3)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -572,7 +644,7 @@ const ClockPopUp = ({ popupClose }) => {
                 <img
                   src={BreakEnd}
                   alt="Break End"
-                  onClick={() => handleStartSubmit(3)}
+                  onClick={() => triggerConfirm("end-break", 3)}
                   style={{ pointerEvents: btnloading ? "none" : "auto" }}
                 />
               )}
@@ -678,6 +750,212 @@ const ClockPopUp = ({ popupClose }) => {
           </div>
         </div>
       </div>
+
+      {confirmAction && (
+        <div className="clock-confirm-overlay">
+          <div className="clock-confirm-modal">
+            <div className="clock-confirm-icon-container" style={{ backgroundColor: `${confirmAction.themeColor}1a` }}>
+              <i className={confirmAction.iconClass} style={{ color: confirmAction.themeColor }}></i>
+            </div>
+            <h3 className="clock-confirm-title">{confirmAction.title}</h3>
+            <p className="clock-confirm-message">{confirmAction.message}</p>
+            
+            <div className="clock-confirm-time-badge">
+              <i className="far fa-clock"></i>
+              <span>Action time: {moment().format("h:mm A")}</span>
+            </div>
+
+            <div className="clock-confirm-actions">
+              <button 
+                type="button" 
+                className="clock-confirm-btn-cancel" 
+                onClick={() => setConfirmAction(null)}
+                disabled={btnloading}
+              >
+                Cancel
+              </button>
+              <button 
+                type="button" 
+                className="clock-confirm-btn-proceed" 
+                style={{ backgroundColor: confirmAction.themeColor }}
+                onClick={confirmAction.onConfirm}
+                disabled={btnloading}
+              >
+                {btnloading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin me-2"></i>
+                    Processing...
+                  </>
+                ) : (
+                  confirmAction.confirmBtnText
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .clock-confirm-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background-color: rgba(15, 23, 42, 0.45);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 100000;
+          animation: fadeIn 0.2s ease-out;
+        }
+
+        .clock-confirm-modal {
+          background: #ffffff;
+          border-radius: 16px;
+          padding: 32px 24px;
+          width: 90%;
+          max-width: 420px;
+          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          animation: scaleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .clock-confirm-icon-container {
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 20px;
+        }
+
+        .clock-confirm-icon-container i {
+          font-size: 28px;
+        }
+
+        .clock-confirm-title {
+          font-size: 22px;
+          font-weight: 700;
+          color: #1e293b;
+          margin: 0 0 12px 0;
+        }
+
+        .clock-confirm-message {
+          font-size: 15px;
+          color: #64748b;
+          line-height: 1.5;
+          margin: 0 0 20px 0;
+        }
+
+        .clock-confirm-time-badge {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background-color: #f1f5f9;
+          padding: 8px 16px;
+          border-radius: 30px;
+          font-size: 13px;
+          font-weight: 500;
+          color: #475569;
+          margin-bottom: 24px;
+        }
+
+        .clock-confirm-time-badge i {
+          font-size: 14px;
+          color: #64748b;
+        }
+
+        .clock-confirm-actions {
+          display: flex;
+          gap: 12px;
+          width: 100%;
+        }
+
+        .clock-confirm-btn-cancel,
+        .clock-confirm-btn-proceed {
+          flex: 1;
+          padding: 12px 16px;
+          border-radius: 10px;
+          font-size: 15px;
+          font-weight: 600;
+          border: none;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          white-space: nowrap;
+        }
+
+        .clock-confirm-btn-cancel {
+          background-color: #f1f5f9;
+          color: #475569;
+        }
+
+        .clock-confirm-btn-cancel:hover {
+          background-color: #e2e8f0;
+          color: #334155;
+        }
+
+        .clock-confirm-btn-proceed {
+          color: #ffffff;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .clock-confirm-btn-proceed:hover {
+          filter: brightness(0.95);
+          transform: translateY(-1px);
+          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .clock-confirm-btn-proceed:active {
+          transform: translateY(0);
+        }
+
+        .clock-confirm-btn-cancel:disabled,
+        .clock-confirm-btn-proceed:disabled {
+          cursor: not-allowed;
+          pointer-events: none;
+          opacity: 0.6;
+          box-shadow: none;
+          transform: none;
+        }
+
+        @media (max-width: 480px) {
+          .clock-confirm-actions {
+            flex-direction: column;
+            gap: 10px;
+          }
+          .clock-confirm-btn-proceed {
+            order: 1;
+            width: 100%;
+          }
+          .clock-confirm-btn-cancel {
+            order: 2;
+            width: 100%;
+          }
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+          from {
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+          }
+        }
+      `}</style>
     </>
   );
 };
