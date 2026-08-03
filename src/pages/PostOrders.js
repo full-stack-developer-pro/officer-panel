@@ -43,6 +43,21 @@ const PostOrders = () => {
       });
   };
 
+  const getImageUrl = (dataObj) => {
+    if (!dataObj) return "";
+    const rawImg = dataObj?.image || dataObj?.postOrderImage || dataObj?.attachments || dataObj?.file;
+    if (!rawImg) return "";
+    if (typeof rawImg === "string") return rawImg;
+    if (Array.isArray(rawImg) && rawImg.length > 0) {
+      const first = rawImg[0];
+      return typeof first === "string" ? first : (first?.url || first?.path || "");
+    }
+    if (typeof rawImg === "object") {
+      return rawImg?.url || rawImg?.path || "";
+    }
+    return "";
+  };
+
   return (
     <>
       <TopBarMenu />
@@ -92,6 +107,12 @@ const PostOrders = () => {
                 "--"
               )}
             </p>
+            {data?.phoneNo && (
+              <p className="m-0 mt-1">
+                <b>Phone: </b>
+                {data.phoneNo}
+              </p>
+            )}
           </div>
         </div>
         <div className="Officer-details-bar">
@@ -189,6 +210,29 @@ const PostOrders = () => {
             )}
           </div>
         </div>
+
+        {getImageUrl(data) && (
+          <>
+            <div className="Officer-details-bar">
+              <p>Attachment Image</p>
+            </div>
+            <div>
+              <div className="Shift-start-sec text-center">
+                <img
+                  src={getImageUrl(data)}
+                  alt="Post Order Attachment"
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "350px",
+                    borderRadius: "8px",
+                    border: "1px solid #ddd",
+                    padding: "4px",
+                  }}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </>
   );
