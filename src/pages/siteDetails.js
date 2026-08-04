@@ -234,7 +234,9 @@ const SiteDetails = () => {
                 <h3>{detail.title}</h3>
                 <img src={detail.image} alt={`${detail.title} icon`} />
               </div>
-              {clockPopUp && <ClockPopUp popupClose={setClockPopUp} />}
+              {clockPopUp && (
+                <ClockPopUp popupClose={setClockPopUp} siteId={params?.id} />
+              )}
             </>
           )}
         </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import DataService from "../services/data.service";
 import ShiftStart from "../images/ShiftStart.png";
 import ShiftEnd from "../images/ShiftEnd.png";
@@ -16,8 +16,9 @@ import moment from "moment";
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
 
-const ClockPopUp = ({ popupClose }) => {
+const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
   const navigate = useNavigate();
+  const params = useParams();
   const [data, setData] = useState([]);
   const [btnloading, setBtnloading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -104,8 +105,71 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const userId = JSON.parse(localStorage.getItem("userId"));
-  const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
-  const siteId = storedClientData?.testI;
+
+  const getSiteId = () => {
+    // 1. Direct prop passed to component
+    if (propSiteId) return propSiteId;
+
+    // 2. React Router params (:id or :siteId)
+    if (params?.id) return params.id;
+    if (params?.siteId) return params.siteId;
+
+    // 3. Extract siteId from current URL pathname
+    if (typeof window !== "undefined" && window.location) {
+      const pathname = window.location.pathname;
+      const siteDetailsMatch = pathname.match(/\/site-details\/([^/]+)/);
+      if (siteDetailsMatch && siteDetailsMatch[1]) return siteDetailsMatch[1];
+
+      const siteMemoMatch = pathname.match(/\/site-memo\/([^/]+)/);
+      if (siteMemoMatch && siteMemoMatch[1]) return siteMemoMatch[1];
+
+      const hexMatch = pathname.match(/\b[a-fA-F0-9]{24}\b/);
+      if (hexMatch && hexMatch[0]) return hexMatch[0];
+    }
+
+    // 4. Fallback to localStorage ("wTestI")
+    try {
+      const rawData = localStorage.getItem("wTestI");
+      if (rawData) {
+        const parsed = JSON.parse(rawData);
+        if (typeof parsed === "string") return parsed;
+        if (parsed && typeof parsed === "object") {
+          return (
+            parsed.testI ||
+            parsed._id ||
+            parsed.id ||
+            parsed.siteId ||
+            parsed.clientSiteId ||
+            null
+          );
+        }
+      }
+    } catch (e) {
+      console.error("Error reading wTestI from localStorage:", e);
+    }
+
+    return null;
+  };
+
+  const siteId = getSiteId();
+
+  useEffect(() => {
+    if (siteId) {
+      try {
+        const rawData = localStorage.getItem("wTestI");
+        let parsed = rawData ? JSON.parse(rawData) : null;
+        if (!parsed || typeof parsed !== "object" || parsed.testI !== siteId) {
+          const updateData =
+            typeof parsed === "object" && parsed !== null
+              ? { ...parsed, testI: siteId }
+              : { testI: siteId };
+          localStorage.setItem("wTestI", JSON.stringify(updateData));
+        }
+      } catch (e) {
+        localStorage.setItem("wTestI", JSON.stringify({ testI: siteId }));
+      }
+    }
+  }, [siteId]);
 
   const locationIntervalRef = useRef(null);
 
@@ -195,9 +259,10 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const fetchSessionStatus = () => {
+    const activeSiteId = getSiteId() || siteId;
     if (!userId) return;
-    if (!siteId) return;
-    DataService.getSessionStatus(userId, siteId)
+    if (!activeSiteId) return;
+    DataService.getSessionStatus(userId, activeSiteId)
       .then((res) => {
         if (res.data.success) {
           if (res.data.hasActiveSession && res.data.data) {
@@ -228,9 +293,10 @@ const ClockPopUp = ({ popupClose }) => {
       Notification.requestPermission().catch(() => { });
     }
     fetchSessionStatus();
-    if (siteId) {
+    const activeSiteId = getSiteId() || siteId;
+    if (activeSiteId) {
       setLoadingSiteDetails(true);
-      DataService.getSitesById(siteId)
+      DataService.getSitesById(activeSiteId)
         .then((res) => {
           if (res?.data?.success && res.data.data) {
             setSiteDetails(res.data.data);
@@ -250,9 +316,10 @@ const ClockPopUp = ({ popupClose }) => {
   }, [siteId]);
 
   const fetchOfficers = () => {
-    if (!siteId) return;
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId) return;
     const localDateTime = moment().format("YYYY-MM-DDTHH:mm:ss");
-    DataService.getOfficersBySite(siteId, { dateTime: localDateTime })
+    DataService.getOfficersBySite(activeSiteId, { dateTime: localDateTime })
       .then((res) => {
         if (res?.data?.success) {
           setOfficers(res.data.data || []);
@@ -264,12 +331,17 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const getForAttendence = () => {
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId) {
+      toast.error("Site ID missing. Please reload the page or select a site.");
+      return;
+    }
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const latitude = position.coords.latitude;
           const longitude = position.coords.longitude;
-          DataService.getForAttendence(siteId, latitude, longitude)
+          DataService.getForAttendence(activeSiteId, latitude, longitude)
             .then((response) => {
               setData(response?.data?.data);
               handleStartSubmit(1);
@@ -300,6 +372,13 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const handleStartSubmit = (num) => {
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId) {
+      toast.error("Site ID missing. Please reload the page or select a site.");
+      setLoading(false);
+      setBtnloading(false);
+      return;
+    }
     setLoading(true);
     setBtnloading(true);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -309,7 +388,7 @@ const ClockPopUp = ({ popupClose }) => {
         const { latitude, longitude } = position.coords;
         const data = {
           userId: userId,
-          clientSiteId: siteId,
+          clientSiteId: activeSiteId,
           clockInType: num,
           timezone: timezone,
           latitude,
@@ -377,7 +456,7 @@ const ClockPopUp = ({ popupClose }) => {
               lowerMessage.includes("sitememo")
             ) {
               popupClose(false);
-              navigate(`/dashboard/site-memo/${siteId}`);
+              navigate(`/dashboard/site-memo/${activeSiteId}`);
             } else if (
               lowerMessage.includes("w4") ||
               lowerMessage.includes("w-4")
@@ -414,6 +493,13 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const handleEndSubmit = (num) => {
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId) {
+      toast.error("Site ID missing. Please reload the page or select a site.");
+      setLoading(false);
+      setBtnloading(false);
+      return;
+    }
     setLoading(true);
     setBtnloading(true);
 
@@ -422,7 +508,7 @@ const ClockPopUp = ({ popupClose }) => {
         const { latitude, longitude } = position.coords;
         const data = {
           userId: userId,
-          clientSiteId: siteId,
+          clientSiteId: activeSiteId,
           clockOutType: num,
           outLatitude: latitude,
           outLongitude: longitude,
@@ -473,7 +559,9 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const getClockInOut = () => {
-    DataService.getClockInOut(siteId)
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId) return;
+    DataService.getClockInOut(activeSiteId)
       .then((data) => {
         setClockOutData(data.data.data);
         setClientSiteId(data.data?.clientSiteId);
@@ -484,14 +572,15 @@ const ClockPopUp = ({ popupClose }) => {
   };
 
   const checkUserLocation = () => {
-    if (!siteId || !userId) return;
+    const activeSiteId = getSiteId() || siteId;
+    if (!activeSiteId || !userId) return;
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const data = {
           userId: userId,
-          siteId: siteId,
+          siteId: activeSiteId,
           latitude,
           longitude,
         };
