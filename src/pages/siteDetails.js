@@ -44,16 +44,14 @@ const SiteDetails = () => {
     DataService.getOfficersById(userId)
       .then((res) => {
         const orgId = res.data?.data?.organizationId;
-        console.log(orgId, "orgId");
         if (orgId) {
           DataService.getWorkOrdersByOrgId(orgId)
             .then((woRes) => {
-              console.log(woRes, "woRes");
               const workOrder = woRes.data?.data || woRes.data;
               if (workOrder && workOrder._id) {
                 DataService.checkWorkOrderSignature(workOrder._id)
                   .then((signRes) => {
-                    console.log("Work order already signed by this officer.");
+
                   })
                   .catch((err) => {
                     setPendingWorkOrder(workOrder);
@@ -90,8 +88,8 @@ const SiteDetails = () => {
         console.error("Error fetching officer data:", error);
         toast.error(
           error.response.data.message ||
-            error.message ||
-            "Failed to fetch site details",
+          error.message ||
+          "Failed to fetch site details",
         );
       });
   };

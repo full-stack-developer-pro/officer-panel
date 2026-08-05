@@ -40,7 +40,6 @@ const SchedulePopUp = ({ setSchedulePop }) => {
     const fetchShifts = async () => {
       try {
         const response = await DataService.getScheduleById(userId);
-        console.log(response);
 
         const shiftsData = response.data.data
           .map((schedule) =>
@@ -66,7 +65,6 @@ const SchedulePopUp = ({ setSchedulePop }) => {
   );
 
   // Debugging logs
-  console.log("Filtered Shifts:", filteredShifts);
 
   const timeSlots = [
     "00:00 AM",
@@ -176,25 +174,22 @@ const SchedulePopUp = ({ setSchedulePop }) => {
 
                     <div className="right-side-date-bar-sec">
                       <button
-                        className={`date-bar-btn ${
-                          view === "day" ? "active" : ""
-                        }`}
+                        className={`date-bar-btn ${view === "day" ? "active" : ""
+                          }`}
                         onClick={() => setView("day")}
                       >
                         Day
                       </button>
                       <button
-                        className={`date-bar-btn ${
-                          view === "week" ? "active" : ""
-                        }`}
+                        className={`date-bar-btn ${view === "week" ? "active" : ""
+                          }`}
                         onClick={() => setView("week")}
                       >
                         Week List
                       </button>
                       <button
-                        className={`date-bar-btn ${
-                          view === "monthly" ? "active" : ""
-                        }`}
+                        className={`date-bar-btn ${view === "monthly" ? "active" : ""
+                          }`}
                         onClick={() => setView("monthly")}
                       >
                         Month List
@@ -224,9 +219,8 @@ const SchedulePopUp = ({ setSchedulePop }) => {
                             {timeSlots.map((time, i) => (
                               <div
                                 key={i}
-                                className={`shift-block ${
-                                  isWithinShift(time, shift) ? "highlight" : ""
-                                }`}
+                                className={`shift-block ${isWithinShift(time, shift) ? "highlight" : ""
+                                  }`}
                               >
                                 &nbsp;
                               </div>

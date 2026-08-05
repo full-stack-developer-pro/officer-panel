@@ -90,9 +90,7 @@ const EmployeeRecord = () => {
       formData.append("employeeRecord", pdfFile);
 
       const response = await DataService.uploadDocument(userId, formData);
-      console.log(response);
       if (response.status === 200) {
-        console.log("PDF uploaded successfully:", response.data);
         toast.success("PDF saved successfully!");
       }
     } catch (error) {
@@ -280,7 +278,6 @@ const EmployeeRecord = () => {
             );
 
             if (!hasSignature) {
-              console.log(`Empty signature canvas: ${fieldId}, skipping...`);
               continue;
             }
 
@@ -294,13 +291,6 @@ const EmployeeRecord = () => {
             const originalHeight = canvas.height;
             const scaledWidth = originalWidth * signatureScaleFactor;
             const scaledHeight = originalHeight * signatureScaleFactor;
-
-            console.log(`Signature ${fieldId}:`, {
-              coordinates: { x, y },
-              originalDimensions: { originalWidth, originalHeight },
-              scaledDimensions: { scaledWidth, scaledHeight },
-              page: pageNumber + 1,
-            });
 
             pdfPage.drawImage(pngImage, {
               x: x,
@@ -2047,7 +2037,8 @@ input, textarea { outline: none; }
         </h5>
         <p>
           I acknowledge that I have read and understand the drug test policy and
-          authorize Security Base Group, Inc. to conduct the â€œOral Screenâ€ exam.
+          authorize Security Base Group, Inc. to conduct the â€œOral Screenâ€
+          exam.
         </p>
         <div className="row">
           <div className="col-sm-6">
@@ -2236,12 +2227,12 @@ input, textarea { outline: none; }
         <h5 className="mb-1 fw-bold">UNAUTHORIZED TELEPHONE USE:</h5>
         <p>
           When on duty, aside from business use for benefit of Security Base
-          Group, the use of the clientâ€™s telephone for any reason other than an
-          emergency is strictly prohibited. All business phones are computerized
-          to keep a status of the date and time all calls are made from each
-          telephone. Unauthorized use of telephones will result in restitution
-          of time spent making the calls and costs charged by the telephone
-          service provider, and may result in immediate termination.
+          Group, the use of the clientâ€™s telephone for any reason other than
+          an emergency is strictly prohibited. All business phones are
+          computerized to keep a status of the date and time all calls are made
+          from each telephone. Unauthorized use of telephones will result in
+          restitution of time spent making the calls and costs charged by the
+          telephone service provider, and may result in immediate termination.
         </p>
         <p className="l_input">
           Initials:{" "}
@@ -3835,15 +3826,15 @@ input, textarea { outline: none; }
           <b>
             <u>Ensuing Disciplinary Action</u>
           </b>{" "}
-          â€“ Failure to make an appropriate call-off to a supervisor will subject
-          an employee to <b>TERMINATION</b>.
+          â€“ Failure to make an appropriate call-off to a supervisor will
+          subject an employee to <b>TERMINATION</b>.
         </p>
         <p>
           <b>
             4. <u>NO-SHOW</u>
           </b>{" "}
-          â€“ (Also called a NO-CALL NO-SHOW) Defined as an employee's failure to
-          report for assigned duties and failure to notify a Security Base
+          â€“ (Also called a NO-CALL NO-SHOW) Defined as an employee's failure
+          to report for assigned duties and failure to notify a Security Base
           Group, Inc. Supervisor of the employee's inability to report. <br />
           <b>
             <u>Ensuing Disciplinary Action</u>
@@ -3855,10 +3846,11 @@ input, textarea { outline: none; }
           <b>
             5. <u>EMERGENCIES</u>
           </b>{" "}
-          â€“ Defined as unavoidable, unplanned, last-minute situations requiring
-          your immediate attention and absence from your post. Emergencies are
-          to be handled personally by a Security Base Group Inc. Supervisor on a
-          priority basis upon notification of the emergency situation. <br />
+          â€“ Defined as unavoidable, unplanned, last-minute situations
+          requiring your immediate attention and absence from your post.
+          Emergencies are to be handled personally by a Security Base Group Inc.
+          Supervisor on a priority basis upon notification of the emergency
+          situation. <br />
           <b>
             <u>Ensuing Disciplinary Action</u>
           </b>{" "}
@@ -4598,10 +4590,10 @@ input, textarea { outline: none; }
           dispute (whether based on contract, tort, or statutory duty or
           prohibition, including any prohibition against discrimination or
           harassment) to arbitration, in accordance with [California Code of
-          Civil Procedure Â§Â§1280 through 1294.2. Either Employee or the Company
-          may enforce the award of the arbitrator under Code of Civil Procedure
-          Â§1285. Employee and the Company understand that they are waiving their
-          rights to a jury trial.
+          Civil Procedure Â§Â§1280 through 1294.2. Either Employee or the
+          Company may enforce the award of the arbitrator under Code of Civil
+          Procedure Â§1285. Employee and the Company understand that they are
+          waiving their rights to a jury trial.
         </p>
         <p className="my-2">
           <u>Claims Covered By This Agreement.</u>This Agreement applies to all
@@ -4886,9 +4878,9 @@ input, textarea { outline: none; }
             duty during the meal period. Most posts consist of a four (4) to
             eight (8) hour shift with no â€œoff the clockâ€ lunch break. I
             understand that I am not to leave the site for lunch breaks, and I
-            will be paid for all time worked during this â€œon-duty meal breakâ€.
-            None of our sites provide an offsite meal break. Therefore, I
-            understand that I should plan to bring my own meal.
+            will be paid for all time worked during this â€œon-duty meal
+            breakâ€. None of our sites provide an offsite meal break. Therefore,
+            I understand that I should plan to bring my own meal.
           </p>
           <p className="my-2">
             I have read and understand the above and agree to the on-duty meal
@@ -4906,9 +4898,9 @@ input, textarea { outline: none; }
           </p>
           <p className="my-2">
             I also understand that I am required to take a ten-minute rest
-            period every â€œfour hoursâ€ of work or major portion of four hours of
-            work. I further understand that the rest period should be taken as
-            close to the middle of each work period as possible.
+            period every â€œfour hoursâ€ of work or major portion of four hours
+            of work. I further understand that the rest period should be taken
+            as close to the middle of each work period as possible.
           </p>
           <p className="l_input my-4">
             I acknowledge that I have read this agreement, understand it, and
@@ -5095,12 +5087,17 @@ input, textarea { outline: none; }
 
       <div className="pageSec p29">
         <h2 className="pageHead">Security Base Group, Inc.</h2>
-        <h4 className="text-center fw-bold" style={{ textTransform: "uppercase" }}>
-          Uniform &amp; Equipment Issuance, Responsibility &amp; Return Agreement
+        <h4
+          className="text-center fw-bold"
+          style={{ textTransform: "uppercase" }}
+        >
+          Uniform &amp; Equipment Issuance, Responsibility &amp; Return
+          Agreement
         </h4>
         <p className="my-2" style={{ fontSize: "0.85rem" }}>
-          THIS AGREEMENT APPLIES TO ALL UNIFORMS, EQUIPMENT, AND COMPANY PROPERTY ISSUED.
-          Items issued may vary based on assignment, position, and client requirements.
+          THIS AGREEMENT APPLIES TO ALL UNIFORMS, EQUIPMENT, AND COMPANY
+          PROPERTY ISSUED. Items issued may vary based on assignment, position,
+          and client requirements.
         </p>
 
         <p className="fw-bold mb-1">Employee Information</p>
@@ -5141,7 +5138,8 @@ input, textarea { outline: none; }
         <div className="row mb-2">
           <div className="col-sm-6">
             <p className="l_input">
-              Site/Assignment: <input className="b_input mb-0" id="p29EmpSite" />
+              Site/Assignment:{" "}
+              <input className="b_input mb-0" id="p29EmpSite" />
             </p>
           </div>
           <div className="col-sm-6">
@@ -5151,47 +5149,110 @@ input, textarea { outline: none; }
           </div>
         </div>
 
-        <p className="fw-bold mb-1">Equipment Categories (Check all that apply)</p>
+        <p className="fw-bold mb-1">
+          Equipment Categories (Check all that apply)
+        </p>
         <div className="row mb-2">
           <div className="col-sm-6">
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatUniformApparel" />
-              <label className="form-check-label" htmlFor="p29CatUniformApparel">Uniform Apparel</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatUniformApparel"
+              />
+              <label
+                className="form-check-label"
+                htmlFor="p29CatUniformApparel"
+              >
+                Uniform Apparel
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatCommEquip" />
-              <label className="form-check-label" htmlFor="p29CatCommEquip">Communication Equipment</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatCommEquip"
+              />
+              <label className="form-check-label" htmlFor="p29CatCommEquip">
+                Communication Equipment
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatVehicle" />
-              <label className="form-check-label" htmlFor="p29CatVehicle">Vehicle &amp; Patrol Equipment</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatVehicle"
+              />
+              <label className="form-check-label" htmlFor="p29CatVehicle">
+                Vehicle &amp; Patrol Equipment
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatSafety" />
-              <label className="form-check-label" htmlFor="p29CatSafety">Safety Equipment</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatSafety"
+              />
+              <label className="form-check-label" htmlFor="p29CatSafety">
+                Safety Equipment
+              </label>
             </div>
             <div className="form-check d-flex align-items-center gap-2">
-              <input className="form-check-input" type="checkbox" id="p29CatMisc" />
-              <label className="form-check-label" htmlFor="p29CatMisc">Miscellaneous/Other:</label>
-              <input className="b_input mb-0" id="p29CatMiscOther" style={{ flex: 1 }} />
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatMisc"
+              />
+              <label className="form-check-label" htmlFor="p29CatMisc">
+                Miscellaneous/Other:
+              </label>
+              <input
+                className="b_input mb-0"
+                id="p29CatMiscOther"
+                style={{ flex: 1 }}
+              />
             </div>
           </div>
           <div className="col-sm-6">
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatDutyGear" />
-              <label className="form-check-label" htmlFor="p29CatDutyGear">Duty Gear</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatDutyGear"
+              />
+              <label className="form-check-label" htmlFor="p29CatDutyGear">
+                Duty Gear
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatSiteEquip" />
-              <label className="form-check-label" htmlFor="p29CatSiteEquip">Site-Specific Equipment</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatSiteEquip"
+              />
+              <label className="form-check-label" htmlFor="p29CatSiteEquip">
+                Site-Specific Equipment
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatKeys" />
-              <label className="form-check-label" htmlFor="p29CatKeys">Keys &amp; Access Devices</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatKeys"
+              />
+              <label className="form-check-label" htmlFor="p29CatKeys">
+                Keys &amp; Access Devices
+              </label>
             </div>
             <div className="form-check">
-              <input className="form-check-input" type="checkbox" id="p29CatAdmin" />
-              <label className="form-check-label" htmlFor="p29CatAdmin">Administrative Items</label>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="p29CatAdmin"
+              />
+              <label className="form-check-label" htmlFor="p29CatAdmin">
+                Administrative Items
+              </label>
             </div>
           </div>
         </div>
@@ -5214,15 +5275,69 @@ input, textarea { outline: none; }
           <tbody>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((row) => (
               <tr key={row}>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemCat${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemName${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemDesc${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemColor${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemCond${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemQty${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemValue${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemDateIssued${row}`} /></td>
-                <td><input className="w-100 mb-0" style={{ border: 0 }} id={`p29ItemInitial${row}`} /></td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemCat${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemName${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemDesc${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemColor${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemCond${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemQty${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemValue${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemDateIssued${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    className="w-100 mb-0"
+                    style={{ border: 0 }}
+                    id={`p29ItemInitial${row}`}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -5230,11 +5345,18 @@ input, textarea { outline: none; }
 
         <p className="fw-bold mb-1">Employee Responsibility</p>
         <p style={{ fontSize: "0.85rem" }}>
-          I acknowledge that all items listed are property of Security Base Group Inc. I accept full responsibility for care,
-          proper use, and safekeeping. I am responsible for any loss, theft, or damage beyond normal wear and tear.
+          I acknowledge that all items listed are property of Security Base
+          Group Inc. I accept full responsibility for care, proper use, and
+          safekeeping. I am responsible for any loss, theft, or damage beyond
+          normal wear and tear.
         </p>
         <p className="l_input">
-          <b>Employee Initial:</b> <input className="b_input mb-0" id="p29EmpRespInitial" style={{ width: "100px" }} />
+          <b>Employee Initial:</b>{" "}
+          <input
+            className="b_input mb-0"
+            id="p29EmpRespInitial"
+            style={{ width: "100px" }}
+          />
         </p>
 
         <p className="pageFoot">29</p>
@@ -5246,31 +5368,49 @@ input, textarea { outline: none; }
         {/* Return of Property */}
         <p className="fw-bold mb-1">Return of Property</p>
         <p style={{ fontSize: "0.9rem" }}>
-          All items must be returned within five (5) calendar days upon termination or request. Items must be returned in
-          acceptable condition.
+          All items must be returned within five (5) calendar days upon
+          termination or request. Items must be returned in acceptable
+          condition.
         </p>
         <p className="l_input">
-          <b>Employee Initial:</b> <input className="b_input mb-0" id="p30ReturnInitial" style={{ width: "100px" }} />
+          <b>Employee Initial:</b>{" "}
+          <input
+            className="b_input mb-0"
+            id="p30ReturnInitial"
+            style={{ width: "100px" }}
+          />
         </p>
 
         {/* Failure to Report / Failure to Return */}
         <p className="fw-bold mb-1">Failure to Report / Failure to Return</p>
         <p style={{ fontSize: "0.9rem" }}>
-          If I receive company property and fail to report to the assigned duties or fail to return items, I remain financially
-          responsible for replacement costs.
+          If I receive company property and fail to report to the assigned
+          duties or fail to return items, I remain financially responsible for
+          replacement costs.
         </p>
         <p className="l_input">
-          <b>Employee Initial:</b> <input className="b_input mb-0" id="p30FailureInitial" style={{ width: "100px" }} />
+          <b>Employee Initial:</b>{" "}
+          <input
+            className="b_input mb-0"
+            id="p30FailureInitial"
+            style={{ width: "100px" }}
+          />
         </p>
 
         {/* Authorization for Deduction */}
         <p className="fw-bold mb-1">Authorization for Deduction</p>
         <p style={{ fontSize: "0.9rem" }}>
-          I voluntarily authorize deduction of replacement costs for unreturned items from my final paycheck to the extent
-          permitted by California law. This will not reduce wages below minimum wage.
+          I voluntarily authorize deduction of replacement costs for unreturned
+          items from my final paycheck to the extent permitted by California
+          law. This will not reduce wages below minimum wage.
         </p>
         <p className="l_input">
-          <b>Employee Initial:</b> <input className="b_input mb-0" id="p30DeductionInitial" style={{ width: "100px" }} />
+          <b>Employee Initial:</b>{" "}
+          <input
+            className="b_input mb-0"
+            id="p30DeductionInitial"
+            style={{ width: "100px" }}
+          />
         </p>
 
         <p className="fw-bold mb-2">Signatures:</p>
@@ -5284,7 +5424,9 @@ input, textarea { outline: none; }
                 height="100"
                 id="p30EmpSignature"
               ></canvas>
-              <button type="button" className="clear-signature">Clear</button>
+              <button type="button" className="clear-signature">
+                Clear
+              </button>
               <div className="signature-label">Employee Signature</div>
             </div>
             <p className="l_input mt-2">
@@ -5300,7 +5442,9 @@ input, textarea { outline: none; }
                 height="100"
                 id="p30SupSignature"
               ></canvas>
-              <button type="button" className="clear-signature">Clear</button>
+              <button type="button" className="clear-signature">
+                Clear
+              </button>
               <div className="signature-label">Supervisor Signature</div>
             </div>
             <p className="l_input mt-2">

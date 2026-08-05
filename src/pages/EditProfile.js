@@ -61,17 +61,17 @@ const EditProfile = () => {
   const [documents, setDocuments] = useState(
     user?.documentDetails?.length > 0
       ? user.documentDetails.map((doc) => ({
-          id: doc._id || uuidv4(),
-          documentName: doc.documentName || "",
-          documentNumber: doc.documentNumber || "",
-          documentFile: null,
-          documentUrl: doc.documentFile?.path || "",
-          startDate: doc.startDate ? dayjs(doc.startDate) : null,
-          expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-          _id: doc._id,
-          isExisting: true,
-          isNew: false,
-        }))
+        id: doc._id || uuidv4(),
+        documentName: doc.documentName || "",
+        documentNumber: doc.documentNumber || "",
+        documentFile: null,
+        documentUrl: doc.documentFile?.path || "",
+        startDate: doc.startDate ? dayjs(doc.startDate) : null,
+        expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+        _id: doc._id,
+        isExisting: true,
+        isNew: false,
+      }))
       : []
   );
 
@@ -83,15 +83,15 @@ const EditProfile = () => {
 
   const getInitialData = async () => {
     try {
-      const countriesRes = await DataService.getCountries();
-      setAllCountry(countriesRes?.data || []);
+      // const countriesRes = await DataService.getCountries();
+      // setAllCountry(countriesRes?.data || []);
 
-      if (user?.country) {
-        const userCountry = countriesRes?.data?.find(
-          (item) => item?.name?.common === user?.country
-        );
-        setCountry(userCountry);
-      }
+      // if (user?.country) {
+      //   const userCountry = countriesRes?.data?.find(
+      //     (item) => item?.name?.common === user?.country
+      //   );
+      //   setCountry(userCountry);
+      // }
 
       const sitesRes = await DataService.getSites();
       const sites = sitesRes?.data?.data.map((item) => item);
@@ -99,7 +99,6 @@ const EditProfile = () => {
       const selectedIds = user?.assignSiteIds.map((item) => item);
       setSelectedSites(selectedIds);
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -154,7 +153,7 @@ const EditProfile = () => {
       formData.append("address2", addressTwo || "");
       formData.append("city", city);
       formData.append("state", addState);
-      formData.append("country", country?.name?.common || "");
+      // formData.append("country", country?.name?.common || "");
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
       if (documents.length > 0) {
@@ -768,7 +767,7 @@ const EditProfile = () => {
                                       }
                                     />
                                   }
-                                  // label="Is supervisor*"
+                                // label="Is supervisor*"
                                 />
                               </td>
                               <td>

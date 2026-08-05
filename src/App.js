@@ -9,6 +9,7 @@ import "bootstrap/dist/js/bootstrap.min.js";
 import { UserProvider } from "./contexts/UserContext";
 import LocationTracker from "./components/LocationTracker";
 import FCMManager from "./components/FCMManager";
+import ShiftHandoverModal from "./components/ShiftHandoverModal";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <UserProvider>
         <LocationTracker />
         <FCMManager />
+        <ShiftHandoverModal />
         <ToastContainer position="top-right" />
         <Routes />
       </UserProvider>

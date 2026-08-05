@@ -34,7 +34,6 @@ const AddObservation = ({ setObservationPop, getObservations }) => {
 
     DataService.addObserVationForm(data)
       .then((response) => {
-        console.log("Observation submitted successfully:", response.data);
         setObservationPop(false);
         getObservations();
       })

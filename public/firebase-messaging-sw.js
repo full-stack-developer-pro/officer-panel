@@ -42,9 +42,9 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
-self.addEventListener('notificationclick', function(event) {
+self.addEventListener('notificationclick', function (event) {
   console.log('[firebase-messaging-sw.js] Notification click received.', event);
-  
+
   event.notification.close();
 
   // Retrieve the link from the data payload, fallback to root if not found

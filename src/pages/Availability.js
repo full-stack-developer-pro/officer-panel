@@ -73,7 +73,6 @@ const Availability = () => {
         setLoading(false);
       })
       .catch((error) => {
-        console.log("Failed to fetch availability:", error);
         setLoading(false);
       });
   };
@@ -148,7 +147,6 @@ const Availability = () => {
         setLoading(false);
       })
       .catch((error) => {
-        console.log("Failed to save availability:", error);
         toast.error("Failed to save availability");
         setLoading(false);
       });
