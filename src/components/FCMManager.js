@@ -13,7 +13,6 @@ const FCMManager = () => {
         const fcmToken = await requestForToken();
         if (fcmToken) {
           await DataService.updateFCMToken({ token: fcmToken });
-          console.log("FCM Token registered successfully");
           if (isManual) toast.success("Notifications enabled!");
         } else if (isManual) {
           toast.warn("Notification permission was not granted.");
@@ -26,7 +25,6 @@ const FCMManager = () => {
           error.message?.includes("permission") ||
           error.code?.includes("blocked")
         ) {
-          console.log("Showing permission-blocked toast");
           toast.error(
             <div
               onClick={() => registerFCM(true)}
@@ -51,11 +49,10 @@ const FCMManager = () => {
 
   useEffect(() => {
     const unsubscribe = onMessageListener((payload) => {
-      console.log("Foreground notification received:", payload);
       try {
         const audio = new Audio("/notification.mp3");
         audio.play().catch((err) => console.log("Audio play prevented:", err));
-      } catch (e) {}
+      } catch (e) { }
 
       const title =
         payload?.data?.title ||
@@ -81,7 +78,7 @@ const FCMManager = () => {
         },
       );
 
-      console.log("Notification permission status:", Notification.permission);
+
       if (Notification.permission === "granted") {
         navigator.serviceWorker.ready.then((registration) => {
           registration.showNotification(title, {
@@ -91,7 +88,6 @@ const FCMManager = () => {
           });
         });
       } else if (Notification.permission === "default") {
-        console.log("Notification permission is default.");
       }
     });
 

@@ -43,7 +43,6 @@ const LocationTracker = () => {
     const startTracking = (officerId) => {
         if (isTracking) return;
 
-        console.log("📍 LocationTracker starting standalone tracking for:", officerId);
 
         if (!socketRef.current) {
             socketRef.current = io(SOCKET_SERVER_URL, {
@@ -52,7 +51,6 @@ const LocationTracker = () => {
             });
 
             socketRef.current.on("connect", () => {
-                console.log("🔌 Location Socket Connected:", socketRef.current.id);
                 socketRef.current.emit("officer-join", officerId);
             });
         } else if (!socketRef.current.connected) {

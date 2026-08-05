@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DataService from "../services/data.service";
+import socketService from "../services/socket.service";
 import ShiftStart from "../images/ShiftStart.png";
 import ShiftEnd from "../images/ShiftEnd.png";
 import LunchStart from "../images/LunchGo.png";
@@ -35,9 +36,12 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
   const [sessionToken, setSessionToken] = useState(null);
   const [officers, setOfficers] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
   const [siteDetails, setSiteDetails] = useState(null);
   const [loadingSiteDetails, setLoadingSiteDetails] = useState(true);
   const [confirmAction, setConfirmAction] = useState(null);
+  const [handoverStatus, setHandoverStatus] = useState(null);
+  const [officerFetchDone, setOfficerFetchDone] = useState(false);
 
   const triggerConfirm = (actionType, subNum) => {
     let title = "";
@@ -300,9 +304,9 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         .then((res) => {
           if (res?.data?.success && res.data.data) {
             setSiteDetails(res.data.data);
-            if (res.data.data.isMultipleShifts) {
-              fetchOfficers();
-            }
+            // if (res.data.data.isMultipleShifts) {
+            //   fetchOfficers();
+            // }
           }
           setLoadingSiteDetails(false);
         })
@@ -315,18 +319,55 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
     }
   }, [siteId]);
 
-  const fetchOfficers = () => {
+  const fetchOfficers = (postParam) => {
     const activeSiteId = getSiteId() || siteId;
     if (!activeSiteId) return;
     const localDateTime = moment().format("YYYY-MM-DDTHH:mm:ss");
-    DataService.getOfficersBySite(activeSiteId, { dateTime: localDateTime })
+
+    const currentPost = postParam !== undefined ? postParam : selectedPost;
+    const postValue = currentPost
+      ? typeof currentPost === "string"
+        ? currentPost
+        : currentPost.postName || currentPost.name || currentPost.title || currentPost._id || currentPost
+      : null;
+
+    const payload = {
+      dateTime: localDateTime,
+    };
+
+    if (postValue) {
+      payload.post = postValue;
+    }
+
+    DataService.getOfficersBySite(activeSiteId, payload)
       .then((res) => {
+        setOfficerFetchDone(true);
         if (res?.data?.success) {
-          setOfficers(res.data.data || []);
+          const rawOfficers = res.data.data;
+          if (Array.isArray(rawOfficers)) {
+            setOfficers(rawOfficers);
+            if (rawOfficers.length > 0) {
+              setSelectedOfficer(rawOfficers[0]);
+            } else {
+              setSelectedOfficer(null);
+            }
+          } else if (rawOfficers && typeof rawOfficers === "object") {
+            setOfficers([rawOfficers]);
+            setSelectedOfficer(rawOfficers);
+          } else {
+            setOfficers([]);
+            setSelectedOfficer(null);
+          }
+        } else {
+          setOfficers([]);
+          setSelectedOfficer(null);
         }
       })
       .catch((err) => {
         console.error("Failed to fetch officers", err);
+        setOfficerFetchDone(true);
+        setOfficers([]);
+        setSelectedOfficer(null);
       });
   };
 
@@ -371,6 +412,162 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
     }
   };
 
+  const executeStartShiftApi = (startShiftData, num) => {
+    const activeSiteId = getSiteId() || siteId;
+    setLoading(true);
+    setBtnloading(true);
+
+    DataService.startShift(startShiftData)
+      .then((res) => {
+        if (res?.data?.data) {
+          if (num === 1) {
+            toast.success("Shift Started successfully!");
+          } else if (num === 2) {
+            toast.success("Lunch End & Shift Started successfully!");
+          } else if (num === 3) {
+            toast.success("Break End & Shift Started successfully!");
+          }
+
+          setLoading(false);
+          setBtnloading(false);
+          getClockInOut();
+          fetchSessionStatus();
+          window.dispatchEvent(new Event("session-change"));
+        } else {
+          toast.error(
+            (res?.data?.message || "Failed to start shift") +
+            " | Latitude is " +
+            (startShiftData?.latitude || "") +
+            " | Longitude is " +
+            (startShiftData?.longitude || "")
+          );
+          setLoading(false);
+          setBtnloading(false);
+        }
+      })
+      .catch((error) => {
+        setLoading(false);
+        setBtnloading(false);
+        const resMessage =
+          (error.response &&
+            error.response.data &&
+            error.response.data.message) ||
+          error.message ||
+          error.toString();
+        toast.error(resMessage);
+
+        const lowerMessage = resMessage.toLowerCase();
+        if (
+          lowerMessage.includes("anti-harassment") ||
+          lowerMessage.includes("anti_harassment")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/anti-harassment-policy");
+        } else if (
+          lowerMessage.includes("handbook") ||
+          lowerMessage.includes("hand book")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/hand-book");
+        } else if (lowerMessage.includes("disciplinary")) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/disciplinary-actions");
+        } else if (
+          lowerMessage.includes("site memo") ||
+          lowerMessage.includes("sitememo")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate(`/dashboard/site-memo/${activeSiteId}`);
+        } else if (
+          lowerMessage.includes("w4") ||
+          lowerMessage.includes("w-4")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/w-4");
+        } else if (
+          lowerMessage.includes("i9") ||
+          lowerMessage.includes("i-9")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/i-9");
+        } else if (lowerMessage.includes("employee record")) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/employee-record");
+        } else if (
+          lowerMessage.includes("separation") ||
+          lowerMessage.includes("seperation")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/seperation-reports");
+        }
+      });
+  };
+
+  useEffect(() => {
+    const handleHandoverResponse = (res) => {
+      if (!res) return;
+
+      const rawId = localStorage.getItem("userId");
+      if (!rawId) return;
+
+      let cUserId = rawId;
+      try {
+        cUserId = JSON.parse(rawId);
+      } catch (e) {
+        cUserId = rawId;
+      }
+
+      const currentIdStr = String(cUserId || "").trim();
+
+      const incomingId = res.incomingOfficerId;
+      const incomingIdStr = (
+        incomingId && typeof incomingId === "object"
+          ? incomingId._id || incomingId.id
+          : String(incomingId || "")
+      ).trim();
+
+      // Verify response is meant for this Nov officer (if incomingOfficerId provided)
+      if (incomingIdStr && incomingIdStr !== currentIdStr) {
+        return;
+      }
+
+      if (res.accepted) {
+        toast.info("Shift Handover Approved! Starting shift...");
+        const payloadToSubmit = res.startShiftData;
+        const clockInNum = res.clockInType || 1;
+        setHandoverStatus(null);
+
+        if (payloadToSubmit) {
+          executeStartShiftApi(payloadToSubmit, clockInNum);
+        } else {
+          setLoading(false);
+          setBtnloading(false);
+        }
+      } else {
+        const decName = res.outgoingOfficerName || "Outgoing Officer";
+        setHandoverStatus({
+          type: "DECLINED",
+          decOfficerName: decName,
+        });
+        setLoading(false);
+        setBtnloading(false);
+      }
+    };
+
+    socketService.onShiftHandoverResponse(handleHandoverResponse);
+
+    const handleSessionChange = () => {
+      fetchSessionStatus();
+      getClockInOut();
+    };
+    window.addEventListener("session-change", handleSessionChange);
+
+    return () => {
+      socketService.offShiftHandoverResponse(handleHandoverResponse);
+      window.removeEventListener("session-change", handleSessionChange);
+    };
+  }, []);
+
   const handleStartSubmit = (num) => {
     const activeSiteId = getSiteId() || siteId;
     if (!activeSiteId) {
@@ -379,9 +576,38 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
       setBtnloading(false);
       return;
     }
+
+    if (
+      siteDetails?.isMultipleShifts &&
+      siteDetails?.sitePost?.length > 0 &&
+      !selectedPost
+    ) {
+      toast.error("Please select a Post before starting shift.");
+      setLoading(false);
+      setBtnloading(false);
+      return;
+    }
+
+    if (
+      siteDetails?.isMultipleShifts &&
+      officers?.length > 0 &&
+      !selectedOfficer
+    ) {
+      toast.error("Please select an Outgoing Officer before starting shift.");
+      setLoading(false);
+      setBtnloading(false);
+      return;
+    }
+
     setLoading(true);
     setBtnloading(true);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    const postValue = selectedPost
+      ? typeof selectedPost === "string"
+        ? selectedPost
+        : selectedPost.postName || selectedPost.name || selectedPost.title || selectedPost._id || selectedPost
+      : null;
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -395,91 +621,42 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           longitude,
           deviceType: "Desktop",
           sessionToken: sessionToken,
-          outgoingOfficerId: selectedOfficer ? selectedOfficer._id : null,
+          outgoingOfficerId: selectedOfficer ? selectedOfficer._id || selectedOfficer.id : null,
+          post: postValue,
         };
-        DataService.startShift(data)
-          .then((res) => {
-            if (res?.data?.data) {
-              if (num === 1) {
-                toast.success("Shift Started successfully!");
-              } else if (num === 2) {
-                toast.success("Lunch End & Shift Started successfully!");
-              } else if (num === 3) {
-                toast.success("Break End & Shift Started successfully!");
-              }
 
-              setLoading(false);
-              setBtnloading(false);
-              getClockInOut();
-              fetchSessionStatus();
-              window.dispatchEvent(new Event("session-change"));
-            } else {
-              toast.error(
-                res?.data?.message +
-                " | Latitude is " +
-                latitude +
-                " | Longitude is " +
-                longitude,
-              );
-              setBtnloading(false);
-            }
-          })
-          .catch((error) => {
-            setLoading(false);
-            const resMessage =
-              (error.response &&
-                error.response.data &&
-                error.response.data.message) ||
-              error.message ||
-              error.toString();
-            setBtnloading(false);
-            toast.error(resMessage);
+        const isHandoverRequired =
+          siteDetails?.isMultipleShifts &&
+          siteDetails?.sitePost?.length > 0 &&
+          selectedOfficer;
 
-            const lowerMessage = resMessage.toLowerCase();
-            if (
-              lowerMessage.includes("anti-harassment") ||
-              lowerMessage.includes("anti_harassment")
-            ) {
-              popupClose(false);
-              navigate("/dashboard/documents/anti-harassment-policy");
-            } else if (
-              lowerMessage.includes("handbook") ||
-              lowerMessage.includes("hand book")
-            ) {
-              popupClose(false);
-              navigate("/dashboard/documents/hand-book");
-            } else if (lowerMessage.includes("disciplinary")) {
-              popupClose(false);
-              navigate("/dashboard/disciplinary-actions");
-            } else if (
-              lowerMessage.includes("site memo") ||
-              lowerMessage.includes("sitememo")
-            ) {
-              popupClose(false);
-              navigate(`/dashboard/site-memo/${activeSiteId}`);
-            } else if (
-              lowerMessage.includes("w4") ||
-              lowerMessage.includes("w-4")
-            ) {
-              popupClose(false);
-              navigate("/dashboard/documents/w-4");
-            } else if (
-              lowerMessage.includes("i9") ||
-              lowerMessage.includes("i-9")
-            ) {
-              popupClose(false);
-              navigate("/dashboard/documents/i-9");
-            } else if (lowerMessage.includes("employee record")) {
-              popupClose(false);
-              navigate("/dashboard/documents/employee-record");
-            } else if (
-              lowerMessage.includes("separation") ||
-              lowerMessage.includes("seperation")
-            ) {
-              popupClose(false);
-              navigate("/dashboard/seperation-reports");
-            }
+        if (isHandoverRequired) {
+          const outgoingId = selectedOfficer._id || selectedOfficer.id;
+          const outgoingName = `${selectedOfficer.firstName || ""} ${selectedOfficer.lastName || ""}`.trim() || "Outgoing Officer";
+          const incomingName = JSON.parse(localStorage.getItem("userName")) || "Incoming Officer";
+
+          const handoverPayload = {
+            incomingOfficerId: userId,
+            incomingOfficerName: incomingName,
+            outgoingOfficerId: outgoingId,
+            outgoingOfficerName: outgoingName,
+            siteId: activeSiteId,
+            post: postValue,
+            clockInType: num,
+            startShiftData: data,
+          };
+
+          setHandoverStatus({
+            type: "WAITING",
+            decOfficerName: outgoingName,
+            startShiftData: data,
           });
+
+          socketService.requestShiftHandover(handoverPayload);
+          return;
+        }
+
+        executeStartShiftApi(data, num);
       },
       (error) => {
         setLoading(false);
@@ -587,14 +764,14 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
 
         DataService.checkLocation(data)
           .then(() => {
-            console.log("✅ Location check successful");
+            // console.log("✅ Location check successful");
           })
           .catch((error) => {
-            console.error("❌ Location check failed:", error);
+            // console.error("❌ Location check failed:", error);
           });
       },
       (error) => {
-        console.error("Geolocation error:", error);
+        // console.error("Geolocation error:", error);
       },
     );
   };
@@ -670,12 +847,60 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
               </div>
             </div>
 
+            {shiftStart &&
+              siteDetails?.isMultipleShifts &&
+              siteDetails?.sitePost?.length > 0 && (
+                <Autocomplete
+                  disablePortal
+                  options={siteDetails.sitePost}
+                  value={selectedPost}
+                  getOptionLabel={(option) => (option ? String(option) : "")}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  onChange={(event, newValue) => {
+                    setSelectedPost(newValue);
+                    setOfficers([]);
+                    setSelectedOfficer(null);
+                    setOfficerFetchDone(false);
+                    if (newValue) {
+                      fetchOfficers(newValue);
+                    }
+                  }}
+                  sx={{ width: "100%", marginBottom: "10px" }}
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField {...params} label="Select Site Post" required />
+                  )}
+                />
+              )}
+
+            {shiftStart &&
+              siteDetails?.isMultipleShifts &&
+              selectedPost &&
+              officerFetchDone &&
+              (!officers || officers.length === 0) && (
+                <div
+                  className="alert alert-warning py-2 px-3 mb-2 text-start"
+                  style={{ fontSize: "13px", borderRadius: "8px", width: "100%" }}
+                >
+                  <i className="fas fa-exclamation-triangle me-2 text-warning"></i>
+                  No active officer shift found for the selected post.
+                </div>
+              )}
+
             {shiftStart && siteDetails?.isMultipleShifts && officers?.length > 0 && (
               <Autocomplete
+                readOnly
                 disablePortal
                 options={officers}
+                value={selectedOfficer}
                 getOptionLabel={(option) =>
                   option ? `${option.firstName} ${option.lastName}` : ""
+                }
+                isOptionEqualToValue={(option, value) =>
+                  option === value ||
+                  (option &&
+                    value &&
+                    (option._id === value._id || option.id === value.id))
                 }
                 onChange={(event, newValue) => {
                   setSelectedOfficer(newValue);
@@ -683,7 +908,15 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                 sx={{ width: "100%", marginBottom: "10px" }}
                 size="small"
                 renderInput={(params) => (
-                  <TextField {...params} label="Outgoing Officer" />
+                  <TextField
+                    {...params}
+                    label="Outgoing Officer"
+                    required
+                    InputProps={{
+                      ...params.InputProps,
+                      readOnly: true,
+                    }}
+                  />
                 )}
               />
             )}
@@ -768,7 +1001,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                       ?.slice()
                       ?.reverse()
                       ?.map((item) => (
-                        <tr key={item?.id}>
+                        <tr key={item?._id}>
                           <td
                             style={{ fontSize: "13px", whiteSpace: "nowrap" }}
                           >
@@ -848,24 +1081,24 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
             </div>
             <h3 className="clock-confirm-title">{confirmAction.title}</h3>
             <p className="clock-confirm-message">{confirmAction.message}</p>
-            
+
             <div className="clock-confirm-time-badge">
               <i className="far fa-clock"></i>
               <span>Action time: {moment().format("h:mm A")}</span>
             </div>
 
             <div className="clock-confirm-actions">
-              <button 
-                type="button" 
-                className="clock-confirm-btn-cancel" 
+              <button
+                type="button"
+                className="clock-confirm-btn-cancel"
                 onClick={() => setConfirmAction(null)}
                 disabled={btnloading}
               >
                 Cancel
               </button>
-              <button 
-                type="button" 
-                className="clock-confirm-btn-proceed" 
+              <button
+                type="button"
+                className="clock-confirm-btn-proceed"
                 style={{ backgroundColor: confirmAction.themeColor }}
                 onClick={confirmAction.onConfirm}
                 disabled={btnloading}
@@ -884,7 +1117,186 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         </div>
       )}
 
+      {handoverStatus?.type === "WAITING" && (
+        <div className="handover-status-overlay">
+          <div className="handover-status-modal">
+            <div className="handover-status-spinner">
+              <i className="fas fa-circle-notch fa-spin"></i>
+            </div>
+            <h3 className="handover-status-title">Waiting for Approval</h3>
+            <p className="handover-status-message">
+              Please wait while <strong>{handoverStatus.decOfficerName}</strong> accepts or rejects your shift handover request.
+            </p>
+            <div className="handover-pulse-badge mb-3">
+              <span className="pulse-dot"></span>
+              <span>Waiting for officer response...</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm rounded-pill px-3"
+              onClick={() => {
+                setHandoverStatus(null);
+                setLoading(false);
+                setBtnloading(false);
+              }}
+            >
+              Cancel Request
+            </button>
+          </div>
+        </div>
+      )}
+
+      {handoverStatus?.type === "DECLINED" && (
+        <div className="handover-status-overlay">
+          <div className="handover-status-modal">
+            <div className="handover-status-icon-declined">
+              <i className="fas fa-times-circle"></i>
+            </div>
+            <h3 className="handover-status-title">Shift Handover Declined</h3>
+            <p className="handover-status-message">
+              <strong>{handoverStatus.decOfficerName}</strong> did not approve your shift handover. You can contact Admin.
+            </p>
+            <div className="handover-status-actions">
+              <button
+                type="button"
+                className="handover-btn-ok"
+                onClick={() => setHandoverStatus(null)}
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style>{`
+        .handover-status-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background-color: rgba(15, 23, 42, 0.6);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 100005;
+          animation: fadeIn 0.2s ease-out;
+        }
+
+        .handover-status-modal {
+          background: #ffffff;
+          border-radius: 18px;
+          padding: 32px 28px;
+          width: 90%;
+          max-width: 420px;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          animation: scaleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .handover-status-spinner {
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          background-color: #eff6ff;
+          color: #2563eb;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 32px;
+          margin-bottom: 20px;
+        }
+
+        .handover-status-icon-declined {
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          background-color: #fef2f2;
+          color: #ef4444;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 34px;
+          margin-bottom: 20px;
+        }
+
+        .handover-status-title {
+          font-size: 22px;
+          font-weight: 700;
+          color: #1e293b;
+          margin: 0 0 12px 0;
+        }
+
+        .handover-status-message {
+          font-size: 15px;
+          color: #64748b;
+          line-height: 1.55;
+          margin: 0 0 24px 0;
+        }
+
+        .handover-pulse-badge {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background-color: #f1f5f9;
+          padding: 8px 18px;
+          border-radius: 30px;
+          font-size: 13px;
+          font-weight: 500;
+          color: #475569;
+        }
+
+        .pulse-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: #3b82f6;
+          box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+          animation: pulse 1.6s infinite;
+        }
+
+        .handover-status-actions {
+          width: 100%;
+        }
+
+        .handover-btn-ok {
+          width: 100%;
+          padding: 12px 16px;
+          border-radius: 10px;
+          font-size: 15px;
+          font-weight: 600;
+          border: none;
+          background-color: #1e293b;
+          color: #ffffff;
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+        }
+
+        .handover-btn-ok:hover {
+          background-color: #0f172a;
+        }
+
+        @keyframes pulse {
+          0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+          }
+          70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+          }
+          100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+          }
+        }
+
         .clock-confirm-overlay {
           position: fixed;
           top: 0;

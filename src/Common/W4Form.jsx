@@ -88,7 +88,6 @@ const W4Form = () => {
       const response = await DataService.uploadDocument(userId, formData);
 
       if (response.status === 200) {
-        console.log('PDF uploaded successfully:', response.data);
         toast.success('PDF saved successfully!');
       }
     } catch (error) {

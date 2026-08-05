@@ -82,9 +82,9 @@ const WeekListSchedulePop = ({ view, setView, shiftAllData }) => {
                 selected={selectedDate}
                 onChange={handleDateChange}
                 open={isCalendarOpen}
-                        onClickOutside={() => setIsCalendarOpen(false)}
-                        className="hidden-datepicker"
-                        wrapperClassName="date-picker-wrapper"
+                onClickOutside={() => setIsCalendarOpen(false)}
+                className="hidden-datepicker"
+                wrapperClassName="date-picker-wrapper"
               />
             )}
           </div>
@@ -118,7 +118,6 @@ const WeekListSchedulePop = ({ view, setView, shiftAllData }) => {
       <div className="calendar">
         {weekDays.map((date) => {
           const eventsForDate = getEventsForDate(date);
-          console.log(eventsForDate);
           return (
             <div key={date} className="calendar-row">
               <div className="calendar-column date-column-sec">
