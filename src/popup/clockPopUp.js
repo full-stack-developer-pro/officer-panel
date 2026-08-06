@@ -577,7 +577,10 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
       return;
     }
 
+    const isInitialShiftStart = (shiftStart || num === 1) && num !== 2 && num !== 3;
+
     if (
+      isInitialShiftStart &&
       siteDetails?.isMultipleShifts &&
       siteDetails?.sitePost?.length > 0 &&
       !selectedPost
@@ -589,6 +592,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
     }
 
     if (
+      isInitialShiftStart &&
       siteDetails?.isMultipleShifts &&
       officers?.length > 0 &&
       !selectedOfficer
@@ -626,6 +630,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         };
 
         const isHandoverRequired =
+          isInitialShiftStart &&
           siteDetails?.isMultipleShifts &&
           siteDetails?.sitePost?.length > 0 &&
           selectedOfficer;
