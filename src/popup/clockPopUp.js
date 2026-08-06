@@ -632,8 +632,9 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
 
         if (isHandoverRequired) {
           const outgoingId = selectedOfficer._id || selectedOfficer.id;
-          const outgoingName = `${selectedOfficer.firstName || ""} ${selectedOfficer.lastName || ""}`.trim() || "Outgoing Officer";
-          const incomingName = JSON.parse(localStorage.getItem("userName")) || "Incoming Officer";
+          const outgoingName = `${selectedOfficer.firstName || ""} ${selectedOfficer.lastName || ""}`.trim() || selectedOfficer.userName || "Outgoing Officer";
+          const userObj = JSON.parse(localStorage.getItem("user") || "{}");
+          const incomingName = `${userObj.firstName || ""} ${userObj.lastName || ""}`.trim() || userObj.userName || "Incoming Officer";
 
           const handoverPayload = {
             incomingOfficerId: userId,
