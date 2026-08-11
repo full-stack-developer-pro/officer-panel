@@ -26,6 +26,23 @@ const VacationRequestReview = () => {
     return date ? moment(date).format("MMM D, YYYY") : "N/A";
   };
 
+  const formatTimeAMPM = (timeStr) => {
+    if (!timeStr) return "N/A";
+    if (
+      timeStr.includes("AM") ||
+      timeStr.includes("PM") ||
+      timeStr.includes("am") ||
+      timeStr.includes("pm")
+    ) {
+      return timeStr;
+    }
+    const parsed = moment(timeStr, ["HH:mm", "H:mm", "HH:mm:ss"]);
+    if (parsed.isValid()) {
+      return parsed.format("h:mm A");
+    }
+    return timeStr;
+  };
+
   const getStatusBadgeStyle = (status) => {
     const base = {
       padding: "2px 8px",
@@ -132,11 +149,37 @@ const VacationRequestReview = () => {
                     : "N/A"}
                 </p>
                 <p>
-                  <b>Start Date: </b> {formatDate(log.startDate)}
+                  <b>Leave Type: </b>
+                  <span
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: "6px",
+                      fontSize: "12px",
+                      color: (log.isHalfDay || log.leaveType === "Half Day") ? "#000" : "#fff",
+                      background: (log.isHalfDay || log.leaveType === "Half Day") ? "#ffc107" : "#084e8a",
+                      fontWeight: "bold",
+                      display: "inline-block",
+                    }}
+                  >
+                    {(log.isHalfDay || log.leaveType === "Half Day") ? "Half Day" : "Full Day"}
+                  </span>
                 </p>
                 <p>
-                  <b>End Date: </b> {formatDate(log.endDate)}
+                  <b>{(log.isHalfDay || log.leaveType === "Half Day") ? "Leave Date: " : "Start Date: "}</b> {formatDate(log.startDate)}
                 </p>
+                {!(log.isHalfDay || log.leaveType === "Half Day") && (
+                  <p>
+                    <b>End Date: </b> {formatDate(log.endDate)}
+                  </p>
+                )}
+                {(log.isHalfDay || log.leaveType === "Half Day" || log.startTime) && (
+                  <p>
+                    <b>Requested Hours: </b>
+                    <span style={{ color: "#084e8a", fontWeight: "bold" }}>
+                      {formatTimeAMPM(log.startTime)} – {formatTimeAMPM(log.endTime)}
+                    </span>
+                  </p>
+                )}
                 <p style={{ whiteSpace: "pre-line" }}>
                   <b>Reason: </b> {log.reason || "N/A"}
                 </p>
