@@ -42,6 +42,13 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
   const [confirmAction, setConfirmAction] = useState(null);
   const [handoverStatus, setHandoverStatus] = useState(null);
   const [officerFetchDone, setOfficerFetchDone] = useState(false);
+  const [equipmentAnswers, setEquipmentAnswers] = useState({});
+
+  const siteEquipments = Array.isArray(siteDetails?.equipments)
+    ? siteDetails.equipments
+    : Array.isArray(siteDetails?.equipment)
+    ? siteDetails.equipment
+    : [];
 
   const triggerConfirm = (actionType, subNum) => {
     let title = "";
@@ -603,6 +610,18 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
       return;
     }
 
+    if (isInitialShiftStart && siteEquipments?.length > 0) {
+      const unanswered = siteEquipments.filter(
+        (item) => equipmentAnswers[item] === undefined || equipmentAnswers[item] === null
+      );
+      if (unanswered.length > 0) {
+        toast.error("Please select Yes or No for all site equipments before starting shift.");
+        setLoading(false);
+        setBtnloading(false);
+        return;
+      }
+    }
+
     setLoading(true);
     setBtnloading(true);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -627,6 +646,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           sessionToken: sessionToken,
           outgoingOfficerId: selectedOfficer ? selectedOfficer._id || selectedOfficer.id : null,
           post: postValue,
+          ...(isInitialShiftStart && siteEquipments?.length > 0 ? { equipments: equipmentAnswers } : {}),
         };
 
         const isHandoverRequired =
@@ -925,6 +945,65 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                   />
                 )}
               />
+            )}
+
+            {shiftStart && siteEquipments && siteEquipments.length > 0 && (
+              <div
+                className="equipment-check-section mb-3 text-start w-100 p-2 border rounded bg-light"
+                style={{ fontSize: "13px" }}
+              >
+                <div
+                  className="fw-bold mb-2 pb-1 border-bottom d-flex align-items-center"
+                  style={{ color: "#084E8A" }}
+                >
+                  <i className="fas fa-tools me-2"></i>
+                  Site Equipment Checklist <span className="text-danger ms-1">*</span>
+                </div>
+                {siteEquipments.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="d-flex align-items-center justify-content-between py-1 border-bottom"
+                  >
+                    <span className="fw-semibold text-dark me-2">{item}</span>
+                    <div className="d-flex align-items-center gap-3">
+                      <label
+                        className="d-flex align-items-center gap-1 cursor-pointer m-0"
+                        style={{ cursor: "pointer" }}
+                      >
+                        <input
+                          type="radio"
+                          name={`equipment_${idx}`}
+                          checked={equipmentAnswers[item] === true}
+                          onChange={() =>
+                            setEquipmentAnswers((prev) => ({
+                              ...prev,
+                              [item]: true,
+                            }))
+                          }
+                        />
+                        <span className="text-success fw-bold">Yes</span>
+                      </label>
+                      <label
+                        className="d-flex align-items-center gap-1 cursor-pointer m-0"
+                        style={{ cursor: "pointer" }}
+                      >
+                        <input
+                          type="radio"
+                          name={`equipment_${idx}`}
+                          checked={equipmentAnswers[item] === false}
+                          onChange={() =>
+                            setEquipmentAnswers((prev) => ({
+                              ...prev,
+                              [item]: false,
+                            }))
+                          }
+                        />
+                        <span className="text-danger fw-bold">No</span>
+                      </label>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
 
             <div className="d-flex clock-pop-img mb-3">
