@@ -84,23 +84,63 @@ const TimeSheetPDF = forwardRef(
     // Use passed signature or fallback to officer's stored signature
     const displaySignature = signature || officerData?.officerSign;
 
+    const parseTotalHoursToMinutes = (str) => {
+      if (!str) return 0;
+      if (typeof str === "number") {
+        return Math.round(str * 60);
+      }
+      const val = String(str).trim();
+      if (!val) return 0;
+
+      let hrs = 0;
+      let mins = 0;
+
+      const hrMatch = val.match(/(\d+)\s*hr/i);
+      const minMatch = val.match(/(\d+)\s*min/i);
+
+      if (hrMatch || minMatch) {
+        if (hrMatch) hrs = parseInt(hrMatch[1], 10) || 0;
+        if (minMatch) mins = parseInt(minMatch[1], 10) || 0;
+        return hrs * 60 + mins;
+      }
+
+      const num = parseFloat(val);
+      if (!isNaN(num)) {
+        return Math.round(num * 60);
+      }
+
+      return 0;
+    };
+
     // Calculate total hours and minutes
     const calculateTotalDuration = () => {
       let totalMinutes = 0;
       timesheetData?.forEach((row) => {
-        if (row.startDateTime && row.endDateTime) {
+        const entryHours = row?.totalHours || row?.hoursBetween;
+        let parsedMins = parseTotalHoursToMinutes(entryHours);
+
+        if (parsedMins === 0 && row.startDateTime && row.endDateTime) {
           const start = dayjs(row.startDateTime);
           const end = dayjs(row.endDateTime);
           const diff = end.diff(start, "minute");
           if (diff > 0) {
-            totalMinutes += diff;
+            parsedMins = diff;
           }
         }
+
+        totalMinutes += parsedMins;
       });
 
       const hours = Math.floor(totalMinutes / 60);
       const minutes = totalMinutes % 60;
-      return `${hours} hr ${minutes} min`;
+
+      let decimalStr = "";
+      if (minutes > 0) {
+        const decimalValue = (minutes / 60).toFixed(2);
+        decimalStr = ` (${decimalValue}hr)`;
+      }
+
+      return `${hours} hr ${minutes} min${decimalStr}`;
     };
 
     return (
