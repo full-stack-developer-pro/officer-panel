@@ -107,6 +107,11 @@ const SiteDetails = () => {
       image: Orders,
       Link: "/dashboard/site-memo/" + params.id,
     },
+    {
+      title: "Site Memos",
+      image: Orders,
+      Link: "/dashboard/site-memos/" + params.id,
+    },
     { title: "Field Inspection", image: Field, Link: "/field-inspection" },
     {
       title: "Incident Report",

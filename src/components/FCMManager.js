@@ -20,10 +20,13 @@ const FCMManager = () => {
       } catch (error) {
         console.error("Error registering FCM token:", error);
 
+        const errCode = String(error?.code || "");
+        const errMsg = String(error?.message || "");
+
         if (
-          error.code?.includes("permission") ||
-          error.message?.includes("permission") ||
-          error.code?.includes("blocked")
+          errCode.includes("permission") ||
+          errMsg.includes("permission") ||
+          errCode.includes("blocked")
         ) {
           toast.error(
             <div
