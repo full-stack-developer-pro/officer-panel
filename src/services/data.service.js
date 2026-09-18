@@ -304,6 +304,12 @@ const createSiteMemo = (data) =>
 const getSiteMemoBySiteId = (siteId) =>
   axios.get(API_URL + "api/site-memo/get/" + siteId);
 
+const getSiteMemoContentBySite = (siteId) =>
+  axios.get(API_URL + "api/site-memo-content/get/" + siteId);
+
+const signSiteMemoContent = (memoId, data) =>
+  axios.post(API_URL + "api/site-memo-content/sign/" + memoId, data);
+
 const DataService = {
   getSites,
   getSitesById,
@@ -384,6 +390,8 @@ const DataService = {
   updateSeparationReport,
   createSiteMemo,
   getSiteMemoBySiteId,
+  getSiteMemoContentBySite,
+  signSiteMemoContent,
 };
 
 export default DataService;

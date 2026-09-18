@@ -41,6 +41,7 @@ import SeperationReportOfficerList from "./pages/SeperationReportOfficerList";
 import SeperationReportSign from "./pages/SeperationReportSign";
 import Availability from "./pages/Availability";
 import SiteMemo from "./pages/SiteMemo";
+import SiteMemosOfficer from "./pages/SiteMemosOfficer";
 import AntiHarassmentPolicy from "./pages/AntiHarassmentPolicy";
 
 export default function App() {
@@ -95,6 +96,7 @@ export default function App() {
             />
             <Route exact path="availability" element={<Availability />} />
             <Route exact path="site-memo/:id" element={<SiteMemo />} />
+            <Route exact path="site-memos/:id" element={<SiteMemosOfficer />} />
             <Route
               exact
               path="documents/anti-harassment-policy"
