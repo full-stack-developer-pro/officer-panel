@@ -310,6 +310,11 @@ const getSiteMemoContentBySite = (siteId) =>
 const signSiteMemoContent = (memoId, data) =>
   axios.post(API_URL + "api/site-memo-content/sign/" + memoId, data);
 
+const getAvailableSitePosts = (siteId, nearMinutes = 30) =>
+  axios.get(API_URL + `api/site/posts/${siteId}`, {
+    params: { nearMinutes },
+  });
+
 const DataService = {
   getSites,
   getSitesById,
@@ -392,6 +397,7 @@ const DataService = {
   getSiteMemoBySiteId,
   getSiteMemoContentBySite,
   signSiteMemoContent,
+  getAvailableSitePosts,
 };
 
 export default DataService;
