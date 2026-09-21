@@ -37,6 +37,8 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
   const [officers, setOfficers] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [availablePosts, setAvailablePosts] = useState([]);
+  const [loadingPosts, setLoadingPosts] = useState(false);
   const [siteDetails, setSiteDetails] = useState(null);
   const [loadingSiteDetails, setLoadingSiteDetails] = useState(true);
   const [confirmAction, setConfirmAction] = useState(null);
@@ -321,10 +323,34 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           console.error("Failed to fetch site details", err);
           setLoadingSiteDetails(false);
         });
+
+      fetchAvailablePosts(activeSiteId);
     } else {
       setLoadingSiteDetails(false);
+      setAvailablePosts([]);
     }
   }, [siteId]);
+
+  const fetchAvailablePosts = (currentSiteId) => {
+    const id = currentSiteId || getSiteId() || siteId;
+    if (!id) return;
+    setLoadingPosts(true);
+    DataService.getAvailableSitePosts(id, 30)
+      .then((res) => {
+        if (res?.data?.success && Array.isArray(res.data.data)) {
+          setAvailablePosts(res.data.data);
+        } else {
+          setAvailablePosts([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch available site posts:", err);
+        setAvailablePosts([]);
+      })
+      .finally(() => {
+        setLoadingPosts(false);
+      });
+  };
 
   const fetchOfficers = (postParam) => {
     const activeSiteId = getSiteId() || siteId;
@@ -441,8 +467,9 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           fetchSessionStatus();
           window.dispatchEvent(new Event("session-change"));
         } else {
+          const errMsg = res?.data?.message || "Failed to start shift";
           toast.error(
-            (res?.data?.message || "Failed to start shift") +
+            errMsg +
             " | Latitude is " +
             (startShiftData?.latitude || "") +
             " | Longitude is " +
@@ -450,6 +477,17 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           );
           setLoading(false);
           setBtnloading(false);
+
+          if (
+            errMsg.toLowerCase().includes("already clocked in") ||
+            errMsg.toLowerCase().includes("post")
+          ) {
+            setSelectedPost(null);
+            setOfficers([]);
+            setSelectedOfficer(null);
+            setOfficerFetchDone(false);
+            fetchAvailablePosts(activeSiteId);
+          }
         }
       })
       .catch((error) => {
@@ -464,6 +502,17 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         toast.error(resMessage);
 
         const lowerMessage = resMessage.toLowerCase();
+        if (
+          lowerMessage.includes("already clocked in") ||
+          lowerMessage.includes("post")
+        ) {
+          setSelectedPost(null);
+          setOfficers([]);
+          setSelectedOfficer(null);
+          setOfficerFetchDone(false);
+          fetchAvailablePosts(activeSiteId);
+        }
+
         if (
           lowerMessage.includes("anti-harassment") ||
           lowerMessage.includes("anti_harassment")
@@ -592,7 +641,11 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
       siteDetails?.sitePost?.length > 0 &&
       !selectedPost
     ) {
-      toast.error("Please select a Post before starting shift.");
+      if (!loadingPosts && availablePosts.length === 0) {
+        toast.error("All posts for this site are currently occupied by other officers.");
+      } else {
+        toast.error("Please select a Post before starting shift.");
+      }
       setLoading(false);
       setBtnloading(false);
       return;
@@ -878,8 +931,14 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
               siteDetails?.sitePost?.length > 0 && (
                 <Autocomplete
                   disablePortal
-                  options={siteDetails.sitePost}
+                  options={availablePosts}
                   value={selectedPost}
+                  loading={loadingPosts}
+                  noOptionsText={
+                    loadingPosts
+                      ? "Loading available posts..."
+                      : "No available posts (all occupied)"
+                  }
                   getOptionLabel={(option) => (option ? String(option) : "")}
                   isOptionEqualToValue={(option, value) => option === value}
                   onChange={(event, newValue) => {
@@ -897,6 +956,20 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                     <TextField {...params} label="Select Site Post" required />
                   )}
                 />
+              )}
+
+            {shiftStart &&
+              siteDetails?.isMultipleShifts &&
+              siteDetails?.sitePost?.length > 0 &&
+              !loadingPosts &&
+              availablePosts.length === 0 && (
+                <div
+                  className="alert alert-warning py-2 px-3 mb-2 text-start"
+                  style={{ fontSize: "13px", borderRadius: "8px", width: "100%" }}
+                >
+                  <i className="fas fa-exclamation-triangle me-2 text-warning"></i>
+                  All site posts are currently occupied by other officers.
+                </div>
               )}
 
             {shiftStart &&
