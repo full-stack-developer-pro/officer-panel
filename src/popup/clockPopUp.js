@@ -338,7 +338,30 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
     DataService.getAvailableSitePosts(id, 30)
       .then((res) => {
         if (res?.data?.success && Array.isArray(res.data.data)) {
-          setAvailablePosts(res.data.data);
+          const freshPosts = res.data.data;
+          setAvailablePosts(freshPosts);
+          setSelectedPost((prevSelected) => {
+            if (!prevSelected) return null;
+            const prevStr =
+              typeof prevSelected === "string"
+                ? prevSelected
+                : prevSelected.postName || prevSelected.name || prevSelected;
+            const stillAvailable = freshPosts.some(
+              (p) =>
+                String(p).trim().toLowerCase() ===
+                String(prevStr).trim().toLowerCase(),
+            );
+            if (!stillAvailable) {
+              toast.warning(
+                `Post "${prevStr}" is no longer available. Please select another post.`,
+              );
+              setOfficers([]);
+              setSelectedOfficer(null);
+              setOfficerFetchDone(false);
+              return null;
+            }
+            return prevSelected;
+          });
         } else {
           setAvailablePosts([]);
         }
@@ -934,6 +957,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                   options={availablePosts}
                   value={selectedPost}
                   loading={loadingPosts}
+                  onOpen={() => fetchAvailablePosts()}
                   noOptionsText={
                     loadingPosts
                       ? "Loading available posts..."
