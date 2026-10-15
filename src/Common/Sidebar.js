@@ -13,6 +13,7 @@ import Availability from "../images/availability.svg";
 import Documents from "../images/documents.svg";
 import Schedules from "../images/schedules.svg";
 import Seperation from "../images/separation.svg";
+import VacationCoverageIcon from "../images/vacation-coverage.svg";
 
 const Sidebar = ({ setSidebarOpen }) => {
   const navigate = useNavigate();
@@ -112,6 +113,12 @@ const Sidebar = ({ setSidebarOpen }) => {
       title: "View Schedule",
       icon: Schedules,
       link: "/dashboard/view-schedule",
+      submenu: [],
+    },
+    {
+      title: "Vacation Coverage",
+      icon: VacationCoverageIcon,
+      link: "/dashboard/vacation-coverage",
       submenu: [],
     },
     {
