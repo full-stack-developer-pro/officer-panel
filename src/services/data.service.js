@@ -143,6 +143,18 @@ const getVacationById = (id) => {
 const deleteVacationRequest = (id) => {
   return axios.delete(`${API_URL}api/vacation/delete/${id}`);
 };
+
+const updateVacation = (id, data) => {
+  return axios.put(API_URL + "api/vacation/update/" + id, data);
+};
+
+const getVacationRequestById = (id) => {
+  return axios.get(API_URL + "api/vacation/get/" + id);
+};
+
+const filterDates = (data) => {
+  return axios.post(API_URL + "api/schedule/filter-dates", data);
+};
 const getPassOnLogWrite = (id) => {
   return axios.get(`${API_URL}api/passOnLogWrite/getByUserId/${id}`);
 };
@@ -315,7 +327,11 @@ const getAvailableSitePosts = (siteId, nearMinutes = 30) =>
     params: { nearMinutes },
   });
 
+const getVacationCoverage = () =>
+  axios.get(API_URL + "api/automation-email-logs/vacation-coverage");
+
 const DataService = {
+  getVacationCoverage,
   getSites,
   getSitesById,
   getObservationType,
@@ -346,6 +362,9 @@ const DataService = {
   addVacation,
   getVacationById,
   deleteVacationRequest,
+  updateVacation,
+  getVacationRequestById,
+  filterDates,
   getPassOnLogWrite,
   getPassOnLogWriteById,
   serachFilter,
