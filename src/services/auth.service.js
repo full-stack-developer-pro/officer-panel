@@ -13,7 +13,7 @@ const API_URL =
 //   });
 // };
 
-const login = (username, password) => {
+const login = (username, password, updateUser) => {
   return axios
     .post(API_URL + "api/officer/login", {
       userName: username,
@@ -21,12 +21,21 @@ const login = (username, password) => {
     })
     .then((response) => {
       if (response.data.data.accessToken) {
-        localStorage.setItem("user", JSON.stringify(response.data.data.userData));
-        localStorage.setItem("userId", JSON.stringify(response.data.data.userData._id));
+        localStorage.setItem(
+          "user",
+          JSON.stringify(response.data.data.userData)
+        );
+        localStorage.setItem(
+          "userId",
+          JSON.stringify(response.data.data.userData._id)
+        );
         localStorage.setItem(
           "token",
           JSON.stringify(response.data.data.accessToken)
         );
+      }
+      if (updateUser && typeof updateUser === "function") {
+        updateUser(response.data.data.userData);
       }
       return response.data;
     });

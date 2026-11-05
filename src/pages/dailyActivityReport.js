@@ -248,7 +248,7 @@ const DailyActivityReport = () => {
                       )?.typeName || "No Title"}
                     </h6>
                     <h5>
-                      {moment(item.createdAt).format("DD/MM/YYYY HH:mm A")}
+                      {moment(item.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                     </h5>
                   </div>
                   <div className="right-side-observation-get">

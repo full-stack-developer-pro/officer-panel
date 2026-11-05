@@ -208,6 +208,9 @@ const getTimeSheet = (startDate, endDate, userId) => {
     `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
   );
 };
+const uploadDocument = (id, data) => {
+  return axios.put(`${API_URL}api/officer/update/${id}`, data);
+};
 const DataService = {
   getSites,
   getSitesById,
@@ -262,6 +265,7 @@ const DataService = {
   getSingleTour,
   checkLocation,
   getTimeSheet,
+  uploadDocument,
 };
 
 export default DataService;

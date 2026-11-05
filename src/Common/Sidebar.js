@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import logo from "../images/logo.png";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import DataService from "../services/data.service";
 import EditUser from "../images/edit-user.svg";
 import TimeIcon from "../images/time.svg";
@@ -10,26 +10,55 @@ import TimeSheet from "../images/time-sheet.svg";
 
 const Sidebar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const userId = JSON.parse(localStorage.getItem("userId"));
   const user = JSON.parse(localStorage.getItem("user"));
-  const [siteData, setSiteData] = useState(null);
   const [siteSubLinks, setSiteSubLinks] = useState([]);
-  const [offcerPopOpen, setOffcerPopOpen] = useState(true);
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
-  const [subSiteData, setSubsiteData] = useState([]);
-  const [url, setUrl] = useState("");
 
   useEffect(() => {
     getAllSites();
   }, []);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+
+    const shouldBeOpen = [];
+    sidebarLinks.forEach((item) => {
+      if (
+        item.submenu &&
+        item.submenu.some(
+          (sub) =>
+            currentPath.includes(sub.link) ||
+            (sub.submenu &&
+              sub.submenu.some((inner) => currentPath.includes(inner.link)))
+        )
+      ) {
+        shouldBeOpen.push(item.title);
+      }
+    });
+    setOpenMenus(shouldBeOpen);
+
+    const innerShouldBeOpen = [];
+    sidebarLinks.forEach((item) => {
+      item.submenu?.forEach((sub) => {
+        if (
+          sub.submenu &&
+          sub.submenu.some((inner) => currentPath.includes(inner.link))
+        ) {
+          innerShouldBeOpen.push(sub.title);
+        }
+      });
+    });
+    setOpenInnerMenus(innerShouldBeOpen);
+  }, [location.pathname]);
 
   const getAllSites = () => {
     DataService.getOfficersById(userId)
       .then((response) => {
         if (response?.data?.data?.assignSiteIds) {
           const sites = response.data.data.assignSiteIds;
-          setSubsiteData(sites);
           const subSites = sites.map((item) => ({
             title: `${item.clientId?.companyName} - ${item.siteName}`,
             link: `/dashboard/site-details/${item._id}`,
@@ -58,21 +87,38 @@ const Sidebar = () => {
     {
       title: "View Schedule",
       icon: TimeIcon,
-      link: "view-schedule",
+      link: "/dashboard/view-schedule",
       submenu: [],
     },
     {
       title: "Manage TimeSheets",
       icon: TimeIcon,
-      link: "time-sheet",
+      link: "/dashboard/time-sheet",
       submenu: [],
     },
-    // {
-    //   title: "Manage timesheet",
-    //   icon: TimeSheet,
-    //   link: "time-sheet",
-    //   submenu: [],
-    // },
+    {
+      title: "Documents",
+      icon: TimeIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Handbook",
+          link: "/dashboard/documents/hand-book",
+        },
+        {
+          title: "W 4",
+          link: "/dashboard/documents/w-4",
+        },
+        {
+          title: "I 9",
+          link: "/dashboard/documents/i-9",
+        },
+        {
+          title: "Employee Record",
+          link: "/dashboard/documents/employee-record",
+        },
+      ],
+    },
   ];
 
   const handleToggle = (menuName) => {
@@ -83,17 +129,38 @@ const Sidebar = () => {
     );
   };
 
-  const handleInnerToggle = (menuName) => {
+  const handleInnerToggle = (menuName, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setOpenInnerMenus((prev) =>
       prev.includes(menuName)
         ? prev.filter((m) => m !== menuName)
         : [...prev, menuName]
     );
   };
-  useEffect(() => {
-    const wUrl = window.location.href;
-    setUrl(wUrl);
-  }, [navigate]);
+
+  const isMenuActive = (item) => {
+    const currentPath = location.pathname;
+    if (currentPath === item.link) return true;
+    if (item.submenu?.some((sub) => currentPath === sub.link)) return true;
+    if (
+      item.submenu?.some((sub) =>
+        sub.submenu?.some((inner) => currentPath === inner.link)
+      )
+    )
+      return true;
+    return false;
+  };
+
+  const isSubmenuActive = (subItem) => {
+    return location.pathname === subItem.link;
+  };
+
+  const isInnerSubmenuActive = (innerItem) => {
+    return location.pathname === innerItem.link;
+  };
 
   return (
     <div className="site-deatils-sidebar-div">
@@ -103,54 +170,32 @@ const Sidebar = () => {
 
       <div className="main_sidebar_menu">
         {sidebarLinks.map((item, index) => (
-          <div
-            key={index}
-            onClick={() =>
-              item?.submenu?.length > 0 && handleToggle(item?.title)
-            }
-            className={`${
-              openMenus.includes(item?.title) ||
-              url?.includes(item?.link) ||
-              item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
-              item?.submenu?.some((sub) =>
-                sub?.submenu?.some((subInner) => url?.includes(subInner?.link))
-              )
-                ? "active"
-                : ""
-            }`}
-          >
+          <div key={index} className={`${isMenuActive(item) ? "active" : ""}`}>
             <span
+              className="outerLink"
               onClick={(e) => {
                 e.stopPropagation();
-                if (item?.submenu?.length > 0) {
-                  handleToggle(item?.title);
-                } else {
-                  navigate(item?.link);
+                if (item.submenu?.length > 0) {
+                  handleToggle(item.title);
+                } else if (item.link !== "#") {
+                  navigate(item.link);
                 }
               }}
-              className="outerLink"
             >
               <div className="outerLink-inner">
                 <div className="icon">
                   <img src={item?.icon} alt="sidebarIcon" />
                 </div>
-
                 <div className="title">{item?.title}</div>
               </div>
 
               {item?.submenu?.length > 0 && (
                 <span className="down_arrow">
-                  <div
+                  <i
                     className={`fas ${
-                      openMenus.includes(item?.title) ||
-                      item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
-                      item?.submenu?.some((sub) =>
-                        sub?.submenu?.some((subInner) =>
-                          url?.includes(subInner?.link)
-                        )
-                      )
+                      openMenus.includes(item.title)
                         ? "fa-chevron-down"
-                        : "fa-chevron-up"
+                        : "fa-chevron-right"
                     }`}
                   />
                 </span>
@@ -160,75 +205,55 @@ const Sidebar = () => {
             {item?.submenu?.length > 0 && (
               <div
                 className={`submenuSec ${
-                  openMenus.includes(item?.title) ||
-                  item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
-                  item?.submenu?.some((sub) =>
-                    sub?.submenu?.some((subInner) =>
-                      url?.includes(subInner?.link)
-                    )
-                  )
-                    ? "open"
-                    : ""
+                  openMenus.includes(item.title) ? "open" : ""
                 }`}
               >
-                {item?.submenu?.map((sub, subIndex) => (
+                {item.submenu.map((sub, subIndex) => (
                   <div
-                    style={{ marginBottom: "5px" }}
                     key={subIndex}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (sub?.submenu) handleInnerToggle(sub?.title);
-                    }}
-                    className={`${
-                      openInnerMenus.includes(sub?.title) ||
-                      url?.includes(sub?.link) ||
-                      sub?.submenu?.some((subInner) =>
-                        url?.includes(subInner?.link)
-                      )
-                        ? "activeInner"
-                        : ""
-                    }`}
+                    className={`${isSubmenuActive(sub) ? "activeInner" : ""}`}
                   >
-                    <Link to={sub?.link}>
-                      {sub?.title}
-                      {sub?.submenu && (
-                        <span className="down_arrow">
-                          <i
-                            className={`fas ${
-                              openInnerMenus.includes(sub?.title) ||
-                              sub?.submenu?.some((subInner) =>
-                                url?.includes(subInner?.link)
-                              )
-                                ? "fa-chevron-down"
-                                : "fa-chevron-up"
-                            }`}
-                          />
-                        </span>
-                      )}
-                    </Link>
+                    {sub.submenu ? (
+                      <>
+                        <div
+                          onClick={(e) => handleInnerToggle(sub.title, e)}
+                          style={{ cursor: "pointer", marginBottom: "5px" }}
+                        >
+                          <span>{sub.title}</span>
+                          <span className="down_arrow">
+                            <i
+                              className={`fas ${
+                                openInnerMenus.includes(sub.title)
+                                  ? "fa-chevron-down"
+                                  : "fa-chevron-right"
+                              }`}
+                            />
+                          </span>
+                        </div>
 
-                    {sub?.submenu && (
-                      <ul
-                        className={`innerSubmenuSec ${
-                          openInnerMenus.includes(sub?.title) ||
-                          sub?.submenu?.some((subInner) =>
-                            url?.includes(subInner?.link)
-                          )
-                            ? "open"
-                            : ""
-                        }`}
-                      >
-                        {sub?.submenu?.map((inner, innerIndex) => (
-                          <li
-                            key={innerIndex}
-                            className={`${
-                              url?.includes(inner?.link) ? "bottomActive" : ""
+                        {sub.submenu && (
+                          <ul
+                            className={`innerSubmenuSec ${
+                              openInnerMenus.includes(sub.title) ? "open" : ""
                             }`}
                           >
-                            <Link to={inner?.link}>{inner?.title}</Link>
-                          </li>
-                        ))}
-                      </ul>
+                            {sub.submenu.map((inner, innerIndex) => (
+                              <li
+                                key={innerIndex}
+                                className={
+                                  isInnerSubmenuActive(inner)
+                                    ? "bottomActive"
+                                    : ""
+                                }
+                              >
+                                <Link to={inner.link}>{inner.title}</Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    ) : (
+                      <Link to={sub.link}>{sub.title}</Link>
                     )}
                   </div>
                 ))}

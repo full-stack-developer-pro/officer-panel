@@ -1272,18 +1272,20 @@ span.signedPopCloser i {
 }
 .outerLink .icon img {
   height: 30px;
-  /* filter: invert(1); */
 }
+
 .submenuSec {
-  height: fit-content;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
   font-size: 13px;
   padding-left: 55px;
+  display: block;
 }
+
 .submenuSec.open {
-  display: none;
-  height: 0;
-  font-size: 13px;
-  padding-left: 55px;
+  display: block;
+  max-height: 500px;
 }
 .main_sidebar_menu .active span .outerLink-inner .icon {
   background-color: #084e8a;
@@ -1511,7 +1513,7 @@ span.signedPopCloser i {
 }
 
 @media screen and (max-width: 767px) {
-  .logSecRow{
+  .logSecRow {
     height: 85vh;
   }
   .sign-doc-bottem {

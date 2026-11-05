@@ -231,3 +231,50 @@ a {
 .pdfPageOuter p.fs-10 {
   font-size: 10px !important;
 }
+.sidebar-menu-item {
+  margin-bottom: 5px;
+}
+
+.submenu-item {
+  padding-left: 20px;
+}
+
+.submenu-header {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.submenu-link {
+  display: block;
+  padding: 8px 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.submenu-link:hover {
+  background-color: #f5f5f5;
+}
+.innerSubmenuSec {
+  padding-left: 15px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  display: block;
+}
+
+.innerSubmenuSec.open {
+  max-height: 200px;
+  display: block;
+}
+.submenuSec {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.submenuSec.open {
+  max-height: 500px;
+}

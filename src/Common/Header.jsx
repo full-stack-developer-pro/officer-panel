@@ -1,270 +1,274 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { CgMenuRound } from "react-icons/cg";
 import { IoChevronDownOutline } from "react-icons/io5";
 import LogoutPopUp from "../popup/LogoutPopUp";
-import Checkbox from "@mui/material/Checkbox";
-import SignatureCanvas from "react-signature-canvas";
+// import Checkbox from "@mui/material/Checkbox";
+// import SignatureCanvas from "react-signature-canvas";
+// import Dataservice from "../services/data.service";
+// import ReplayIcon from "@mui/icons-material/Replay";
+// import fontkit from "@pdf-lib/fontkit";
+// import { toast } from "react-toastify";
+// import seal from "../images/seal.png";
+// import I9Form from "./I9Form";
+// import W4Form from "./W4Form";
+// import EmployeeRecord from "./EmployeeRecord";
 import Button from "@mui/material/Button";
-import { toast } from "react-toastify";
 import moment from "moment";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import Dataservice from "../services/data.service";
-import ReplayIcon from "@mui/icons-material/Replay";
-import fontkit from "@pdf-lib/fontkit";
 import userImg from "../images/avatar.png";
 import "../customCss/customPdf.css";
-import seal from "../images/seal.png";
-import I9Form from "./I9Form";
-import W4Form from "./W4Form";
-import EmployeeRecord from "./EmployeeRecord";
+import { useUser } from "../contexts/UserContext"
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  const fullName = (user?.firstName || "") + " " + (user?.lastName || "");
-  const userId = JSON.parse(localStorage.getItem("userId"));
+  const { user } = useUser()
+  // const fullName = (user?.firstName || "") + " " + (user?.lastName || "");
+  // const userId = JSON.parse(localStorage.getItem("userId"));
+  // 
   const [logoutPopUpOpen, setLogoutPopUpOpen] = useState(false);
-  const [isOfficerSignedDoc, setIsOfficerSignedDoc] = useState(
-    user?.isHandbookSigned
-  );
+  // const [isOfficerSignedDoc, setIsOfficerSignedDoc] = useState(
+  //   user?.isHandbookSigned
+  // );
 
-  const [activeTab, setActiveTab] = useState("handbook");
+  // const [activeTab, setActiveTab] = useState("handbook");
 
-  const parentAutoGraphRef = useRef(null);
-  const [parentAutographData, setParentAutographData] = useState(null);
-  const [docCheckBox, setDocCheckBox] = useState(false);
-  const [policyCheckbox, setPolicyCheckbox] = useState(false);
-  const [documentFile, setDocumentFile] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
-  const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
+  // const parentAutoGraphRef = useRef(null);
+  // const [parentAutographData, setParentAutographData] = useState(null);
+  // const [docCheckBox, setDocCheckBox] = useState(false);
+  // const [policyCheckbox, setPolicyCheckbox] = useState(false);
+  // const [documentFile, setDocumentFile] = useState(null);
+  // const [loading, setLoading] = useState(false);
+  // const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
+  // const [prefilledPdfBytes, setPrefilledPdfBytes] = useState(null);
 
-  useEffect(() => {
-    const loadAndPrefillPdf = async () => {
-      try {
-        const pdfResponse = await fetch("/sign-document.pdf");
-        if (!pdfResponse.ok) {
-          throw new Error("Failed to fetch PDF");
-        }
-        const pdfBytes = await pdfResponse.arrayBuffer();
+  // useEffect(() => {
+  //   const loadAndPrefillPdf = async () => {
+  //     try {
+  //       const pdfResponse = await fetch("/sign-document.pdf");
+  //       if (!pdfResponse.ok) {
+  //         throw new Error("Failed to fetch PDF");
+  //       }
+  //       const pdfBytes = await pdfResponse.arrayBuffer();
 
-        const prefilledBytes = await prefillUserDetails(pdfBytes);
-        setPrefilledPdfBytes(prefilledBytes);
+  //       const prefilledBytes = await prefillUserDetails(pdfBytes);
+  //       setPrefilledPdfBytes(prefilledBytes);
 
-        const blob = new Blob([prefilledBytes], { type: "application/pdf" });
-        setPdfPreviewUrl(URL.createObjectURL(blob));
-      } catch (error) {
-        console.error("Error loading PDF:", error);
-        toast.error("Failed to load document template");
-      }
-    };
+  //       const blob = new Blob([prefilledBytes], { type: "application/pdf" });
+  //       setPdfPreviewUrl(URL.createObjectURL(blob));
+  //     } catch (error) {
+  //       console.error("Error loading PDF:", error);
+  //       toast.error("Failed to load document template");
+  //     }
+  //   };
 
-    loadAndPrefillPdf();
-  }, []);
+  //   loadAndPrefillPdf();
+  // }, []);
 
-  const prefillUserDetails = async (pdfBytes) => {
-    const pdfDoc = await PDFDocument.load(pdfBytes);
-    pdfDoc.registerFontkit(fontkit);
+  // const prefillUserDetails = async (pdfBytes) => {
+  //   const pdfDoc = await PDFDocument.load(pdfBytes);
+  //   pdfDoc.registerFontkit(fontkit);
 
-    const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const pages = pdfDoc.getPages();
+  //   const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+  //   const pages = pdfDoc.getPages();
 
-    pages[18].drawText(fullName || "", {
-      x: 190,
-      y: 420,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[18].drawText(fullName || "", {
+  //     x: 190,
+  //     y: 420,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    pages[19].drawText(fullName || "", {
-      x: 160,
-      y: 95,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[19].drawText(fullName || "", {
+  //     x: 160,
+  //     y: 95,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    pages[20].drawText(fullName || "", {
-      x: 120,
-      y: 625,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[20].drawText(fullName || "", {
+  //     x: 120,
+  //     y: 625,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    pages[20].drawText(fullName || "", {
-      x: 100,
-      y: 270,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[20].drawText(fullName || "", {
+  //     x: 100,
+  //     y: 270,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    pdfDoc.setTitle("Security Base Group, Inc.");
-    pdfDoc.setAuthor("Security Base Group, Inc.");
-    pdfDoc.setSubject("SBG Handbook");
+  //   pdfDoc.setTitle("Security Base Group, Inc.");
+  //   pdfDoc.setAuthor("Security Base Group, Inc.");
+  //   pdfDoc.setSubject("SBG Handbook");
 
-    return await pdfDoc.save();
-  };
+  //   return await pdfDoc.save();
+  // };
 
-  const handleParentAutographEnd = async () => {
-    if (!parentAutoGraphRef.current) return;
+  // const handleParentAutographEnd = async () => {
+  //   if (!parentAutoGraphRef.current) return;
 
-    if (parentAutoGraphRef.current.isEmpty()) {
-      toast.error("Signature is required!");
-      return;
-    }
+  //   if (parentAutoGraphRef.current.isEmpty()) {
+  //     toast.error("Signature is required!");
+  //     return;
+  //   }
 
-    const dataURL = parentAutoGraphRef.current.toDataURL("image/png");
-    const blob = await fetch(dataURL).then((res) => res.blob());
-    const file = new File([blob], "signature.png", { type: "image/png" });
+  //   const dataURL = parentAutoGraphRef.current.toDataURL("image/png");
+  //   const blob = await fetch(dataURL).then((res) => res.blob());
+  //   const file = new File([blob], "signature.png", { type: "image/png" });
 
-    setParentAutographData(dataURL);
-    setDocumentFile(file);
-  };
+  //   setParentAutographData(dataURL);
+  //   setDocumentFile(file);
+  // };
 
-  const addSignatureToDocument = async (pdfBytes, signatureBytes) => {
-    const pdfDoc = await PDFDocument.load(pdfBytes);
-    const signatureImage = await pdfDoc.embedPng(signatureBytes);
+  // const addSignatureToDocument = async (pdfBytes, signatureBytes) => {
+  //   const pdfDoc = await PDFDocument.load(pdfBytes);
+  //   const signatureImage = await pdfDoc.embedPng(signatureBytes);
 
-    const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const pages = pdfDoc.getPages();
+  //   const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+  //   const pages = pdfDoc.getPages();
 
-    // Signature placements for handbook
-    pages[18].drawImage(signatureImage, {
-      x: 190,
-      y: 380,
-      width: 50,
-      height: 20,
-    });
+  //   // Signature placements for handbook
+  //   pages[18].drawImage(signatureImage, {
+  //     x: 190,
+  //     y: 380,
+  //     width: 50,
+  //     height: 20,
+  //   });
 
-    pages[20].drawImage(signatureImage, {
-      x: 90,
-      y: 230,
-      width: 50,
-      height: 20,
-    });
+  //   pages[20].drawImage(signatureImage, {
+  //     x: 90,
+  //     y: 230,
+  //     width: 50,
+  //     height: 20,
+  //   });
 
-    // Dates
-    const today = moment(new Date()).format("DD-MM-YYYY");
+  //   // Dates
+  //   const today = moment(new Date()).format("DD-MM-YYYY");
 
-    pages[19].drawText(today, {
-      x: 70,
-      y: 660,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[19].drawText(today, {
+  //     x: 70,
+  //     y: 660,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    pages[20].drawText(today, {
-      x: 120,
-      y: 178,
-      size: 12,
-      font: timesRomanFont,
-    });
+  //   pages[20].drawText(today, {
+  //     x: 120,
+  //     y: 178,
+  //     size: 12,
+  //     font: timesRomanFont,
+  //   });
 
-    return await pdfDoc.save();
-  };
+  //   return await pdfDoc.save();
+  // };
 
-  const handleDocSubmit = async (e) => {
-    e.preventDefault();
-    if (activeTab !== "handbook") {
-      toast.info(
-        `Submit logic for "${activeTab}" will go here. For now it's just a placeholder.`
-      );
-      return;
-    }
+  // const handleDocSubmit = async (e) => {
+  //   e.preventDefault();
+  //   if (activeTab !== "handbook") {
+  //     toast.info(
+  //       `Submit logic for "${activeTab}" will go here. For now it's just a placeholder.`
+  //     );
+  //     return;
+  //   }
 
-    if (!docCheckBox) return toast.error("Please accept terms and conditions!");
-    if (!policyCheckbox) return toast.error("Please accept policies!");
-    if (!documentFile) return toast.error("Signature is required!");
+  //   if (!docCheckBox) return toast.error("Please accept terms and conditions!");
+  //   if (!policyCheckbox) return toast.error("Please accept policies!");
+  //   if (!documentFile) return toast.error("Signature is required!");
 
-    setLoading(true);
-    try {
-      const signatureBytes = await documentFile.arrayBuffer();
+  //   setLoading(true);
+  //   try {
+  //     const signatureBytes = await documentFile.arrayBuffer();
 
-      const formData = new FormData();
-      formData.append("isHandbookSigned", true);
-      formData.append("officerSignDate", moment().format("DD-MM-YYYY"));
-      formData.append("officerSign", parentAutoGraphRef.current.toDataURL());
+  //     const formData = new FormData();
+  //     formData.append("isHandbookSigned", true);
+  //     formData.append("officerSignDate", moment().format("DD-MM-YYYY"));
+  //     formData.append("officerSign", parentAutoGraphRef.current.toDataURL());
 
-      const res = await Dataservice.updateOfficerById(userId, formData);
-      if (res.status !== 200) {
-        throw new Error(res?.data?.message || "Failed to update signature");
-      }
+  //     const res = await Dataservice.updateOfficerById(userId, formData);
+  //     if (res.status !== 200) {
+  //       throw new Error(res?.data?.message || "Failed to update signature");
+  //     }
 
-      const updatedUser = res.data.data;
-      localStorage.setItem("user", JSON.stringify(updatedUser));
-      setIsOfficerSignedDoc(true);
+  //     const updatedUser = res.data.data;
+  //     localStorage.setItem("user", JSON.stringify(updatedUser));
+  //     setIsOfficerSignedDoc(true);
 
-      toast.success(res.data.message || "Document signed successfully!");
+  //     toast.success(res.data.message || "Document signed successfully!");
 
-      const modifiedPdf = await addSignatureToDocument(
-        prefilledPdfBytes,
-        signatureBytes
-      );
-      const blobUrl = URL.createObjectURL(
-        new Blob([modifiedPdf], { type: "application/pdf" })
-      );
-      window.open(blobUrl, "_blank");
-      setLoading(false);
-    } catch (err) {
-      console.error("Error:", err);
-      setLoading(false);
-      toast.error(`Failed to sign document: ${err.message || err}`);
-    }
-  };
+  //     const modifiedPdf = await addSignatureToDocument(
+  //       prefilledPdfBytes,
+  //       signatureBytes
+  //     );
+  //     const blobUrl = URL.createObjectURL(
+  //       new Blob([modifiedPdf], { type: "application/pdf" })
+  //     );
+  //     window.open(blobUrl, "_blank");
+  //     setLoading(false);
+  //   } catch (err) {
+  //     console.error("Error:", err);
+  //     setLoading(false);
+  //     toast.error(`Failed to sign document: ${err.message || err}`);
+  //   }
+  // };
 
-  const handleResetSignature = () => {
-    if (parentAutoGraphRef.current) {
-      parentAutoGraphRef.current.clear();
-      setDocumentFile(null);
-      setParentAutographData(null);
-    }
-  };
+  // const handleResetSignature = () => {
+  //   if (parentAutoGraphRef.current) {
+  //     parentAutoGraphRef.current.clear();
+  //     setDocumentFile(null);
+  //     setParentAutographData(null);
+  //   }
+  // };
 
-  const handleGeneratePdfFromStorage = async () => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-      const signatureDataURL = storedUser.officerSign;
-      if (!signatureDataURL) {
-        return toast.error("No stored signature found — please sign first.");
-      }
-      const signatureBytes = dataURLToUint8Array(signatureDataURL);
-      let unsignedPdfBytes = prefilledPdfBytes;
-      if (!unsignedPdfBytes) {
-        const pdfResp = await fetch("/sign-document.pdf");
-        if (!pdfResp.ok) throw new Error("Failed to fetch blank PDF");
-        unsignedPdfBytes = await pdfResp.arrayBuffer();
-      }
-      const signedPdfBytes = await addSignatureToDocument(
-        unsignedPdfBytes,
-        signatureBytes
-      );
-      const url = URL.createObjectURL(
-        new Blob([signedPdfBytes], { type: "application/pdf" })
-      );
-      window.open(url, "_blank");
-    } catch (err) {
-      console.error(err);
-      toast.error(`Could not generate PDF: ${err.message || err}`);
-    }
-  };
+  //
+  // const handleGeneratePdfFromStorage = async () => {
+  //   try {
+  //     const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  //     const signatureDataURL = storedUser.officerSign;
+  //     if (!signatureDataURL) {
+  //       return toast.error("No stored signature found — please sign first.");
+  //     }
+  //     const signatureBytes = dataURLToUint8Array(signatureDataURL);
+  //     let unsignedPdfBytes = prefilledPdfBytes;
+  //     if (!unsignedPdfBytes) {
+  //       const pdfResp = await fetch("/sign-document.pdf");
+  //       if (!pdfResp.ok) throw new Error("Failed to fetch blank PDF");
+  //       unsignedPdfBytes = await pdfResp.arrayBuffer();
+  //     }
+  //     const signedPdfBytes = await addSignatureToDocument(
+  //       unsignedPdfBytes,
+  //       signatureBytes
+  //     );
+  //     const url = URL.createObjectURL(
+  //       new Blob([signedPdfBytes], { type: "application/pdf" })
+  //     );
+  //     window.open(url, "_blank");
+  //   } catch (err) {
+  //     console.error(err);
+  //     toast.error(`Could not generate PDF: ${err.message || err}`);
+  //   }
+  // };
 
-  const dataURLToUint8Array = (dataURL) => {
-    const base64 = dataURL.split(",")[1];
-    const binary = atob(base64);
-    const len = binary.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  };
+  // const dataURLToUint8Array = (dataURL) => {
+  //   const base64 = dataURL.split(",")[1];
+  //   const binary = atob(base64);
+  //   const len = binary.length;
+  //   const bytes = new Uint8Array(len);
+  //   for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  //   return bytes;
+  // };
 
-  const tabs = [
-    { key: "handbook", label: "Handbook" },
-    { key: "w4", label: "W-4 Form" },
-    { key: "i9", label: "I-9 Form" },
-    { key: "record", label: "Employee Record Book" },
-  ];
+  // const tabs = [
+  //   { key: "handbook", label: "Handbook" },
+  //   { key: "w4", label: "W-4 Form" },
+  //   { key: "i9", label: "I-9 Form" },
+  //   { key: "record", label: "Employee Record Book" },
+  // ];
 
   return (
     <div className="site-details-header">
-      {!isOfficerSignedDoc && (
+
+      {/* {!isOfficerSignedDoc && (
         <div className="signed-doc-pop-outer">
           <div className="signed-doc-pop-inner">
             <span
@@ -378,19 +382,20 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
+
       <CgMenuRound
         onClick={() => setSidebarOpen(!sidebarOpen)}
         className="munu-icon"
       />
 
       <div className="d-flex align-items-center justify-content-end g-3">
-        {user?.isHandbookSigned && (
+        {user?.handbook && user?.handbook !== null && (
           <Button
-            onClick={handleGeneratePdfFromStorage}
-            type="submit"
+            onClick={() => window.open(`${user?.handbook?.path}`, "_blank")}
+            // type="submit"
             variant="contained"
-            disabled={loading}
+            // disabled={loading}`
             className="sign-doc-btn"
             sx={{ width: "200px", textTransform: "capitalize" }}
           >
@@ -414,7 +419,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
           {logoutPopUpOpen && <LogoutPopUp userImg={userImg} />}
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

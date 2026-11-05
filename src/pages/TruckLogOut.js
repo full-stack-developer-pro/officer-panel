@@ -172,7 +172,9 @@ const TruckLogOut = () => {
                 </div>
                 <div className="right-side-pop-truck-log">
                   <p>
-                    {moment(dataById.updatedAt).format("DD/MM/YYYY hh:mm A")}
+                    {moment(dataById.updatedAt).format(
+                      "MMM D, YYYY, h:mm:ss A"
+                    )}
                   </p>
                 </div>
               </div>
