@@ -17,7 +17,6 @@ const PassOnLogWrite = () => {
 
   const userId = JSON.parse(localStorage.getItem("userId"));
   const storedClientData = JSON.parse(localStorage.getItem("wTestI"));
-  console.log(storedClientData);
   const storedUserData = JSON.parse(localStorage.getItem("user"));
 
   // ###############################################################

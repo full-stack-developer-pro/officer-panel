@@ -81,8 +81,14 @@ const I9Form = () => {
       canvas.addEventListener('mouseup', stopDrawing);
       canvas.addEventListener('mouseout', stopDrawing);
 
-      canvas.addEventListener('touchstart', startDrawing);
-      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.cancelable) e.preventDefault();
+        startDrawing(e);
+      });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.cancelable) e.preventDefault();
+        draw(e);
+      });
       canvas.addEventListener('touchend', stopDrawing);
 
       const clearBtn = canvas.parentElement?.querySelector('.clear-signature');
@@ -382,9 +388,91 @@ const I9Form = () => {
     }
   };
 
+  const validateForm = () => {
+    const requiredFields = [
+      { id: 's1LastName', label: 'Last Name' },
+      { id: 's1FirstName', label: 'First Name' },
+      { id: 's1Address', label: 'Address' },
+      { id: 's1UsSSN', label: 'U.S. Social Security Number' },
+      { id: 's1City', label: 'City or Town' },
+      { id: 's1State', label: 'State' },
+      { id: 's1ZipCode', label: 'ZIP Code' },
+      { id: 's1Telephone', label: "Employee's Telephone Number" },
+      { id: 's1Dob', label: 'Date of Birth' },
+      { id: 's1DateToday', label: "Today's Date" },
+    ];
+
+    let isValid = true;
+    let firstErrorField = null;
+
+    requiredFields.forEach((field) => {
+      const input = document.getElementById(field.id);
+      if (input) {
+        if (!input.value.trim()) {
+          isValid = false;
+          input.style.border = '2px solid red';
+          input.style.backgroundColor = '#ffe6e6';
+          if (!firstErrorField) firstErrorField = input;
+        } else {
+          input.style.border = '';
+          input.style.backgroundColor = '';
+        }
+      }
+    });
+
+    const signatureId = 's1SignatureOfEmployee';
+    const signatureCanvas = document.getElementById(signatureId);
+    if (signatureCanvas) {
+      const ctx = signatureCanvas.getContext('2d');
+      const canvasWidth = signatureCanvas.width;
+      const canvasHeight = signatureCanvas.height;
+
+
+      const imageData = ctx.getImageData(0, 0, canvasWidth, canvasHeight);
+      const data = imageData.data;
+      let hasSignature = false;
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 0) {
+          hasSignature = true;
+          break;
+        }
+      }
+
+      const signatureWrapper = signatureCanvas.closest('.signature-wrapper');
+
+      if (!hasSignature) {
+        isValid = false;
+        if (signatureCanvas) {
+          signatureCanvas.style.border = '2px solid red';
+        }
+        if (!firstErrorField) firstErrorField = signatureCanvas;
+      } else {
+        if (signatureCanvas) {
+          signatureCanvas.style.border = '';
+        }
+      }
+    }
+
+    if (!isValid) {
+      toast.error('Please fill in all required fields (highlighted in red).');
+      if (firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstErrorField.focus();
+      }
+    }
+
+    return isValid;
+  };
+
   const validateAndPrint = async () => {
     if (isGenerating) {
       toast.info('PDF generation in progress...');
+      return;
+    }
+
+    // Run validation
+    if (!validateForm()) {
       return;
     }
 

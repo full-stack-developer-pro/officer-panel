@@ -3,8 +3,10 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+    ? "https://sbg.ingenioushitech.com/"
+    : "https://sbg.ingenioushitech.com/";
+
+// const API_URL = "http://localhost:8000/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -28,7 +30,7 @@ axios.interceptors.response.use(
       window.location.href = "/";
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 const getSites = () => {
@@ -100,6 +102,20 @@ const addVisitorLog = (data) => {
   return axios.post(API_URL + "api/visitor/add", data);
 };
 
+const addAvailabilitySchedule = (data) => {
+  return axios.post(API_URL + "api/availability-schedule/add", data);
+};
+
+const getAvailabilityScheduleByOfficeId = (officerId) => {
+  return axios.get(
+    API_URL + "api/availability-schedule/getByOfficeId/" + officerId,
+  );
+};
+
+const updateAvailabilitySchedule = (id, data) => {
+  return axios.put(API_URL + "api/availability-schedule/update/" + id, data);
+};
+
 const getTruckCheckIn = (id) => {
   return axios.get(`${API_URL}api/truckCheckIn/get/${id}`);
 };
@@ -122,6 +138,22 @@ const addVacation = (data) => {
 
 const getVacationById = (id) => {
   return axios.get(`${API_URL}api/vacation/getByUserId/${id}`);
+};
+
+const deleteVacationRequest = (id) => {
+  return axios.delete(`${API_URL}api/vacation/delete/${id}`);
+};
+
+const updateVacation = (id, data) => {
+  return axios.put(API_URL + "api/vacation/update/" + id, data);
+};
+
+const getVacationRequestById = (id) => {
+  return axios.get(API_URL + "api/vacation/get/" + id);
+};
+
+const filterDates = (data) => {
+  return axios.post(API_URL + "api/schedule/filter-dates", data);
 };
 const getPassOnLogWrite = (id) => {
   return axios.get(`${API_URL}api/passOnLogWrite/getByUserId/${id}`);
@@ -147,13 +179,16 @@ const getOfficers = () => {
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
 };
+const getOfficersBySite = (siteId, data) => {
+  return axios.post(API_URL + "api/officer/by-site/" + siteId, data);
+};
 
 const addFieldInspection = (data) => {
   return axios.post(API_URL + "api/field-inspection/add", data);
 };
 const getForAttendence = (id, lat, long) => {
   return axios.get(
-    `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`
+    `${API_URL}api/site/getForAttendence/${id}?latitude=${lat}&longitude=${long}`,
   );
 };
 const startShift = (data) => {
@@ -205,13 +240,98 @@ const checkLocation = (data) => {
 };
 const getTimeSheet = (startDate, endDate, userId) => {
   return axios.get(
-    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
+    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`,
   );
 };
 const uploadDocument = (id, data) => {
   return axios.put(`${API_URL}api/officer/update/${id}`, data);
 };
+
+const uploadAppearance = (data) => {
+  return axios.post(API_URL + "api/officer/upload-photos", data);
+};
+
+const updateTimeSheetEntry = (id, data) => {
+  return axios.put(`${API_URL}api/time-sheet/update/${id}`, data);
+};
+
+const uploadTimeSheetPdf = (data) => {
+  return axios.post(`${API_URL}api/time-sheet/upload-file`, data);
+};
+
+const getTimeSheetFiles = (userId) => {
+  return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
+};
+
+const createHourlyReport = (data) => {
+  return axios.post(API_URL + "api/hourly-report/create", data);
+};
+
+const getSessionStatus = (userId, siteId) => {
+  return axios.get(`${API_URL}api/clockInOut/session/${userId}/${siteId}`);
+};
+
+const getChatHistory = (from, to) => {
+  return axios.get(`${API_URL}api/chat/get?from=${from}&to=${to}`);
+};
+
+const uploadChatFile = (data) => {
+  return axios.post(API_URL + "api/chat/file-send", data);
+};
+
+const getWorkOrdersByOrgId = (organizationId) =>
+  axios.get(API_URL + `api/admin/workorder-content/${organizationId}`);
+
+const checkWorkOrderSignature = (workOrderId) =>
+  axios.get(API_URL + `api/officer/sign-workorder?workOrderId=${workOrderId}`);
+
+const submitWorkOrderSignature = (data) =>
+  axios.post(API_URL + "api/officer/sign-workorder", data);
+
+const getDisciplinaryActionsByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/disciplinary-action/getByOfficer/" + officerId);
+
+const getDisciplinaryActionById = (id) =>
+  axios.get(API_URL + "api/disciplinary-action/get/" + id);
+
+const updateDisciplinaryAction = (id, data) =>
+  axios.put(API_URL + "api/disciplinary-action/update/" + id, data);
+
+const updateFCMToken = (data) => {
+  return axios.post(API_URL + "api/officer/fcm-token", data);
+};
+
+const getSeparationReportsByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/employee-separation/get-by-user/" + officerId);
+
+const getSeparationReportById = (id) =>
+  axios.get(API_URL + "api/employee-separation/get/" + id);
+
+const updateSeparationReport = (id, data) =>
+  axios.put(API_URL + "api/employee-separation/update/" + id, data);
+
+const createSiteMemo = (data) =>
+  axios.post(API_URL + "api/site-memo/create", data);
+
+const getSiteMemoBySiteId = (siteId) =>
+  axios.get(API_URL + "api/site-memo/get/" + siteId);
+
+const getSiteMemoContentBySite = (siteId) =>
+  axios.get(API_URL + "api/site-memo-content/get/" + siteId);
+
+const signSiteMemoContent = (memoId, data) =>
+  axios.post(API_URL + "api/site-memo-content/sign/" + memoId, data);
+
+const getAvailableSitePosts = (siteId, nearMinutes = 30) =>
+  axios.get(API_URL + `api/site/posts/${siteId}`, {
+    params: { nearMinutes },
+  });
+
+const getVacationCoverage = () =>
+  axios.get(API_URL + "api/automation-email-logs/vacation-coverage");
+
 const DataService = {
+  getVacationCoverage,
   getSites,
   getSitesById,
   getObservationType,
@@ -241,6 +361,10 @@ const DataService = {
   updateVisitorCheckOut,
   addVacation,
   getVacationById,
+  deleteVacationRequest,
+  updateVacation,
+  getVacationRequestById,
+  filterDates,
   getPassOnLogWrite,
   getPassOnLogWriteById,
   serachFilter,
@@ -249,6 +373,7 @@ const DataService = {
   getScheduleById,
   getOfficers,
   getOfficersById,
+  getOfficersBySite,
   addFieldInspection,
   getForAttendence,
   startShift,
@@ -266,6 +391,32 @@ const DataService = {
   checkLocation,
   getTimeSheet,
   uploadDocument,
+  updateTimeSheetEntry,
+  uploadTimeSheetPdf,
+  getTimeSheetFiles,
+  getSessionStatus,
+  getChatHistory,
+  createHourlyReport,
+  uploadChatFile,
+  uploadAppearance,
+  getWorkOrdersByOrgId,
+  checkWorkOrderSignature,
+  submitWorkOrderSignature,
+  getDisciplinaryActionsByOfficerId,
+  getDisciplinaryActionById,
+  updateDisciplinaryAction,
+  updateFCMToken,
+  addAvailabilitySchedule,
+  getAvailabilityScheduleByOfficeId,
+  updateAvailabilitySchedule,
+  getSeparationReportsByOfficerId,
+  getSeparationReportById,
+  updateSeparationReport,
+  createSiteMemo,
+  getSiteMemoBySiteId,
+  getSiteMemoContentBySite,
+  signSiteMemoContent,
+  getAvailableSitePosts,
 };
 
 export default DataService;

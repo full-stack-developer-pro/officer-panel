@@ -21,18 +21,49 @@ import VisitorIn from "../images/visitor checkin.png";
 import VisitorOut from "../images/visitor-logout.png";
 import logOut from "../images/logout.png";
 import ClockPopUp from "../popup/clockPopUp";
+import WorkOrderSignatureModal from "../popup/WorkOrderSignatureModal";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
 
 const SiteDetails = () => {
   const [clockPopUp, setClockPopUp] = useState(false);
+  const [pendingWorkOrder, setPendingWorkOrder] = useState(null);
+  const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
   const params = useParams();
-  const userId = localStorage.getItem("userId");
+  const userId = JSON.parse(localStorage.getItem("userId"));
 
   useEffect(() => {
     document.title = "Site Details";
     getAllSites(userId);
+    checkForWorkOrders();
   }, [params]);
+
+  const checkForWorkOrders = () => {
+    if (!userId) return;
+
+    DataService.getOfficersById(userId)
+      .then((res) => {
+        const orgId = res.data?.data?.organizationId;
+        if (orgId) {
+          DataService.getWorkOrdersByOrgId(orgId)
+            .then((woRes) => {
+              const workOrder = woRes.data?.data || woRes.data;
+              if (workOrder && workOrder._id) {
+                DataService.checkWorkOrderSignature(workOrder._id)
+                  .then((signRes) => {
+
+                  })
+                  .catch((err) => {
+                    setPendingWorkOrder(workOrder);
+                    setShowWorkOrderModal(true);
+                  });
+              }
+            })
+            .catch((err) => console.error("Error fetching work orders:", err));
+        }
+      })
+      .catch((err) => console.error("Error fetching officer profile:", err));
+  };
 
   const getAllSites = () => {
     DataService.getSites(userId)
@@ -57,8 +88,8 @@ const SiteDetails = () => {
         console.error("Error fetching officer data:", error);
         toast.error(
           error.response.data.message ||
-            error.message ||
-            "Failed to fetch site details"
+          error.message ||
+          "Failed to fetch site details",
         );
       });
   };
@@ -70,6 +101,16 @@ const SiteDetails = () => {
       title: "Daily Activity Report",
       image: daily,
       Link: "/dailyactivity-report",
+    },
+    {
+      title: "Site Memo",
+      image: Orders,
+      Link: "/dashboard/site-memo/" + params.id,
+    },
+    {
+      title: "Site Memos",
+      image: Orders,
+      Link: "/dashboard/site-memos/" + params.id,
     },
     { title: "Field Inspection", image: Field, Link: "/field-inspection" },
     {
@@ -86,6 +127,11 @@ const SiteDetails = () => {
       title: "Maintenance Report",
       image: Maintenance,
       Link: "/maintenance-request",
+    },
+    {
+      title: "Hourly Report",
+      image: daily,
+      Link: "/hourly-report",
     },
     {
       title: "Parking Violation",
@@ -159,6 +205,8 @@ const SiteDetails = () => {
   const handleOptionClick = (title) => {
     if (title === "Sign Out") {
       logout();
+    } else if (title === "Clock In / Out") {
+      checkForWorkOrders();
     }
   };
 
@@ -181,16 +229,27 @@ const SiteDetails = () => {
             <>
               <div
                 className="inner-sec-site-details-list"
-                onClick={() => setClockPopUp(true)}
+                onClick={() => {
+                  setClockPopUp(true);
+                  checkForWorkOrders();
+                }}
               >
                 <h3>{detail.title}</h3>
                 <img src={detail.image} alt={`${detail.title} icon`} />
               </div>
-              {clockPopUp && <ClockPopUp popupClose={setClockPopUp} />}
+              {clockPopUp && (
+                <ClockPopUp popupClose={setClockPopUp} siteId={params?.id} />
+              )}
             </>
           )}
         </div>
       ))}
+      {showWorkOrderModal && pendingWorkOrder && (
+        <WorkOrderSignatureModal
+          workOrder={pendingWorkOrder}
+          onClose={() => setShowWorkOrderModal(false)}
+        />
+      )}
     </div>
   );
 };

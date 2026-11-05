@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>SBG Officer TimeSheet</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <link rel="icon" type="image/x-icon" href="sbg_logo.png" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+    body {
+      font-family: "PT Serif", serif;
+      background: #eaeaea;
+    }
+    * {
+      color: #000;
+    }
+    a {
+      word-break: break-all;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Firefox */
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .popup-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    #popupCanvas {
+      background: #fafafa;
+      border: 1px solid #dfdfdf;
+      margin-bottom: 12px;
+      border-radius: 5px;
+    }
+
+    input {
+      outline: none;
+    }
+    .pageSec {
+      width: 794px;
+      min-height: 1123px;
+      height: fit-content;
+      border: 1px solid black;
+      margin-bottom: 20px;
+      padding: 50px 50px;
+      position: relative;
+      background: #fff;
+    }
+    .pageHead {
+      position: absolute;
+      top: 30px;
+      left: 27%;
+      font-size: 32px;
+      font-weight: 600;
+    }
+    .pageFoot {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      font-weight: 500;
+    }
+    .pageFlex {
+      height: 100%;
+      min-height: 1123px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .pageFlex img {
+      border: 1px solid black;
+      padding: 30px 30px 0px 30px;
+      margin-bottom: 50px;
+    }
+    .pageFlex h1 {
+      font-weight: 500;
+    }
+    .pageNo {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .pageNo li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pageNo li p {
+      margin: 0;
+    }
+    .ico {
+      list-style: square;
+    }
+    .ico li {
+      margin-bottom: 10px;
+    }
+    .pageUl {
+      list-style: decimal !important;
+    }
+    .pageUl li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      list-style: decimal inside;
+    }
+    .incident-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .incident-table td,
+    .incident-table th {
+      border: 1px solid black;
+      padding: 4px;
+      background-color: #fff;
+      font-size: 12px;
+    }
+
+    .incident-table th {
+      background-color: #a4c2f4;
+    }
+
+    .incident-header {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .incident-details {
+      background-color: #eef2f7;
+      padding: 10px;
+      border: 1px solid #b3c6e7;
+    }
+
+    .signature {
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: left;
+    }
+    .l_input {
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .b_input {
+      outline: none;
+      border: none;
+      border-bottom: 1px solid #000;
+      flex: 1;
+    }
+    .pageHeadFlex {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 15px;
+    }
+    .pageHeadFlexL {
+      width: 15%;
+    }
+    .pageHeadFlexL img {
+      width: 100%;
+    }
+    .pageHeadFlexR {
+      width: 85%;
+      text-align: center;
+      padding-left: 30px;
+    }
+    .pageHeadFlexR h2 {
+      font-weight: 700;
+      font-size: 24px;
+      text-transform: uppercase;
+    }
+    .pageHeadFlexR h4 {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 0px;
+    }
+    .timeTable {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timeTable td,
+    .timeTable th {
+      border: 1px solid black;
+      padding: 3px 4px 0px 4px;
+      background-color: #fff;
+      font-size: 11px;
+    }
+
+    .timeTable th {
+      background-color: #fafafa;
+    }
+    .t_input {
+      outline: none;
+      border: none;
+      width: 100%;
+    }
+    .longText {
+      font-size: 11px;
+      margin: 5px 0px;
+    }
+    @media screen and (max-width: 767px) {
+      a {
+        word-break: break-all;
+      }
+      .pageHeadFlex {
+        flex-direction: column;
+      }
+      .firstRow input:nth-child(1) {
+        width: 22% !important;
+      }
+      .firstRow input:nth-child(2) {
+        width: 22% !important;
+      }
+      .firstRow input:nth-child(3) {
+        width: 34% !important;
+      }
+      .firstRow input:nth-child(4) {
+        width: 34% !important;
+      }
+      .secondRow input:nth-child(1) {
+        width: 33% !important;
+      }
+      .secondRow input:nth-child(2) {
+        width: 33% !important;
+      }
+      .secondRow input:nth-child(3) {
+        width: 35% !important;
+      }
+      .secondRow input:nth-child(4) {
+        width: 35% !important;
+      }
+      .pageHeadFlexR h2 {
+        font-size: 16px;
+      }
+      .pageHeadFlexR h4 {
+        font-size: 14px;
+      }
+      .pageHeadFlexL {
+        width: 30%;
+        margin-bottom: 10px;
+      }
+      .pageHeadFlexR {
+        width: 100%;
+        padding-left: 0px;
+      }
+      /* .timeTable .signature-pad{
+        height: 60px !important;
+        width: 120px;
+      }
+      .signature-wrapper.d-flex .signature-pad{
+        width: 300px;
+        height: 120px;
+      } */
+      .timeTable {
+        min-width: 700px;
+      }
+      .signature-wrapper.d-flex {
+        flex-direction: column;
+      }
+
+      .clear-signature {
+        top: 10px !important;
+        right: 0px;
+      }
+      .tOuter {
+        overflow-x: scroll;
+      }
+      .pageSec {
+        width: 100%;
+        min-height: 1123px;
+        height: fit-content;
+        border: 1px solid black;
+        margin-bottom: 20px;
+        padding: 40px 20px;
+        position: relative;
+        background: #fff;
+        overflow: scroll;
+      }
+      .pageHead {
+        position: absolute;
+        top: 30px;
+        left: 12%;
+        font-size: 22px;
+        font-weight: 600;
+      }
+    }
+    .signature-wrapper {
+      display: inline-block;
+      position: relative;
+      margin-bottom: 0px;
+    }
+    .tsignature-wrapper {
+      display: inline-block;
+      position: relative;
+      margin-bottom: -10px;
+    }
+    .signature-pad {
+      border: 1px solid #000;
+      background: #fff;
+      cursor: url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16,
+        auto;
+    }
+    .clear-signature {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      font-size: 10px;
+      outline: none;
+      border: none;
+      color: #fff;
+      background: rgb(194, 61, 38);
+    }
+    .tclear-signature {
+      top: -2px;
+      right: -10px;
+      font-size: 10px;
+      width: 15px;
+      height: 15px;
+      line-height: 12px;
+      text-align: center;
+      border-radius: 50%;
+    }
+    .signature-label {
+      margin-top: 0px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .p_label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .timeTable th:nth-child(1),
+    .timeTable td:nth-child(1) {
+      width: 27%;
+    }
+    .timeTable th:nth-child(2),
+    .timeTable td:nth-child(2) {
+      width: 16%;
+    }
+    .timeTable th:nth-child(3),
+    .timeTable td:nth-child(3) {
+      width: 12%;
+    }
+    .timeTable th:nth-child(4),
+    .timeTable td:nth-child(4) {
+      width: 13%;
+    }
+    .timeTable th:nth-child(5),
+    .timeTable td:nth-child(5) {
+      width: 12%;
+    }
+    .timeTable th:nth-child(3),
+    .timeTable th:nth-child(4),
+    .timeTable th:nth-child(5) {
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        margin: 0;
+      }
+      .no-print,
+      .Rtag {
+        display: none;
+      }
+      .pageSec {
+        width: 794px;
+        min-height: fit-content;
+        height: fit-content;
+        border: none;
+        margin-bottom: 20px;
+        padding: 10px 50px;
+        position: relative;
+        background: #fff;
+      }
+      .pageFoot {
+        display: none;
+      }
+      .btn-primary {
+        display: none;
+      }
+      .clear-signature {
+        display: none;
+      }
+      .signature-pad {
+        border: 0px solid #000;
+      }
+    }
+    .print-mode body {
+      margin: 0;
+    }
+
+    .print-mode .no-print,
+    .print-mode .Rtag,
+    .print-mode .pageFoot,
+    .print-mode .btn-primary,
+    .print-mode .clear-signature {
+      display: none !important;
+    }
+
+    .print-mode .pageSec {
+      width: 794px;
+      min-height: fit-content;
+      height: fit-content;
+      border: none;
+      margin-bottom: 20px;
+      padding: 10px 50px;
+      position: relative;
+      background: #fff;
+    }
+
+    .print-mode .signature-pad {
+      border: 0px solid #000;
+    }
+    .print-mode * {
+      background: none !important;
+      box-shadow: none !important;
+    }
+
+    .print-mode body,
+    .print-mode #printArea {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    @media print {
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+      }
+
+      #printArea {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+      }
+    }
+    @media screen {
+      body.print-mode #printArea {
+        width: 850px !important;
+        max-width: 100% !important;
+        padding-right: 10px !important;
+        zoom: 1 !important;
+        overflow: visible !important;
+      }
+      body.print-mode * {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+    /* Force desktop layout for print on all screen sizes */
+    body.print-mode {
+      width: 100%;
+      overflow: visible !important;
+    }
+
+    body.print-mode #printArea {
+      width: 850px !important;
+      max-width: 850px !important;
+      margin: 0 auto !important;
+      zoom: 1 !important;
+    }
+
+    body.print-mode * {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    /* Disable mobile-specific styles during PDF capture */
+    @media screen and (max-width: 768px) {
+      body.print-mode #printArea {
+        display: block !important;
+        flex-direction: initial !important;
+        width: 870px !important;
+        max-width: 870px !important;
+      }
+      body.print-mode .firstRow input:nth-child(1) {
+        width: 37% !important;
+      }
+      body.print-mode .firstRow input:nth-child(2) {
+        width: 37% !important;
+      }
+      body.print-mode .firstRow input:nth-child(3) {
+        width: 42% !important;
+      }
+      body.print-mode .firstRow input:nth-child(4) {
+        width: 42% !important;
+      }
+      body.print-mode .secondRow input:nth-child(1) {
+        width: 41% !important;
+      }
+      body.print-mode .secondRow input:nth-child(2) {
+        width: 41% !important;
+      }
+      body.print-mode .secondRow input:nth-child(3) {
+        width: 43% !important;
+      }
+      body.print-mode .secondRow input:nth-child(4) {
+        width: 43% !important;
+      }
+      body.print-mode .thirdRow input:nth-child(1) {
+        width: 41% !important;
+      }
+      body.print-mode .thirdRow input:nth-child(2) {
+        width: 41% !important;
+      }
+      body.print-mode .signature-wrapper.d-flex {
+        flex-direction: row !important;
+      }
+      body.print-mode .pageHeadFlexL {
+        text-align: center;
+      }
+      body.print-mode .pageHeadFlexL img {
+        width: 80px;
+      }
+      body.print-mode .pageHeadFlexR h2 {
+        font-size: 14px;
+      }
+      body.print-mode .pageHeadFlexR h4 {
+        font-size: 12px;
+      }
+      body.print-mode .timeTable {
+        min-width: 650px !important;
+      }
+      body.print-mode .noMax {
+        max-width: 200px;
+      }
+    }
+    #loaderOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 99999999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #ccc;
+      border-top: 5px solid #007bff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+  <body id="printArea">
+    <div
+      class="container d-flex align-items-center justify-content-center flex-column p-3 wholeSec"
+    >
+      <div class="pageSec p1">
+        <div class="pageHeadFlex">
+          <div class="pageHeadFlexL">
+            <img src="/sbg_logo.png" />
+          </div>
+          <div class="pageHeadFlexR">
+            <h2>
+              Security Base Group, Inc.<br />
+              Security Officer's Time Sheet
+            </h2>
+            <h4>(818)964-9174, Teamsupport@securitybasegroup.com</h4>
+          </div>
+        </div>
+        <p class="l_input firstRow mb-2">
+          FIRST NAME:
+          <input class="b_input mb-0" style="width: 18%" />
+          LAST NAME:
+          <input class="b_input mb-0" style="width: 18%" />
+          Dates from
+          <input class="b_input mb-0" style="width: 12%" />
+          to
+          <input class="b_input mb-0" style="width: 12%" />
+        </p>
+        <p class="l_input secondRow mb-2">
+          ADDRESS:
+          <input class="b_input mb-0" style="width: 26%" />
+          CITY
+          <input class="b_input mb-0" style="width: 26%" />
+          STATE
+          <input class="b_input mb-0" style="width: 10%" />
+          ZIP
+          <input class="b_input mb-0" style="width: 10%" />
+        </p>
+        <p class="l_input thirdRow mb-2">
+          EMAIL:
+          <input class="b_input mb-0" style="width: 30%" />
+          PHONE:
+          <input class="b_input mb-0" type="number" style="width: 30%" />
+        </p>
+        <div class="tOuter">
+          <table class="table timeTable">
+            <thead>
+              <tr>
+                <th colspan="3">Job Site</th>
+                <th>Date</th>
+                <th>Time On Duty</th>
+                <th>Time Off Duty</th>
+                <th>Total Hours</th>
+                <th>Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3"><input class="t_input mb-0" /></td>
+                <td><input class="t_input mb-0" /></td>
+                <td><input class="t_input mb-0" type="number" /></td>
+                <td><input class="t_input mb-0" type="number" /></td>
+                <td><input class="t_input mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper tsignature-wrapper">
+                    <canvas
+                      class="signature-pad tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3"><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td><input class="t_input unReq mb-0" type="number" /></td>
+                <td>
+                  <div class="signature-wrapper unReq tsignature-wrapper">
+                    <canvas
+                      class="signature-pad unReq tsignature-pad"
+                      width="100"
+                      height="20"
+                    ></canvas>
+                    <button
+                      type="button"
+                      class="clear-signature tclear-signature"
+                    >
+                      x
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-8 d-flex align-items-center">
+            <input type="checkbox" id="mail" class="me-2" />
+            <label for="mail" class="p_label"
+              >PLEASE CHECK BOX IF YOUR MAILING ADDRESS HAS CHANGED</label
+            >
+          </div>
+          <div class="col-sm-4 d-flex justify-content-end pt-lg-0 pt-2">
+            <p class="l_input d-flex m-0">
+              Total Hours Worked:
+              <input class="b_input mb-0" type="number" style="width: 50%" />
+            </p>
+          </div>
+        </div>
+        <p class="longText">
+          To all employees: You must
+          <strong
+            >report your Time Sheet hours on the 1<sup>st</sup> and the 16<sup
+              >th</sup
+            >
+            day of each month</strong
+          >
+          in order to get paid on time. It's the employee's responsibility to
+          ensure the office receives the time sheet on time. <br />You could
+          Email your sheet to
+          <a href="mailto: Teamsupport@securitybasegroup.com"
+            >Teamsupport@securitybasegroup.com</a
+          >, or hand it to your supervisor. Pay periods are always from the
+          1<sup>st</sup> to the 15<sup>th</sup>, due on the 20<sup>th</sup> of
+          the month, and the second pay period starts from the 16<sup>th</sup>
+          to the end of the month and is due on the 5<sup>th</sup> of the month.
+          The payroll checks are mailed on the 5<sup>th</sup> and the 20<sup
+            >th</sup
+          >
+          of every month. If payday falls on a Saturday then the check will be
+          mailed on Friday. If it falls on Sunday the check will be mailed on
+          Monday. Please allow three business days for delivery by U.S. Mail.<br /><span
+            class="spacer"
+          ></span>
+          I hereby certify that the time and hours recorded on this time record
+          accurately and fully identify all the time that I have worked during
+          the designated pay period. I further acknowledge that I have taken all
+          meal and rest periods to which I am entitled under the law during the
+          pay period, including one rest period for every four hours of work or
+          major fraction thereof and one duty-free meal period whenever I worked
+          more than five hours, unless otherwise agreed to on the On Duty Meal
+          and Rest Periods Agreement. I further acknowledge that I have not
+          violated any policy of the employer during the pay period, including,
+          but not limited to, the employer's policy against working unauthorized
+          overtime. In case of any emergency, feel free to contact at
+          <a href="tel:(818)964-9174">(818)964-9174</a>.
+        </p>
+        <div class="row">
+          <div class="col-sm-3">
+            <p class="l_input d-flex m-0">
+              Date:
+              <input class="b_input noMax mb-0" />
+            </p>
+          </div>
+          <div class="col-sm-9 d-flex justify-content-end pt-lg-0 pt-3">
+            <div class="signature-wrapper d-flex">
+              <div class="signature-label me-3">Signature:</div>
+              <canvas class="signature-pad" width="300" height="50"></canvas>
+              <button type="button" class="clear-signature">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 text-center">
+        <button
+          type="button"
+          class="btn btn-primary mb-4 no-print"
+          onclick="validateAndPrint()"
+          id="printToPdfButton"
+        >
+          Print to PDF
+        </button>
+      </div>
+    </div>
+    <div id="signaturePopup" class="popup" style="display: none">
+      <div class="popup-content">
+        <h4>Signature Here:</h4>
+        <canvas id="popupCanvas" width="300" height="100"></canvas>
+        <button id="popupClear" class="btn btn-danger me-2">Clear</button>
+        <button id="popupDone" class="btn btn-success">Done</button>
+      </div>
+    </div>
+    <div id="loaderOverlay">
+      <div class="spinner"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+      function validateAndPrint() {
+        const element = document.getElementById("printArea");
+        const button = document.getElementById("printToPdfButton");
+        // const loader = document.getElementById("loaderOverlay");
+        document.body.classList.add("print-mode");
+
+        button.innerHTML = "Please Wait...";
+        button.disabled = true; // FIXED
+        // loader.style.display = "flex";
+        // Reset zoom & scroll
+        document.body.style.zoom = "100%";
+        window.scrollTo(0, 0);
+
+        const opt = {
+          margin: 0,
+          filename: "SBG-Officer-Timesheet.pdf",
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+          jsPDF: {
+            unit: "px",
+            format: [870, element.scrollHeight],
+            orientation: "portrait",
+          },
+        };
+
+        setTimeout(() => {
+          html2pdf()
+            .set(opt)
+            .from(element)
+            .save()
+            .then(() => {
+              document.body.classList.remove("print-mode");
+
+              // Reset button
+              button.innerHTML = "Print to PDF";
+              button.disabled = false;
+              // loader.style.display = "none";
+            });
+        }, 300);
+      }
+    </script>
+
+    <script>
+      document.querySelectorAll(".signature-pad").forEach((canvas) => {
+        const ctx = canvas.getContext("2d");
+        let drawing = false;
+
+        const startDrawing = (e) => {
+          drawing = true;
+          ctx.beginPath();
+          ctx.moveTo(getX(e), getY(e));
+        };
+        const draw = (e) => {
+          if (!drawing) return;
+          ctx.lineTo(getX(e), getY(e));
+          ctx.stroke();
+        };
+        const stopDrawing = () => {
+          drawing = false;
+        };
+        const getX = (e) =>
+          e.offsetX ||
+          e.touches?.[0].clientX - canvas.getBoundingClientRect().left;
+        const getY = (e) =>
+          e.offsetY ||
+          e.touches?.[0].clientY - canvas.getBoundingClientRect().top;
+
+        canvas.addEventListener("mousedown", startDrawing);
+        canvas.addEventListener("mousemove", draw);
+        canvas.addEventListener("mouseup", stopDrawing);
+        canvas.addEventListener("mouseout", stopDrawing);
+
+        canvas.addEventListener(
+          "touchstart",
+          (e) => {
+            e.preventDefault();
+            startDrawing(e);
+          },
+          { passive: false }
+        );
+
+        canvas.addEventListener(
+          "touchmove",
+          (e) => {
+            e.preventDefault();
+            draw(e);
+          },
+          { passive: false }
+        );
+
+        canvas.addEventListener(
+          "touchend",
+          (e) => {
+            e.preventDefault();
+            stopDrawing(e);
+          },
+          { passive: false }
+        );
+
+        canvas.parentElement
+          .querySelector(".clear-signature")
+          .addEventListener("click", () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          });
+
+        // Open popup for mobile
+        const openPopupHandler = () => {
+          if (window.innerWidth <= 768) {
+            openPopupFor(canvas);
+          }
+        };
+
+        canvas.addEventListener("click", openPopupHandler);
+
+        // Mobile fallback for tap
+        canvas.addEventListener("touchend", (e) => {
+          if (!drawing) openPopupHandler();
+        });
+      });
+
+      // Popup logic
+      const popup = document.getElementById("signaturePopup");
+      const popupCanvas = document.getElementById("popupCanvas");
+      const popupCtx = popupCanvas.getContext("2d");
+      let drawingPopup = false;
+      let currentTargetCanvas = null;
+
+      const getPopupX = (e) =>
+        e.offsetX ||
+        e.touches?.[0].clientX - popupCanvas.getBoundingClientRect().left;
+      const getPopupY = (e) =>
+        e.offsetY ||
+        e.touches?.[0].clientY - popupCanvas.getBoundingClientRect().top;
+
+      popupCanvas.addEventListener("mousedown", (e) => {
+        drawingPopup = true;
+        popupCtx.beginPath();
+        popupCtx.moveTo(getPopupX(e), getPopupY(e));
+      });
+      popupCanvas.addEventListener("mousemove", (e) => {
+        if (!drawingPopup) return;
+        popupCtx.lineTo(getPopupX(e), getPopupY(e));
+        popupCtx.stroke();
+      });
+      popupCanvas.addEventListener("mouseup", () => (drawingPopup = false));
+      popupCanvas.addEventListener("mouseout", () => (drawingPopup = false));
+
+      popupCanvas.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          drawingPopup = true;
+          popupCtx.beginPath();
+          popupCtx.moveTo(getPopupX(e), getPopupY(e));
+        },
+        { passive: false }
+      );
+
+      popupCanvas.addEventListener(
+        "touchmove",
+        (e) => {
+          e.preventDefault();
+          if (!drawingPopup) return;
+          popupCtx.lineTo(getPopupX(e), getPopupY(e));
+          popupCtx.stroke();
+        },
+        { passive: false }
+      );
+
+      popupCanvas.addEventListener(
+        "touchend",
+        (e) => {
+          e.preventDefault();
+          drawingPopup = false;
+        },
+        { passive: false }
+      );
+
+      document.getElementById("popupClear").addEventListener("click", () => {
+        popupCtx.clearRect(0, 0, popupCanvas.width, popupCanvas.height);
+      });
+
+      document.getElementById("popupDone").addEventListener("click", () => {
+        if (currentTargetCanvas) {
+          const img = popupCanvas.toDataURL();
+          const targetCtx = currentTargetCanvas.getContext("2d");
+          const imgObj = new Image();
+          imgObj.onload = () => {
+            targetCtx.clearRect(
+              0,
+              0,
+              currentTargetCanvas.width,
+              currentTargetCanvas.height
+            );
+            targetCtx.drawImage(
+              imgObj,
+              0,
+              0,
+              currentTargetCanvas.width,
+              currentTargetCanvas.height
+            );
+          };
+          imgObj.src = img;
+        }
+        button.innerHTML = "Print to PDF";
+        button.attributes.disabled = false;
+        popup.style.display = "none";
+      });
+
+      function openPopupFor(targetCanvas) {
+        currentTargetCanvas = targetCanvas;
+        popupCtx.clearRect(0, 0, popupCanvas.width, popupCanvas.height);
+        popup.style.display = "flex";
+      }
+    </script>
+  </body>
+</html>

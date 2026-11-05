@@ -7,8 +7,15 @@ import TimeIcon from "../images/time.svg";
 import Sites from "../images/sites.svg";
 import { useNavigate } from "react-router-dom";
 import TimeSheet from "../images/time-sheet.svg";
+import ChatIcon from "../images/chat.svg";
+import Disciplinary from "../images/disciplinaryAction.svg";
+import Availability from "../images/availability.svg";
+import Documents from "../images/documents.svg";
+import Schedules from "../images/schedules.svg";
+import Seperation from "../images/separation.svg";
+import VacationCoverageIcon from "../images/vacation-coverage.svg";
 
-const Sidebar = () => {
+const Sidebar = ({ setSidebarOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const userId = JSON.parse(localStorage.getItem("userId"));
@@ -16,6 +23,12 @@ const Sidebar = () => {
   const [siteSubLinks, setSiteSubLinks] = useState([]);
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
+
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth <= 991) {
+      setSidebarOpen(false);
+    }
+  };
 
   useEffect(() => {
     getAllSites();
@@ -32,7 +45,7 @@ const Sidebar = () => {
           (sub) =>
             currentPath.includes(sub.link) ||
             (sub.submenu &&
-              sub.submenu.some((inner) => currentPath.includes(inner.link)))
+              sub.submenu.some((inner) => currentPath.includes(inner.link))),
         )
       ) {
         shouldBeOpen.push(item.title);
@@ -79,6 +92,18 @@ const Sidebar = () => {
       submenu: [],
     },
     {
+      title: "Availability",
+      icon: Availability,
+      link: "/dashboard/availability",
+      submenu: [],
+    },
+    {
+      title: "Chat",
+      icon: ChatIcon,
+      link: "/dashboard/chat",
+      submenu: [],
+    },
+    {
       title: "View Sites",
       icon: Sites,
       link: "#",
@@ -86,8 +111,14 @@ const Sidebar = () => {
     },
     {
       title: "View Schedule",
-      icon: TimeIcon,
+      icon: Schedules,
       link: "/dashboard/view-schedule",
+      submenu: [],
+    },
+    {
+      title: "Vacation Coverage",
+      icon: VacationCoverageIcon,
+      link: "/dashboard/vacation-coverage",
       submenu: [],
     },
     {
@@ -96,9 +127,21 @@ const Sidebar = () => {
       link: "/dashboard/time-sheet",
       submenu: [],
     },
+    // {
+    //   title: "Manual TimeSheet",
+    //   icon: TimeSheet,
+    //   link: "/dashboard/manual-time-sheet",
+    //   submenu: [],
+    // },
+    {
+      title: "TimeSheet Files",
+      icon: TimeSheet,
+      link: "/dashboard/time-sheet-files",
+      submenu: [],
+    },
     {
       title: "Documents",
-      icon: TimeIcon,
+      icon: Documents,
       link: "#",
       submenu: [
         {
@@ -117,7 +160,23 @@ const Sidebar = () => {
           title: "Employee Record",
           link: "/dashboard/documents/employee-record",
         },
+        {
+          title: "Anti-harassment Policy",
+          link: "/dashboard/documents/anti-harassment-policy",
+        },
       ],
+    },
+    {
+      title: "Disciplinary Actions",
+      icon: Disciplinary,
+      link: "/dashboard/disciplinary-actions",
+      submenu: [],
+    },
+    {
+      title: "Seperation Reports",
+      icon: Seperation,
+      link: "/dashboard/seperation-reports",
+      submenu: [],
     },
   ];
 
@@ -125,7 +184,7 @@ const Sidebar = () => {
     setOpenMenus((prev) =>
       prev.includes(menuName)
         ? prev.filter((m) => m !== menuName)
-        : [...prev, menuName]
+        : [...prev, menuName],
     );
   };
 
@@ -137,7 +196,7 @@ const Sidebar = () => {
     setOpenInnerMenus((prev) =>
       prev.includes(menuName)
         ? prev.filter((m) => m !== menuName)
-        : [...prev, menuName]
+        : [...prev, menuName],
     );
   };
 
@@ -147,7 +206,7 @@ const Sidebar = () => {
     if (item.submenu?.some((sub) => currentPath === sub.link)) return true;
     if (
       item.submenu?.some((sub) =>
-        sub.submenu?.some((inner) => currentPath === inner.link)
+        sub.submenu?.some((inner) => currentPath === inner.link),
       )
     )
       return true;
@@ -163,7 +222,11 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="site-deatils-sidebar-div">
+    <div className="site-deatils-sidebar-div position-relative">
+      <i
+        className="fas fa-times mobile-sidebar-close"
+        onClick={closeSidebarOnMobile}
+      ></i>
       <div className="logo-sec-site-page">
         <img src={logo} alt="Logo" />
       </div>
@@ -179,6 +242,7 @@ const Sidebar = () => {
                   handleToggle(item.title);
                 } else if (item.link !== "#") {
                   navigate(item.link);
+                  closeSidebarOnMobile();
                 }
               }}
             >
@@ -212,6 +276,7 @@ const Sidebar = () => {
                   <div
                     key={subIndex}
                     className={`${isSubmenuActive(sub) ? "activeInner" : ""}`}
+                    onClick={closeSidebarOnMobile}
                   >
                     {sub.submenu ? (
                       <>

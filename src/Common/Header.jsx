@@ -17,14 +17,42 @@ import moment from "moment";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import userImg from "../images/avatar.png";
 import "../customCss/customPdf.css";
-import { useUser } from "../contexts/UserContext"
+import { useUser } from "../contexts/UserContext";
+import {
+  Menu,
+  MenuItem,
+  Box,
+  Typography,
+  Avatar,
+  Divider,
+} from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
-  const { user } = useUser()
-  // const fullName = (user?.firstName || "") + " " + (user?.lastName || "");
-  // const userId = JSON.parse(localStorage.getItem("userId"));
-  // 
-  const [logoutPopUpOpen, setLogoutPopUpOpen] = useState(false);
+  const { user } = useUser();
+  const navigate = useNavigate();
+  const [anchorEl, setAnchorEl] = useState(null);
+  const openMenu = Boolean(anchorEl);
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    handleClose();
+    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("token");
+    localStorage.removeItem("wTestI");
+    localStorage.removeItem("lastScan");
+    toast.success("Logged out successfully!");
+    navigate("/");
+  };
   // const [isOfficerSignedDoc, setIsOfficerSignedDoc] = useState(
   //   user?.isHandbookSigned
   // );
@@ -267,7 +295,6 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
   return (
     <div className="site-details-header">
-
       {/* {!isOfficerSignedDoc && (
         <div className="signed-doc-pop-outer">
           <div className="signed-doc-pop-inner">
@@ -389,37 +416,100 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         className="munu-icon"
       />
 
-      <div className="d-flex align-items-center justify-content-end g-3">
-        {user?.handbook && user?.handbook !== null && (
-          <Button
-            onClick={() => window.open(`${user?.handbook?.path}`, "_blank")}
-            // type="submit"
-            variant="contained"
-            // disabled={loading}`
-            className="sign-doc-btn"
-            sx={{ width: "200px", textTransform: "capitalize" }}
-          >
-            View Signed Handbook
-          </Button>
-        )}
-        <div
-          onClick={() => {
-            setLogoutPopUpOpen(!logoutPopUpOpen);
-          }}
-          className="security-guard-logout-div ms-3"
+      {user?.handbook && user?.handbook !== null && (
+        <Button
+          onClick={() => window.open(`${user?.handbook?.path}`, "_blank")}
+          variant="contained"
+          className="sign-doc-btn"
+          sx={{ width: "200px", textTransform: "capitalize" }}
         >
-          <div className="logout-img-div">
-            <img style={{ zIndex: 10 }} src={userImg} alt="officerimage" />
-          </div>
+          View Signed Handbook
+        </Button>
+      )}
 
-          <div>{user?.firstName || "Officer"}</div>
-
-          <IoChevronDownOutline />
-
-          {logoutPopUpOpen && <LogoutPopUp userImg={userImg} />}
+      <div
+        onClick={handleClick}
+        className="security-guard-logout-div"
+        style={{ cursor: "pointer" }}
+      >
+        <div className="logout-img-div">
+          <img style={{ zIndex: 10 }} src={userImg} alt="officerimage" />
         </div>
+
+        <div>
+          <span style={{ color: "#fff" }}>{user?.firstName || "Officer"}</span>
+        </div>
+
+        <IoChevronDownOutline />
       </div>
-    </div >
+
+      <Menu
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleClose}
+        onClick={handleClose}
+        transformOrigin={{ horizontal: "right", vertical: "top" }}
+        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+        PaperProps={{
+          elevation: 0,
+          sx: {
+            overflow: "visible",
+            filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.32))",
+            mt: 1.5,
+            padding: "10px",
+            minWidth: "200px",
+            "& .MuiMenu-list": {
+              padding: 0, // 👈 remove ul padding
+            },
+            "& .MuiAvatar-root": {
+              width: 32,
+              height: 32,
+              ml: -0.5,
+              mr: 1,
+            },
+            "&:before": {
+              content: '""',
+              display: "block",
+              position: "absolute",
+              top: 0,
+              right: 14,
+              width: 10,
+              height: 10,
+              bgcolor: "background.paper",
+              transform: "translateY(-50%) rotate(45deg)",
+              zIndex: 0,
+            },
+          },
+        }}
+      >
+        <Box sx={{ padding: 0 }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "#084e8a", fontWeight: "bold" }}
+          >
+            securitybasegroup
+          </Typography>
+
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary", fontSize: "12px" }}
+          >
+            {user?.emailAddress}
+          </Typography>
+        </Box>
+
+        <Divider sx={{ my: 1, backgroundColor: "#084e8a" }} />
+
+        <Button
+          onClick={handleLogout}
+          variant="contained"
+          color="error"
+          sx={{ width: "100%", py: 0.5 }}
+        >
+          Logout
+        </Button>
+      </Menu>
+    </div>
   );
 };
 

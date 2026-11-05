@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Sidebar from "../Common/Sidebar";
 import { Outlet } from "react-router-dom";
 import Header from "../Common/Header";
@@ -6,14 +6,27 @@ import Header from "../Common/Header";
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  const handleSidebarOpen = () => {
-    setSidebarOpen(false);
-  };
+  useEffect(() => {
+    setSidebarOpen(true);
+    const handleResize = () => {
+      if (window.innerWidth > 991) {
+        setSidebarOpen(true);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   return (
     <div className="site-details-outer">
+      {sidebarOpen && window.innerWidth <= 991 && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
       <div className={`sidebar-container ${sidebarOpen ? "" : "collapsed"}`}>
-        <Sidebar />
+        <Sidebar setSidebarOpen={setSidebarOpen} />
       </div>
 
       <div className="dashboard-outlet-div">

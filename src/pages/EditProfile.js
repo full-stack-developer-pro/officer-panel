@@ -61,17 +61,17 @@ const EditProfile = () => {
   const [documents, setDocuments] = useState(
     user?.documentDetails?.length > 0
       ? user.documentDetails.map((doc) => ({
-          id: doc._id || uuidv4(),
-          documentName: doc.documentName || "",
-          documentNumber: doc.documentNumber || "",
-          documentFile: null,
-          documentUrl: doc.documentFile?.path || "",
-          startDate: doc.startDate ? dayjs(doc.startDate) : null,
-          expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-          _id: doc._id,
-          isExisting: true,
-          isNew: false,
-        }))
+        id: doc._id || uuidv4(),
+        documentName: doc.documentName || "",
+        documentNumber: doc.documentNumber || "",
+        documentFile: null,
+        documentUrl: doc.documentFile?.path || "",
+        startDate: doc.startDate ? dayjs(doc.startDate) : null,
+        expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+        _id: doc._id,
+        isExisting: true,
+        isNew: false,
+      }))
       : []
   );
 
@@ -83,15 +83,15 @@ const EditProfile = () => {
 
   const getInitialData = async () => {
     try {
-      const countriesRes = await DataService.getCountries();
-      setAllCountry(countriesRes?.data || []);
+      // const countriesRes = await DataService.getCountries();
+      // setAllCountry(countriesRes?.data || []);
 
-      if (user?.country) {
-        const userCountry = countriesRes?.data?.find(
-          (item) => item?.name?.common === user?.country
-        );
-        setCountry(userCountry);
-      }
+      // if (user?.country) {
+      //   const userCountry = countriesRes?.data?.find(
+      //     (item) => item?.name?.common === user?.country
+      //   );
+      //   setCountry(userCountry);
+      // }
 
       const sitesRes = await DataService.getSites();
       const sites = sitesRes?.data?.data.map((item) => item);
@@ -99,7 +99,6 @@ const EditProfile = () => {
       const selectedIds = user?.assignSiteIds.map((item) => item);
       setSelectedSites(selectedIds);
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -132,76 +131,19 @@ const EditProfile = () => {
       e.preventDefault();
       setBtnLoading(true);
 
-      if (!firstName?.trim()) {
-        toast.error("First Name is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!lastName?.trim()) {
-        toast.error("Last Name is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!email?.trim()) {
-        toast.error("Email Address is required.");
-        setBtnLoading(false);
-        return;
-      } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+      if (email?.trim() && !/^\S+@\S+\.\S+$/.test(email)) {
         toast.error("Invalid email format.");
         setBtnLoading(false);
         return;
       }
 
-      if (!phoneNumber?.trim()) {
-        toast.error("Phone Number is required.");
-        setBtnLoading(false);
-        return;
-      } else if (!/^\d{10}$/.test(phoneNumber)) {
+      if (phoneNumber?.trim() && !/^\d{10}$/.test(phoneNumber)) {
         toast.error("Phone Number must be 10 digits.");
         setBtnLoading(false);
         return;
       }
 
-      if (!addressOne?.trim()) {
-        toast.error("Address Line 1 is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!addressTwo?.trim()) {
-        toast.error("Address Line 2 is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!city?.trim()) {
-        toast.error("City is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!addState?.trim()) {
-        toast.error("State is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!postalCode?.trim()) {
-        toast.error("Postal Code is required.");
-        setBtnLoading(false);
-        return;
-      }
-
-      if (!country || !country.name || !country.name.common) {
-        toast.error("Country is required.");
-        setBtnLoading(false);
-        return;
-      }
-
       const formData = new FormData();
-
       formData.append("firstName", firstName);
       formData.append("lastName", lastName);
       formData.append("emailAddress", email);
@@ -211,10 +153,9 @@ const EditProfile = () => {
       formData.append("address2", addressTwo || "");
       formData.append("city", city);
       formData.append("state", addState);
-      formData.append("country", country.name.common || "");
+      // formData.append("country", country?.name?.common || "");
       formData.append("postalCode", postalCode);
       formData.append("isSupervisor", isSuper);
-
       if (documents.length > 0) {
         const hasInvalidDocument = documents.some((doc) => {
           if (doc.isExisting && !doc.documentFile) {
@@ -438,7 +379,7 @@ const EditProfile = () => {
                   <div className="mb-4">
                     <TextField
                       sx={{ fontWeight: 800 }}
-                      label="First Name*"
+                      label="First Name"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -452,7 +393,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Last Name*"
+                      label="Last Name"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -465,7 +406,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Email*"
+                      label="Email"
                       variant="outlined"
                       fullWidth
                       type="email"
@@ -478,26 +419,13 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Phone Number*"
+                      label="Phone Number"
                       variant="outlined"
                       fullWidth
                       type="text"
                       size="small"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="col-sm-4">
-                  <div className="mb-4">
-                    <TextField
-                      label="Employee ID*"
-                      variant="outlined"
-                      fullWidth
-                      type="text"
-                      size="small"
-                      value={empId}
-                      onChange={(e) => setEmpId(e.target.value)}
                     />
                   </div>
                 </div>
@@ -519,7 +447,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Address1*"
+                      label="Address1"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -532,7 +460,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Address2*"
+                      label="Address2"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -545,7 +473,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="City*"
+                      label="City"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -558,7 +486,7 @@ const EditProfile = () => {
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="State / Province / Region*"
+                      label="State / Province / Region"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -568,33 +496,11 @@ const EditProfile = () => {
                     />
                   </div>
                 </div>
-                <div className="col-sm-4">
-                  <div className="mb-4">
-                    <Autocomplete
-                      options={allCountry}
-                      getOptionLabel={(option) => option?.name?.common}
-                      value={country}
-                      size="small"
-                      sx={{ width: "100%", background: "#fff" }}
-                      onChange={(event, newValue) => {
-                        setCountry(newValue);
-                        setCountryName(newValue?.name?.common);
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Country*"
-                          variant="outlined"
-                        />
-                      )}
-                    />
-                  </div>
-                </div>
 
                 <div className="col-sm-4">
                   <div className="mb-4">
                     <TextField
-                      label="Postal Code*"
+                      label="Postal Code"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -611,7 +517,7 @@ const EditProfile = () => {
                       options={[]}
                       //   getOptionLabel={(option) => option?.name?.common}
                       //   value={country}
-                      size="medium"
+                      size="small"
                       sx={{ width: "100%", background: "#fff" }}
                       // onChange={(event, newValue) => {
                       //   setCountry(newValue);
@@ -621,7 +527,7 @@ const EditProfile = () => {
                       renderInput={(params) => (
                         <TextField
                           {...params}
-                          label="Branch*"
+                          label="Branch"
                           variant="outlined"
                         />
                       )}
@@ -673,7 +579,7 @@ const EditProfile = () => {
 
                       <div style={{ display: "flex", gap: 10 }}>
                         <TextField
-                          label="Document name*"
+                          label="Document name"
                           value={document.documentName}
                           onChange={(e) =>
                             updateDocumentField(
@@ -688,7 +594,7 @@ const EditProfile = () => {
                         />
 
                         <TextField
-                          label="Document number*"
+                          label="Document number"
                           variant="outlined"
                           fullWidth
                           type="number"
@@ -800,7 +706,7 @@ const EditProfile = () => {
                     onChange={(e) => setPermission(e.target.checked)}
                   />
                 }
-                label="Apply Permission for Officer to Access Customer Portal*"
+                label="Apply Permission for Officer to Access Customer Portal"
               />
             </div>
 
@@ -812,7 +718,7 @@ const EditProfile = () => {
                     onChange={(e) => setIsSuper(e.target.checked)}
                   />
                 }
-                label="Is supervisor*"
+                label="Is supervisor"
               />
             </div>
 
@@ -861,7 +767,7 @@ const EditProfile = () => {
                                       }
                                     />
                                   }
-                                  // label="Is supervisor*"
+                                // label="Is supervisor*"
                                 />
                               </td>
                               <td>
