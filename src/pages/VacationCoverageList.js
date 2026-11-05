@@ -25,6 +25,10 @@ import {
   FaSuitcase,
   FaCheck,
   FaSpinner,
+  FaDirections,
+  FaExternalLinkAlt,
+  FaCompass,
+  FaMapMarkedAlt,
 } from "react-icons/fa";
 
 const VacationCoverageList = () => {
@@ -183,6 +187,49 @@ const VacationCoverageList = () => {
       }
     }
     return "Fellow Officer";
+  };
+
+  const getSiteAddress = (site) => {
+    if (!site) return "";
+    const parts = [];
+    if (site.address1) parts.push(site.address1.trim());
+    if (site.address2) parts.push(site.address2.trim());
+    if (site.city) parts.push(site.city.trim());
+    const stateZip = [site.state, site.postalCode]
+      .filter(Boolean)
+      .map((s) => String(s).trim())
+      .join(" ");
+    if (stateZip) parts.push(stateZip);
+    return parts.filter(Boolean).join(", ");
+  };
+
+  const getSiteCoordinates = (site) => {
+    if (!site) return null;
+    const lat =
+      site?.geofenceCenter?.latitude ??
+      site?.geofenceCenter?.lat ??
+      site?.latitude ??
+      null;
+    const lng =
+      site?.geofenceCenter?.longitude ??
+      site?.geofenceCenter?.lng ??
+      site?.longitude ??
+      null;
+
+    if (
+      lat !== null &&
+      lng !== null &&
+      !isNaN(Number(lat)) &&
+      !isNaN(Number(lng)) &&
+      Number(lat) !== 0 &&
+      Number(lng) !== 0
+    ) {
+      return {
+        lat: Number(lat),
+        lng: Number(lng),
+      };
+    }
+    return null;
   };
 
   const formatDates = (vacation) => {
@@ -391,12 +438,14 @@ const VacationCoverageList = () => {
     const siteName = (item?.siteId?.siteName || "").toLowerCase();
     const officerName = getOfficerName(item).toLowerCase();
     const reason = (item?.vacationId?.reason || "").toLowerCase();
+    const siteAddress = getSiteAddress(item?.siteId).toLowerCase();
     const term = searchTerm.toLowerCase();
 
     const matchesSearch =
       siteName.includes(term) ||
       officerName.includes(term) ||
-      reason.includes(term);
+      reason.includes(term) ||
+      siteAddress.includes(term);
 
     if (!matchesSearch) return false;
 
@@ -544,6 +593,7 @@ const VacationCoverageList = () => {
                   const vacation = item.vacationId;
                   const officerName = getOfficerName(item);
                   const siteName = item.siteId?.siteName || "Unassigned Site";
+                  const siteAddress = getSiteAddress(item.siteId);
                   const dates = formatDates(vacation);
                   const duration = getDurationDays(vacation);
                   const shiftType = formatShiftType(vacation);
@@ -664,6 +714,7 @@ const VacationCoverageList = () => {
                         const vacation = item.vacationId;
                         const officerName = getOfficerName(item);
                         const siteName = item.siteId?.siteName || "Unassigned Site";
+                        const siteAddress = getSiteAddress(item.siteId);
                         const dates = formatDates(vacation);
                         const duration = getDurationDays(vacation);
                         const shiftType = formatShiftType(vacation);
@@ -688,11 +739,14 @@ const VacationCoverageList = () => {
                                     alignItems: "center",
                                     justifyContent: "center",
                                     fontSize: "13px",
+                                    flexShrink: 0,
                                   }}
                                 >
                                   <FaMapMarkerAlt />
                                 </div>
-                                <strong style={{ color: "#0f172a" }}>{siteName}</strong>
+                                <div>
+                                  <strong style={{ color: "#0f172a" }}>{siteName}</strong>
+                                </div>
                               </div>
                             </td>
                             <td>
@@ -843,62 +897,161 @@ const VacationCoverageList = () => {
               </div>
 
               <div className="vc-modal-body">
-                <div className="d-flex align-items-center gap-3 mb-3">
-                  <div className="vc-site-icon-box" style={{ width: "48px", height: "48px", fontSize: "20px" }}>
-                    <FaMapMarkerAlt />
-                  </div>
-                  <div>
-                    <h5 className="mb-0 fw-bold" style={{ color: "#0f172a" }}>
-                      {selectedShift.siteId?.siteName || "Unassigned Site"}
-                    </h5>
-                    <small className="text-muted">Security Guard Post</small>
-                  </div>
-                </div>
+                {(() => {
+                  const modalSite = selectedShift.siteId;
+                  const modalSiteName = modalSite?.siteName || "Unassigned Site";
+                  const modalAddress = getSiteAddress(modalSite);
+                  const modalCoords = getSiteCoordinates(modalSite);
+                  const mapQuery = modalCoords
+                    ? `${modalCoords.lat},${modalCoords.lng}`
+                    : modalAddress
+                    ? encodeURIComponent(modalAddress)
+                    : "";
+                  const mapEmbedUrl = mapQuery
+                    ? `https://maps.google.com/maps?q=${mapQuery}&hl=en&z=15&output=embed`
+                    : null;
+                  const googleMapsUrl = mapQuery
+                    ? `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
+                    : null;
+                  const directionsUrl = mapQuery
+                    ? `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`
+                    : null;
 
-                <div className="vc-card-dates-box mx-0 mb-3">
-                  <div className="vc-date-details">
-                    <FaCalendarAlt className="vc-date-icon" style={{ color: "#084e8a" }} />
-                    <div>
-                      <div className="vc-date-range" style={{ color: "#0f172a", fontWeight: 700 }}>
-                        {formatDates(selectedShift.vacationId)}
+                  return (
+                    <>
+                      <div className="d-flex align-items-center gap-3 mb-3">
+                        <div
+                          className="vc-site-icon-box"
+                          style={{
+                            width: "48px",
+                            height: "48px",
+                            fontSize: "20px",
+                          }}
+                        >
+                          <FaMapMarkerAlt />
+                        </div>
+                        <div>
+                          <h5 className="mb-0 fw-bold" style={{ color: "#0f172a" }}>
+                            {modalSiteName}
+                          </h5>
+                          <small className="text-muted">Security Guard Post</small>
+                        </div>
                       </div>
-                      <div className="vc-date-sub" style={{ color: "#475569" }}>
-                        {getDurationDays(selectedShift.vacationId)} Coverage
+
+                      <div className="vc-card-dates-box mx-0 mb-3">
+                        <div className="vc-date-details">
+                          <FaCalendarAlt className="vc-date-icon" style={{ color: "#084e8a" }} />
+                          <div>
+                            <div className="vc-date-range" style={{ color: "#0f172a", fontWeight: 700 }}>
+                              {formatDates(selectedShift.vacationId)}
+                            </div>
+                            <div className="vc-date-sub" style={{ color: "#475569" }}>
+                              {getDurationDays(selectedShift.vacationId)} Coverage
+                            </div>
+                          </div>
+                        </div>
+                        <div className="vc-card-badges-wrap">
+                          <span className="vc-duration-badge vc-shift-type-badge">
+                            {formatShiftType(selectedShift.vacationId)}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="vc-card-badges-wrap">
-                    <span className="vc-duration-badge vc-shift-type-badge">
-                      {formatShiftType(selectedShift.vacationId)}
-                    </span>
-                  </div>
-                </div>
 
-                <div className="vc-card-meta-list px-0">
-                  <div className="vc-meta-item">
-                    <FaUser className="meta-icon" />
-                    <span className="meta-label">Officer on Leave:</span>
-                    <span className="meta-val">{getOfficerName(selectedShift)}</span>
-                  </div>
+                      <div className="vc-card-meta-list px-0">
+                        <div className="vc-meta-item">
+                          <FaUser className="meta-icon" />
+                          <span className="meta-label">Officer on Leave:</span>
+                          <span className="meta-val">{getOfficerName(selectedShift)}</span>
+                        </div>
 
-                  {selectedShift.vacationId?.reason && (
-                    <div className="vc-meta-item">
-                      <FaInfoCircle className="meta-icon" />
-                      <span className="meta-label">Vacation Reason:</span>
-                      <span className="meta-val">{selectedShift.vacationId.reason}</span>
-                    </div>
-                  )}
+                        {selectedShift.vacationId?.reason && (
+                          <div className="vc-meta-item">
+                            <FaInfoCircle className="meta-icon" />
+                            <span className="meta-label">Vacation Reason:</span>
+                            <span className="meta-val">{selectedShift.vacationId.reason}</span>
+                          </div>
+                        )}
 
-                  <div className="vc-meta-item">
-                    <FaClock className="meta-icon" />
-                    <span className="meta-label">Notification Posted:</span>
-                    <span className="meta-val">
-                      {selectedShift.sentAt
-                        ? moment(selectedShift.sentAt).format("MMM D, YYYY, h:mm A")
-                        : "-"}
-                    </span>
-                  </div>
-                </div>
+                        <div className="vc-meta-item">
+                          <FaClock className="meta-icon" />
+                          <span className="meta-label">Notification Posted:</span>
+                          <span className="meta-val">
+                            {selectedShift.sentAt
+                              ? moment(selectedShift.sentAt).format("MMM D, YYYY, h:mm A")
+                              : "-"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* ── Site Address & Interactive Map ── */}
+                      {(modalAddress || modalCoords) && (
+                        <div className="vc-location-card">
+                          <div className="vc-location-header">
+                            <div className="vc-location-title">
+                              <FaMapMarkedAlt style={{ color: "#0284c7", fontSize: "15px" }} />
+                              <span>Site Location & Map</span>
+                            </div>
+                            <div className="d-flex align-items-center gap-2">
+                              {directionsUrl && (
+                                <a
+                                  href={directionsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="vc-directions-btn"
+                                  style={{ color: "#ffffff" }}
+                                  title="Get Directions in Google Maps"
+                                >
+                                  <FaDirections style={{ fontSize: "12px", color: "#ffffff" }} />
+                                  <span style={{ color: "#ffffff" }}>Directions</span>
+                                </a>
+                              )}
+                              {googleMapsUrl && (
+                                <a
+                                  href={googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="vc-maps-link"
+                                  title="Open in Google Maps"
+                                >
+                                  <FaExternalLinkAlt style={{ fontSize: "10px" }} />
+                                  <span>Maps</span>
+                                </a>
+                              )}
+                            </div>
+                          </div>
+
+                          {modalAddress && (
+                            <div className="vc-location-address-row">
+                              <FaMapMarkerAlt style={{ color: "#0284c7", fontSize: "13px", marginTop: "3px", flexShrink: 0 }} />
+                              <span style={{ fontWeight: 500, color: "#1e293b" }}>{modalAddress}</span>
+                            </div>
+                          )}
+
+                          {modalCoords && (
+                            <div className="d-flex align-items-center gap-2 mb-2">
+                              <span className="vc-coords-badge">
+                                <FaCompass style={{ fontSize: "11px" }} />
+                                GPS: {modalCoords.lat.toFixed(5)}, {modalCoords.lng.toFixed(5)}
+                              </span>
+                            </div>
+                          )}
+
+                          {mapEmbedUrl && (
+                            <div className="vc-map-container">
+                              <iframe
+                                title={`Map location for ${modalSiteName}`}
+                                src={mapEmbedUrl}
+                                className="vc-map-iframe"
+                                loading="lazy"
+                                allowFullScreen
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Schedule details section */}
                 <div className="vc-assigned-dates-box mt-3 mb-3">

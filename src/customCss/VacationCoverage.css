@@ -602,7 +602,10 @@
   background: #ffffff;
   border-radius: 16px;
   width: 100%;
-  max-width: 520px;
+  max-width: 550px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   overflow: hidden;
   animation: vcModalFadeIn 0.25s ease-out;
@@ -656,7 +659,8 @@
 }
 
 .vc-modal-body {
-  padding: 24px;
+  padding: 20px 24px;
+  overflow-y: auto;
 }
 
 .vc-checklist-box {
@@ -1022,4 +1026,134 @@
     border-radius: 9px !important;
     gap: 6px !important;
   }
+}
+
+/* ── Site Location & Interactive Map Section ── */
+.vc-location-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  margin-bottom: 14px;
+}
+
+.vc-location-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.vc-location-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vc-location-address-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.vc-coords-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.vc-directions-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.vc-directions-btn,
+.vc-directions-btn:visited,
+.vc-directions-btn:hover,
+.vc-directions-btn:active,
+.vc-directions-btn:focus,
+.vc-directions-btn span,
+.vc-directions-btn svg {
+  color: #ffffff !important;
+}
+
+.vc-directions-btn:hover {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+}
+
+.vc-maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 9px !important;
+  border-radius: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.vc-maps-link:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+.vc-map-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-top: 6px;
+}
+
+.vc-map-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.vc-card-site-address {
+  font-size: 12px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  line-height: 1.3;
 }
