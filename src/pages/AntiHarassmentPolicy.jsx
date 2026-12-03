@@ -107,7 +107,7 @@ const AntiHarassmentPolicy = ({ onSignComplete }) => {
                     font: timesRomanFont,
                 });
 
-                targetPage.drawText(moment().format("DD-MM-YYYY"), {
+                targetPage.drawText(moment().format("MM-DD-YYYY"), {
                     x: 132,
                     y: height - 530,
                     size: 11,

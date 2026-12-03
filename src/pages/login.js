@@ -73,6 +73,11 @@ const Login = () => {
                   name: "Handbook",
                   route: "/dashboard/documents/hand-book",
                 },
+                {
+                  key: "zero_tolerance",
+                  name: "Zero Tolerance Policy",
+                  route: "/dashboard/documents/zero-tolerance-policy",
+                },
                 // { key: "w4", name: "W-4", route: "/dashboard/documents/w-4" },
                 // { key: "i9", name: "I-9", route: "/dashboard/documents/i-9" },
                 // {

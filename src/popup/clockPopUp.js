@@ -537,6 +537,12 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         }
 
         if (
+          lowerMessage.includes("zero tolerance") ||
+          lowerMessage.includes("zero_tolerance")
+        ) {
+          if (typeof popupClose === "function") popupClose(false);
+          navigate("/dashboard/documents/zero-tolerance-policy");
+        } else if (
           lowerMessage.includes("anti-harassment") ||
           lowerMessage.includes("anti_harassment")
         ) {

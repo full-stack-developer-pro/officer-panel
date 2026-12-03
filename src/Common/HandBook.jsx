@@ -147,7 +147,7 @@ const Handbook = ({ onSignComplete }) => {
       height: 20,
     });
 
-    const today = moment(new Date()).format("DD-MM-YYYY");
+    const today = moment(new Date()).format("MM-DD-YYYY");
 
     pages[19].drawText(today, {
       x: 70,
@@ -215,7 +215,7 @@ const Handbook = ({ onSignComplete }) => {
 
       const formData = new FormData();
       formData.append("isHandbookSigned", true);
-      formData.append("officerSignDate", moment().format("DD-MM-YYYY"));
+      formData.append("officerSignDate", moment().format("MM-DD-YYYY"));
 
       const res = await Dataservice.updateOfficerById(userId, formData);
       if (res.status !== 200) {
