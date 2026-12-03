@@ -164,6 +164,10 @@ const Sidebar = ({ setSidebarOpen }) => {
           title: "Anti-harassment Policy",
           link: "/dashboard/documents/anti-harassment-policy",
         },
+        {
+          title: "Zero Tolerance Policy",
+          link: "/dashboard/documents/zero-tolerance-policy",
+        },
       ],
     },
     {

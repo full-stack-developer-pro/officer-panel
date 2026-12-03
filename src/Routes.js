@@ -43,6 +43,7 @@ import Availability from "./pages/Availability";
 import SiteMemo from "./pages/SiteMemo";
 import SiteMemosOfficer from "./pages/SiteMemosOfficer";
 import AntiHarassmentPolicy from "./pages/AntiHarassmentPolicy";
+import ZeroTolerancePolicy from "./pages/ZeroTolerancePolicy";
 import VacationCoverageList from "./pages/VacationCoverageList";
 
 export default function App() {
@@ -107,6 +108,11 @@ export default function App() {
               exact
               path="documents/anti-harassment-policy"
               element={<AntiHarassmentPolicy />}
+            />
+            <Route
+              exact
+              path="documents/zero-tolerance-policy"
+              element={<ZeroTolerancePolicy />}
             />
           </Route>
 
