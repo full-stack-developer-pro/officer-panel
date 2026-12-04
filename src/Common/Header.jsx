@@ -30,7 +30,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
-  const { user } = useUser();
+  const { user, unreadChatCount } = useUser();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
   const openMenu = Boolean(anchorEl);
@@ -427,11 +427,44 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         </Button>
       )}
 
-      <div
-        onClick={handleClick}
-        className="security-guard-logout-div"
-        style={{ cursor: "pointer" }}
-      >
+      <div className="d-flex align-items-center gap-3">
+        <div
+          className="position-relative"
+          onClick={() => navigate("/dashboard/chat")}
+          style={{ cursor: "pointer" }}
+          title="Live Chat"
+        >
+          <div
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "50%",
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#084e8a",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+            }}
+          >
+            <i className="far fa-comments" style={{ fontSize: "16px" }} />
+          </div>
+          {unreadChatCount > 0 && (
+            <span
+              className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success"
+              style={{ fontSize: "10px", padding: "3px 6px" }}
+            >
+              {unreadChatCount}
+            </span>
+          )}
+        </div>
+
+        <div
+          onClick={handleClick}
+          className="security-guard-logout-div"
+          style={{ cursor: "pointer" }}
+        >
         <div className="logout-img-div">
           <img style={{ zIndex: 10 }} src={userImg} alt="officerimage" />
         </div>
@@ -441,6 +474,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         <IoChevronDownOutline />
+      </div>
       </div>
 
       <Menu
