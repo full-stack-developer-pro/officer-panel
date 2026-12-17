@@ -36,9 +36,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
   const [sessionToken, setSessionToken] = useState(null);
   const [officers, setOfficers] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState(null);
-  const [selectedPost, setSelectedPost] = useState(null);
-  const [availablePosts, setAvailablePosts] = useState([]);
-  const [loadingPosts, setLoadingPosts] = useState(false);
+  const [loadingOfficers, setLoadingOfficers] = useState(false);
   const [siteDetails, setSiteDetails] = useState(null);
   const [loadingSiteDetails, setLoadingSiteDetails] = useState(true);
   const [confirmAction, setConfirmAction] = useState(null);
@@ -313,9 +311,9 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         .then((res) => {
           if (res?.data?.success && res.data.data) {
             setSiteDetails(res.data.data);
-            // if (res.data.data.isMultipleShifts) {
-            //   fetchOfficers();
-            // }
+            if (res.data.data.isMultipleShifts) {
+              fetchOfficers(activeSiteId);
+            }
           }
           setLoadingSiteDetails(false);
         })
@@ -323,78 +321,22 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           console.error("Failed to fetch site details", err);
           setLoadingSiteDetails(false);
         });
-
-      fetchAvailablePosts(activeSiteId);
     } else {
       setLoadingSiteDetails(false);
-      setAvailablePosts([]);
     }
   }, [siteId]);
 
-  const fetchAvailablePosts = (currentSiteId) => {
-    const id = currentSiteId || getSiteId() || siteId;
-    if (!id) return;
-    setLoadingPosts(true);
-    DataService.getAvailableSitePosts(id, 30)
-      .then((res) => {
-        if (res?.data?.success && Array.isArray(res.data.data)) {
-          const freshPosts = res.data.data;
-          setAvailablePosts(freshPosts);
-          setSelectedPost((prevSelected) => {
-            if (!prevSelected) return null;
-            const prevStr =
-              typeof prevSelected === "string"
-                ? prevSelected
-                : prevSelected.postName || prevSelected.name || prevSelected;
-            const stillAvailable = freshPosts.some(
-              (p) =>
-                String(p).trim().toLowerCase() ===
-                String(prevStr).trim().toLowerCase(),
-            );
-            if (!stillAvailable) {
-              toast.warning(
-                `Post "${prevStr}" is no longer available. Please select another post.`,
-              );
-              setOfficers([]);
-              setSelectedOfficer(null);
-              setOfficerFetchDone(false);
-              return null;
-            }
-            return prevSelected;
-          });
-        } else {
-          setAvailablePosts([]);
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to fetch available site posts:", err);
-        setAvailablePosts([]);
-      })
-      .finally(() => {
-        setLoadingPosts(false);
-      });
-  };
-
-  const fetchOfficers = (postParam) => {
-    const activeSiteId = getSiteId() || siteId;
+  const fetchOfficers = (currentSiteId) => {
+    const activeSiteId = currentSiteId || getSiteId() || siteId;
     if (!activeSiteId) return;
     const localDateTime = moment().format("YYYY-MM-DDTHH:mm:ss");
 
-    const currentPost = postParam !== undefined ? postParam : selectedPost;
-    const postValue = currentPost
-      ? typeof currentPost === "string"
-        ? currentPost
-        : currentPost.postName || currentPost.name || currentPost.title || currentPost._id || currentPost
-      : null;
-
     const payload = {
       dateTime: localDateTime,
+      nearbyMinutes: 60,
     };
 
-    if (postValue) {
-      payload.post = postValue;
-    }
-
+    setLoadingOfficers(true);
     DataService.getOfficersBySite(activeSiteId, payload)
       .then((res) => {
         setOfficerFetchDone(true);
@@ -402,14 +344,18 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           const rawOfficers = res.data.data;
           if (Array.isArray(rawOfficers)) {
             setOfficers(rawOfficers);
-            if (rawOfficers.length > 0) {
-              setSelectedOfficer(rawOfficers[0]);
-            } else {
-              setSelectedOfficer(null);
-            }
+            setSelectedOfficer((prev) => {
+              if (!prev) return null;
+              const prevId = prev._id || prev.id;
+              return rawOfficers.find((o) => (o._id || o.id) === prevId) || null;
+            });
           } else if (rawOfficers && typeof rawOfficers === "object") {
             setOfficers([rawOfficers]);
-            setSelectedOfficer(rawOfficers);
+            setSelectedOfficer((prev) => {
+              if (!prev) return null;
+              const prevId = prev._id || prev.id;
+              return (rawOfficers._id || rawOfficers.id) === prevId ? rawOfficers : null;
+            });
           } else {
             setOfficers([]);
             setSelectedOfficer(null);
@@ -424,6 +370,9 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         setOfficerFetchDone(true);
         setOfficers([]);
         setSelectedOfficer(null);
+      })
+      .finally(() => {
+        setLoadingOfficers(false);
       });
   };
 
@@ -501,15 +450,11 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           setLoading(false);
           setBtnloading(false);
 
-          if (
-            errMsg.toLowerCase().includes("already clocked in") ||
-            errMsg.toLowerCase().includes("post")
-          ) {
-            setSelectedPost(null);
+          if (errMsg.toLowerCase().includes("already clocked in")) {
             setOfficers([]);
             setSelectedOfficer(null);
             setOfficerFetchDone(false);
-            fetchAvailablePosts(activeSiteId);
+            fetchOfficers(activeSiteId);
           }
         }
       })
@@ -525,15 +470,11 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
         toast.error(resMessage);
 
         const lowerMessage = resMessage.toLowerCase();
-        if (
-          lowerMessage.includes("already clocked in") ||
-          lowerMessage.includes("post")
-        ) {
-          setSelectedPost(null);
+        if (lowerMessage.includes("already clocked in")) {
           setOfficers([]);
           setSelectedOfficer(null);
           setOfficerFetchDone(false);
-          fetchAvailablePosts(activeSiteId);
+          fetchOfficers(activeSiteId);
         }
 
         if (
@@ -664,34 +605,6 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
 
     const isInitialShiftStart = (shiftStart || num === 1) && num !== 2 && num !== 3;
 
-    if (
-      isInitialShiftStart &&
-      siteDetails?.isMultipleShifts &&
-      siteDetails?.sitePost?.length > 0 &&
-      !selectedPost
-    ) {
-      if (!loadingPosts && availablePosts.length === 0) {
-        toast.error("All posts for this site are currently occupied by other officers.");
-      } else {
-        toast.error("Please select a Post before starting shift.");
-      }
-      setLoading(false);
-      setBtnloading(false);
-      return;
-    }
-
-    if (
-      isInitialShiftStart &&
-      siteDetails?.isMultipleShifts &&
-      officers?.length > 0 &&
-      !selectedOfficer
-    ) {
-      toast.error("Please select an Outgoing Officer before starting shift.");
-      setLoading(false);
-      setBtnloading(false);
-      return;
-    }
-
     if (isInitialShiftStart && siteEquipments?.length > 0) {
       const unanswered = siteEquipments.filter(
         (item) => equipmentAnswers[item] === undefined || equipmentAnswers[item] === null
@@ -708,12 +621,6 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
     setBtnloading(true);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const postValue = selectedPost
-      ? typeof selectedPost === "string"
-        ? selectedPost
-        : selectedPost.postName || selectedPost.name || selectedPost.title || selectedPost._id || selectedPost
-      : null;
-
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -727,14 +634,12 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
           deviceType: "Desktop",
           sessionToken: sessionToken,
           outgoingOfficerId: selectedOfficer ? selectedOfficer._id || selectedOfficer.id : null,
-          post: postValue,
           ...(isInitialShiftStart && siteEquipments?.length > 0 ? { equipments: equipmentAnswers } : {}),
         };
 
         const isHandoverRequired =
           isInitialShiftStart &&
           siteDetails?.isMultipleShifts &&
-          siteDetails?.sitePost?.length > 0 &&
           selectedOfficer;
 
         if (isHandoverRequired) {
@@ -749,7 +654,6 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
             outgoingOfficerId: outgoingId,
             outgoingOfficerName: outgoingName,
             siteId: activeSiteId,
-            post: postValue,
             clockInType: num,
             startShiftData: data,
           };
@@ -957,54 +861,6 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
 
             {shiftStart &&
               siteDetails?.isMultipleShifts &&
-              siteDetails?.sitePost?.length > 0 && (
-                <Autocomplete
-                  disablePortal
-                  options={availablePosts}
-                  value={selectedPost}
-                  loading={loadingPosts}
-                  onOpen={() => fetchAvailablePosts()}
-                  noOptionsText={
-                    loadingPosts
-                      ? "Loading available posts..."
-                      : "No available posts (all occupied)"
-                  }
-                  getOptionLabel={(option) => (option ? String(option) : "")}
-                  isOptionEqualToValue={(option, value) => option === value}
-                  onChange={(event, newValue) => {
-                    setSelectedPost(newValue);
-                    setOfficers([]);
-                    setSelectedOfficer(null);
-                    setOfficerFetchDone(false);
-                    if (newValue) {
-                      fetchOfficers(newValue);
-                    }
-                  }}
-                  sx={{ width: "100%", marginBottom: "10px" }}
-                  size="small"
-                  renderInput={(params) => (
-                    <TextField {...params} label="Select Site Post" required />
-                  )}
-                />
-              )}
-
-            {shiftStart &&
-              siteDetails?.isMultipleShifts &&
-              siteDetails?.sitePost?.length > 0 &&
-              !loadingPosts &&
-              availablePosts.length === 0 && (
-                <div
-                  className="alert alert-warning py-2 px-3 mb-2 text-start"
-                  style={{ fontSize: "13px", borderRadius: "8px", width: "100%" }}
-                >
-                  <i className="fas fa-exclamation-triangle me-2 text-warning"></i>
-                  All site posts are currently occupied by other officers.
-                </div>
-              )}
-
-            {shiftStart &&
-              siteDetails?.isMultipleShifts &&
-              selectedPost &&
               officerFetchDone &&
               (!officers || officers.length === 0) && (
                 <div
@@ -1012,16 +868,17 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                   style={{ fontSize: "13px", borderRadius: "8px", width: "100%" }}
                 >
                   <i className="fas fa-exclamation-triangle me-2 text-warning"></i>
-                  No active officer shift found for the selected post.
+                  No active officer shift found.
                 </div>
               )}
 
             {shiftStart && siteDetails?.isMultipleShifts && officers?.length > 0 && (
               <Autocomplete
-                readOnly
                 disablePortal
                 options={officers}
                 value={selectedOfficer}
+                loading={loadingOfficers}
+                onOpen={() => fetchOfficers()}
                 getOptionLabel={(option) =>
                   option ? `${option.firstName} ${option.lastName}` : ""
                 }
@@ -1039,12 +896,7 @@ const ClockPopUp = ({ popupClose, siteId: propSiteId }) => {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Outgoing Officer"
-                    required
-                    InputProps={{
-                      ...params.InputProps,
-                      readOnly: true,
-                    }}
+                    label="Outgoing Officer (Optional)"
                   />
                 )}
               />
