@@ -266,6 +266,24 @@ const VacationCoverageList = () => {
     return "Full Day Shift";
   };
 
+  const getLoggedInOfficerId = () => {
+    const currentUser = AuthService.getCurrentUser();
+    if (currentUser?._id) return currentUser._id;
+    try {
+      return JSON.parse(localStorage.getItem("userId"));
+    } catch {
+      return null;
+    }
+  };
+
+  const hasAppliedForVacation = (vacation) => {
+    const myId = getLoggedInOfficerId();
+    if (!myId || !Array.isArray(vacation?.coverageApplicants)) return false;
+    return vacation.coverageApplicants.some(
+      (a) => String(a?.officerId?._id || a?.officerId) === String(myId)
+    );
+  };
+
   const handleApplyClick = (item) => {
     setSelectedShift(item);
   };
@@ -306,126 +324,31 @@ const VacationCoverageList = () => {
     setIsApplying(true);
 
     try {
-      // Step 1: Attempt to approve vacation for the current officer
-      // Backend validates that approved leave cannot be approved again ($ne: "Approved")
       await DataService.updateVacation(vacationId, {
-        vacationRequestStatus: "Approved",
+        action: "acceptCoverage",
+        vacationRequestStatus: "Coverage Accepted",
         relievingOfficerId: currentOfficerId,
       });
+
+      toast.success(
+        "Coverage request accepted and sent to admin for approval. You will be notified once approved."
+      );
+      setSelectedShift(null);
+      fetchCoverageList();
     } catch (approveErr) {
-      console.error("Vacation approval failed:", approveErr);
+      console.error("Coverage acceptance failed:", approveErr);
       const errorMsg =
         approveErr?.response?.data?.msg ||
         approveErr?.response?.data?.message ||
-        "Failed to approve vacation coverage.";
+        "Failed to submit coverage acceptance.";
 
-      if (
-        errorMsg.toLowerCase().includes("already approved") ||
-        approveErr?.response?.status === 400
-      ) {
+      if (errorMsg.toLowerCase().includes("already approved")) {
         toast.error(
           "This shift coverage request has already been approved and assigned to another officer."
         );
       } else {
         toast.error(errorMsg);
       }
-      setIsApplying(false);
-      setSelectedShift(null);
-      fetchCoverageList();
-      return;
-    }
-
-    // Step 2: Leave approved! Now create the schedule(s) for the current officer
-    try {
-      const createPromises = slotsToAssign.map((slot) => {
-        const dayName = slot.day
-          ? slot.day.charAt(0).toUpperCase() + slot.day.slice(1)
-          : moment.utc(slot.date).format("dddd");
-
-        const payload = {
-          siteId: slot.siteId,
-          officerId: currentOfficerId,
-          clientId: slot.clientId || null,
-          from: slot.date,
-          to: slot.date,
-          times: [
-            {
-              day: dayName,
-              startTime: slot.startTime,
-              endTime: slot.endTime,
-            },
-          ],
-          postItem: slot.postItem || "",
-          instruction: slot.instruction || "",
-          absentOfficerId: absentOfficerId || null,
-          vacationId: vacationId,
-          callOff: true,
-        };
-
-        return DataService.createSchedule(payload);
-      });
-
-      await Promise.all(createPromises);
-
-      toast.success(
-        `Shift coverage confirmed! ${slotsToAssign.length} schedule(s) created and assigned to you.`
-      );
-      setSelectedShift(null);
-      fetchCoverageList();
-    } catch (schedErr) {
-      console.error("Schedule creation failed:", schedErr);
-      const schedMsg =
-        schedErr?.response?.data?.message ||
-        schedErr?.response?.data?.msg ||
-        schedErr?.message ||
-        "Failed to create schedule due to conflict or overlap.";
-
-      // Step 3a: Rollback vacation back to Pending
-      try {
-        await DataService.updateVacation(vacationId, {
-          vacationRequestStatus: "Pending",
-          relievingOfficerId: null,
-        });
-      } catch (rollbackErr) {
-        console.error("Failed to rollback vacation status to Pending:", rollbackErr);
-      }
-
-      // Step 3b: Re-create the same schedule for the previous officer (which got deleted on approval)
-      if (absentOfficerId && slotsToAssign && slotsToAssign.length > 0) {
-        try {
-          const restorePromises = slotsToAssign.map((slot) => {
-            const dayName = slot.day
-              ? slot.day.charAt(0).toUpperCase() + slot.day.slice(1)
-              : moment.utc(slot.date).format("dddd");
-
-            const restorePayload = {
-              siteId: slot.siteId,
-              officerId: absentOfficerId, // Recreating for the original officer on leave
-              clientId: slot.clientId || null,
-              from: slot.date,
-              to: slot.date,
-              times: [
-                {
-                  day: dayName,
-                  startTime: slot.startTime,
-                  endTime: slot.endTime,
-                },
-              ],
-              postItem: slot.postItem || "",
-              instruction: slot.instruction || "",
-              callOff: false,
-            };
-
-            return DataService.createSchedule(restorePayload);
-          });
-
-          await Promise.all(restorePromises);
-        } catch (restoreErr) {
-          console.error("Failed to restore previous officer schedule:", restoreErr);
-        }
-      }
-
-      toast.error(schedMsg);
       setSelectedShift(null);
       fetchCoverageList();
     } finally {
@@ -661,6 +584,10 @@ const VacationCoverageList = () => {
                           <div className="vc-eligibility-badge" style={{ color: "#64748b", fontWeight: 700 }}>
                             <FaCheckCircle style={{ color: "#94a3b8" }} /> Covered
                           </div>
+                        ) : hasAppliedForVacation(vacation) ? (
+                          <div className="vc-eligibility-badge" style={{ color: "#b45309", fontWeight: 700 }}>
+                            <FaCheckCircle style={{ color: "#d97706" }} /> Applied (Pending Approval)
+                          </div>
                         ) : (
                           <div className="vc-eligibility-badge" style={{ color: "#047857", fontWeight: 700 }}>
                             <FaCheckCircle style={{ color: "#059669" }} /> Cleared to Apply
@@ -679,10 +606,22 @@ const VacationCoverageList = () => {
                             type="button"
                             className="vc-apply-btn"
                             onClick={() => handleApplyClick(item)}
-                            disabled={vacation?.vacationRequestStatus === "Approved"}
-                            style={vacation?.vacationRequestStatus === "Approved" ? { opacity: 0.6, cursor: "not-allowed" } : {}}
+                            disabled={
+                              vacation?.vacationRequestStatus === "Approved" ||
+                              hasAppliedForVacation(vacation)
+                            }
+                            style={
+                              vacation?.vacationRequestStatus === "Approved" ||
+                              hasAppliedForVacation(vacation)
+                                ? { opacity: 0.6, cursor: "not-allowed" }
+                                : {}
+                            }
                           >
-                            {vacation?.vacationRequestStatus === "Approved" ? "Covered" : (
+                            {vacation?.vacationRequestStatus === "Approved" ? (
+                              "Covered"
+                            ) : hasAppliedForVacation(vacation) ? (
+                              "Applied"
+                            ) : (
                               <>Apply Now <FaArrowRight style={{ fontSize: "11px" }} /></>
                             )}
                           </button>
@@ -822,14 +761,22 @@ const VacationCoverageList = () => {
                                 style={{
                                   padding: "6px 14px",
                                   fontSize: "12.5px",
-                                  ...(vacation?.vacationRequestStatus === "Approved"
+                                  ...(vacation?.vacationRequestStatus === "Approved" ||
+                                  hasAppliedForVacation(vacation)
                                     ? { opacity: 0.6, cursor: "not-allowed" }
                                     : {}),
                                 }}
-                                disabled={vacation?.vacationRequestStatus === "Approved"}
+                                disabled={
+                                  vacation?.vacationRequestStatus === "Approved" ||
+                                  hasAppliedForVacation(vacation)
+                                }
                                 onClick={() => handleApplyClick(item)}
                               >
-                                {vacation?.vacationRequestStatus === "Approved" ? "Covered" : (
+                                {vacation?.vacationRequestStatus === "Approved" ? (
+                                  "Covered"
+                                ) : hasAppliedForVacation(vacation) ? (
+                                  "Applied"
+                                ) : (
                                   <>Apply Now <FaArrowRight style={{ fontSize: "10px" }} /></>
                                 )}
                               </button>
@@ -1118,10 +1065,12 @@ const VacationCoverageList = () => {
                     isApplying ||
                     loadingSlots ||
                     shiftSlots.length === 0 ||
-                    selectedShift?.vacationId?.vacationRequestStatus === "Approved"
+                    selectedShift?.vacationId?.vacationRequestStatus === "Approved" ||
+                    hasAppliedForVacation(selectedShift?.vacationId)
                   }
                   style={
-                    shiftSlots.length === 0 && !loadingSlots
+                    (shiftSlots.length === 0 && !loadingSlots) ||
+                    hasAppliedForVacation(selectedShift?.vacationId)
                       ? { opacity: 0.6, cursor: "not-allowed" }
                       : {}
                   }
@@ -1132,6 +1081,8 @@ const VacationCoverageList = () => {
                     </>
                   ) : selectedShift?.vacationId?.vacationRequestStatus === "Approved" ? (
                     "Already Covered"
+                  ) : hasAppliedForVacation(selectedShift?.vacationId) ? (
+                    "Applied (Pending Approval)"
                   ) : shiftSlots.length === 0 && !loadingSlots ? (
                     "Schedule Unavailable"
                   ) : (
