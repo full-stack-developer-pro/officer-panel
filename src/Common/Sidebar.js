@@ -20,6 +20,7 @@ const Sidebar = ({ setSidebarOpen }) => {
   const location = useLocation();
   const userId = JSON.parse(localStorage.getItem("userId"));
   const user = JSON.parse(localStorage.getItem("user"));
+  const [isOrgOfficer, setIsOrgOfficer] = useState(Boolean(user?.organizationId));
   const [siteSubLinks, setSiteSubLinks] = useState([]);
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
@@ -70,6 +71,9 @@ const Sidebar = ({ setSidebarOpen }) => {
   const getAllSites = () => {
     DataService.getOfficersById(userId)
       .then((response) => {
+        if (response?.data?.data) {
+          setIsOrgOfficer(Boolean(response.data.data.organizationId));
+        }
         if (response?.data?.data?.assignSiteIds) {
           const sites = response.data.data.assignSiteIds;
           const subSites = sites.map((item) => ({
@@ -236,7 +240,19 @@ const Sidebar = ({ setSidebarOpen }) => {
       </div>
 
       <div className="main_sidebar_menu">
-        {sidebarLinks.map((item, index) => (
+        {(isOrgOfficer
+          ? sidebarLinks.filter((item) =>
+              [
+                "Edit Profile",
+                "Chat",
+                "View Sites",
+                "View Schedule",
+                "Manage TimeSheets",
+                "TimeSheet Files",
+              ].includes(item.title),
+            )
+          : sidebarLinks
+        ).map((item, index) => (
           <div key={index} className={`${isMenuActive(item) ? "active" : ""}`}>
             <span
               className="outerLink"

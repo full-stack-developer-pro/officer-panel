@@ -11,6 +11,7 @@ import { Button, TextField, Checkbox, FormControlLabel } from "@mui/material";
 import TimeSheetPDF from "../Common/TimeSheetPdf";
 import { Modal } from "react-bootstrap";
 import SignatureCanvas from "react-signature-canvas";
+import { useUser } from "../contexts/UserContext";
 
 const ViewTimeSheet = () => {
   const [startDate, setStartDate] = useState(null);
@@ -34,8 +35,12 @@ const ViewTimeSheet = () => {
     endTime: null,
   });
 
+  const { user: contextUser } = useUser();
   const officerId = JSON.parse(localStorage.getItem("userId"));
-  const officer = JSON.parse(localStorage.getItem("user") || "{}");
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const officer = contextUser?._id
+    ? contextUser
+    : storedUser?.userData || storedUser;
 
   const handleFetchTimeSheet = async () => {
     if (!startDate || !endDate) {

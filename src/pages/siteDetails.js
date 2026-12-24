@@ -29,6 +29,13 @@ const SiteDetails = () => {
   const [clockPopUp, setClockPopUp] = useState(false);
   const [pendingWorkOrder, setPendingWorkOrder] = useState(null);
   const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
+  const [isOrgOfficer, setIsOrgOfficer] = useState(() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("user") || "{}")?.organizationId);
+    } catch {
+      return false;
+    }
+  });
   const params = useParams();
   const userId = JSON.parse(localStorage.getItem("userId"));
 
@@ -44,6 +51,7 @@ const SiteDetails = () => {
     DataService.getOfficersById(userId)
       .then((res) => {
         const orgId = res.data?.data?.organizationId;
+        setIsOrgOfficer(Boolean(orgId));
         if (orgId) {
           DataService.getWorkOrdersByOrgId(orgId)
             .then((woRes) => {
@@ -210,9 +218,36 @@ const SiteDetails = () => {
     }
   };
 
+  const orgAllowedSiteTitles = new Set([
+    "Clock In / Out",
+    "Tour Tracker",
+    "Daily Activity Report",
+    "Site Memo",
+    "Site Memos",
+    "Field Inspection",
+    "Incident Report",
+    "Incident Checklist",
+    "Maintenance Report",
+    "Hourly Report",
+    "Parking Violation",
+    "Parking Violation Search",
+    "Pass On Log - Write",
+    "Pass On Log - Read",
+    "Policy Manual",
+    "Post Orders",
+    "Temperature Log",
+    "Visitor Check In",
+    "Visitor Check Out",
+    "Sign Out",
+  ]);
+
+  const visibleSiteDetailsData = isOrgOfficer
+    ? siteDetailsData.filter((item) => orgAllowedSiteTitles.has(item.title))
+    : siteDetailsData;
+
   return (
     <div className="main-sec-site-details">
-      {siteDetailsData.map((detail, index) => (
+      {visibleSiteDetailsData.map((detail, index) => (
         <div
           className="site-details-list-sec"
           key={index}
