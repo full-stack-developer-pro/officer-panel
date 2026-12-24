@@ -66,7 +66,7 @@ const Login = () => {
         DataService.getOfficersById(userId)
           .then((res) => {
             const officer = res.data?.data;
-            if (officer) {
+            if (officer && !officer.organizationId) {
               const documents = [
                 {
                   key: "handbook",

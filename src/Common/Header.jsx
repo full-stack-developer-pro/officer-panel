@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import DataService from "../services/data.service";
 import { CgMenuRound } from "react-icons/cg";
 import { IoChevronDownOutline } from "react-icons/io5";
 import LogoutPopUp from "../popup/LogoutPopUp";
@@ -33,7 +34,34 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const { user, unreadChatCount } = useUser();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
+  const [orgName, setOrgName] = useState("");
   const openMenu = Boolean(anchorEl);
+
+  useEffect(() => {
+    const org = user?.organizationId;
+    if (!org) {
+      setOrgName("");
+      return;
+    }
+    if (typeof org === "object" && org?.firstName) {
+      setOrgName(org.firstName);
+      return;
+    }
+    const orgId = typeof org === "object" ? org?._id : org;
+    if (!orgId) return;
+
+    let active = true;
+    DataService.getOfficersById(orgId)
+      .then((res) => {
+        if (!active) return;
+        const name = res?.data?.data?.firstName || res?.data?.data?.companyName || "";
+        setOrgName(name);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.organizationId]);
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -416,7 +444,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         className="munu-icon"
       />
 
-      {user?.handbook && user?.handbook !== null && (
+      {!user?.organizationId && user?.handbook && user?.handbook !== null && (
         <Button
           onClick={() => window.open(`${user?.handbook?.path}`, "_blank")}
           variant="contained"
@@ -425,6 +453,26 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         >
           View Signed Handbook
         </Button>
+      )}
+
+      {user?.organizationId && (
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            backgroundColor: "#e0f2fe",
+            color: "#084e8a",
+            border: "1px solid #bae6fd",
+            padding: "6px 14px",
+            borderRadius: "20px",
+            fontSize: "13px",
+            fontWeight: 600,
+          }}
+        >
+          <i className="fas fa-building" style={{ fontSize: "12px" }} />
+          <span>{orgName || "Organization"}</span>
+        </div>
       )}
 
       <div className="d-flex align-items-center gap-3">
