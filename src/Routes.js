@@ -44,7 +44,7 @@ import SiteMemo from "./pages/SiteMemo";
 import SiteMemosOfficer from "./pages/SiteMemosOfficer";
 import AntiHarassmentPolicy from "./pages/AntiHarassmentPolicy";
 import ZeroTolerancePolicy from "./pages/ZeroTolerancePolicy";
-import VacationCoverageList from "./pages/VacationCoverageList";
+// import VacationCoverageList from "./pages/VacationCoverageList";
 
 export default function App() {
   return (
@@ -55,11 +55,11 @@ export default function App() {
           <Route exact path="/dashboard" element={<Dashboard />}>
             <Route exact path="site-details/:id" element={<SiteDetails />} />
             <Route exact path="view-schedule" element={<ViewSchedule />} />
-            <Route
+            {/* <Route
               exact
               path="vacation-coverage"
               element={<VacationCoverageList />}
-            />
+            /> */}
             <Route exact path="edit-profile" element={<EditProfile />} />
             <Route exact path="time-sheet" element={<ViewTimeSheet />} />
             <Route

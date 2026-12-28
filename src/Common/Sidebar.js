@@ -119,12 +119,12 @@ const Sidebar = ({ setSidebarOpen }) => {
       link: "/dashboard/view-schedule",
       submenu: [],
     },
-    {
-      title: "Vacation Coverage",
-      icon: VacationCoverageIcon,
-      link: "/dashboard/vacation-coverage",
-      submenu: [],
-    },
+    // {
+    //   title: "Vacation Coverage",
+    //   icon: VacationCoverageIcon,
+    //   link: "/dashboard/vacation-coverage",
+    //   submenu: [],
+    // },
     {
       title: "Manage TimeSheets",
       icon: TimeIcon,
